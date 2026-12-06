@@ -4,13 +4,13 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
 
+from app.auth.login_failure import LoginFailure
+from app.auth.models import User
 from app.core.extensions import db
 from app.core.limits.write_event import WriteEvent
 from app.models.comment import Comment
 from app.models.like import Like
-from app.models.login_failure import LoginFailure
 from app.models.post import Post
-from app.models.user import User
 
 
 def make_user(username: str) -> int:

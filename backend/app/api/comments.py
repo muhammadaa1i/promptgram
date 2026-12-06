@@ -4,8 +4,8 @@ from typing import Any
 
 from flask import Blueprint, g
 
-from app.api.guards import csrf_required, login_required
 from app.api.social_presenters import comment_out, comment_page_out
+from app.auth.guards import csrf_required, login_required
 from app.core.body import parse_body
 from app.core.paging import cursor_arg
 from app.schemas.comment import CommentCreate

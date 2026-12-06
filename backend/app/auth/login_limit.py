@@ -6,12 +6,12 @@ so the error's rollback can't drop it.
 
 from sqlalchemy import delete, func
 
+from app.auth.login_failure import LoginFailure
+from app.auth.models import User
+from app.auth.service import authenticate
 from app.core.errors import InvalidCredentialsError
 from app.core.extensions import db
 from app.core.limits.rate_limit import WINDOW, enforce_window, lock_ip
-from app.models.login_failure import LoginFailure
-from app.models.user import User
-from app.services.users import authenticate
 
 FAILED_LOGINS_PER_MINUTE = 5
 

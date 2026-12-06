@@ -5,9 +5,9 @@ import time
 
 from flask import session
 
+from app.auth.models import User
+from app.auth.service import get_user
 from app.core.config import SESSION_LIFETIME
-from app.models.user import User
-from app.services.users import get_user
 
 MAX_AGE = int(SESSION_LIFETIME.total_seconds())
 

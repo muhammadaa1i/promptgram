@@ -2,7 +2,7 @@
 
 from flask import Blueprint, Response, send_file
 
-from app.api.guards import login_required
+from app.auth.guards import login_required
 from app.core import storage
 from app.core.errors import NotFoundError
 from app.models.attachment import Attachment

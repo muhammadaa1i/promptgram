@@ -4,11 +4,11 @@ from dataclasses import dataclass
 
 from sqlalchemy import func, select
 
+from app.auth.models import User
+from app.auth.service import find_by_username
 from app.core.errors import NotFoundError
 from app.core.extensions import db
 from app.models.post import Post
-from app.models.user import User
-from app.services.users import find_by_username
 
 
 @dataclass(frozen=True)

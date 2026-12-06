@@ -5,13 +5,13 @@ from typing import Any
 
 from flask import Blueprint, g, request
 
-from app.api.guards import csrf_required, login_required
-from app.api.session import end_session, ensure_csrf_token, start_session
+from app.auth.guards import csrf_required, login_required
+from app.auth.login_limit import authenticate_counted, enforce_login_limit
+from app.auth.models import User
+from app.auth.schemas import AuthOut, CsrfOut, LoginBody, RegisterBody, UserOut
+from app.auth.service import register_user
+from app.auth.session import end_session, ensure_csrf_token, start_session
 from app.core.body import parse_body
-from app.models.user import User
-from app.schemas.auth import AuthOut, CsrfOut, LoginBody, RegisterBody, UserOut
-from app.services.login_limit import authenticate_counted, enforce_login_limit
-from app.services.users import register_user
 
 # Shared bucket when the server reports no peer (never behind gunicorn).
 UNKNOWN_IP = "::"

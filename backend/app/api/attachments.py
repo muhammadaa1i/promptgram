@@ -4,9 +4,9 @@ from typing import Any
 
 from flask import Blueprint, g
 
-from app.api.guards import csrf_required, login_required
 from app.api.presenters import attachment_out
 from app.api.uploads import read_upload
+from app.auth.guards import csrf_required, login_required
 from app.services import attachments
 from app.services.posts import load_own_post
 

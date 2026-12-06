@@ -4,8 +4,8 @@ from typing import Any
 
 from flask import Blueprint, g
 
-from app.api.guards import login_required
 from app.api.presenters import page_out, profile_out
+from app.auth.guards import login_required
 from app.core.paging import cursor_arg
 from app.services.feed import list_posts
 from app.services.profiles import get_member, get_profile
