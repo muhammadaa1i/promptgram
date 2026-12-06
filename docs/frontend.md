@@ -186,9 +186,10 @@ a fake instead of a network.
   | username (register) | 3-30, letters, digits, `_` |
   | email (register) | a valid email |
   | password (register) | 8-128 |
-  | login | username or email (sent as `login`), not empty |
-  | title / prompt / model | 1-120 / 1-10000 / 1-60 |
-  | notes | 0-2000 |
+  | login | username or email (sent as `identifier`), not empty |
+  | title / prompt | 1-120 / 1-10000 |
+  | model (optional) | 0-60 |
+  | description (optional) | 0-2000 |
   | comment | 1-1000 |
 
   Text is trimmed before the length check, as the API does. Edit sends only
