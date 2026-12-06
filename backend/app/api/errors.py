@@ -13,7 +13,7 @@ HTTP_CODES = {
     404: ("not_found", "Not found"),
     405: ("method_not_allowed", "Method not allowed"),
     409: ("conflict", "Conflict"),
-    413: ("validation_error", "Request body is too large"),
+    413: ("payload_too_large", "Request body is too large"),
     422: ("validation_error", "Invalid request"),
     429: ("rate_limited", "Too many requests"),
 }
