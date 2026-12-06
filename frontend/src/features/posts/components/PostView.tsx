@@ -4,6 +4,7 @@ import { AuthorActions } from "./AuthorActions";
 import { CopyButton } from "./CopyButton";
 import { PostCounts } from "./PostCounts";
 import { PostAttachments } from "@/features/attachments";
+import { LikeButton } from "@/features/likes";
 import { PostMeta } from "./PostMeta";
 import { PostNotes } from "./PostNotes";
 import { PostPrompt } from "./PostPrompt";
@@ -27,6 +28,11 @@ export function PostView({ post, isAuthor }: PostViewProps) {
         <PostAttachments attachments={post.attachments} canDelete={isAuthor} />
         <PostCounts likes={post.like_count} comments={post.comment_count} />
         <div className={styles.actions}>
+          <LikeButton
+            id={post.id}
+            liked_by_me={post.liked_by_me}
+            like_count={post.like_count}
+          />
           <CopyButton text={post.prompt} target={prompt} />
           {isAuthor ? (
             <AuthorActions id={post.id} author={post.author.username} />
