@@ -14,6 +14,7 @@ TRUE_WORDS = {"1", "true", "yes"}
 UPLOAD_DIR = "/data/uploads"
 # One 5 MB file plus room for the multipart framing.
 MAX_UPLOAD_BODY = 5 * 1024 * 1024 + 64 * 1024
+MAX_PROXY_HOPS = 3
 MIGRATIONS_DIR = str(Path(__file__).resolve().parent.parent / "migrations")
 
 
@@ -29,6 +30,8 @@ class Settings:
     cookie_secure: bool = False
     upload_dir: str = UPLOAD_DIR
     migrations_dir: str = MIGRATIONS_DIR
+    # Proxies in front that set X-Forwarded-For; 0 = trust none.
+    proxy_hops: int = 0
 
     def __post_init__(self) -> None:
         if not self.database_url:
@@ -39,6 +42,8 @@ class Settings:
             )
         if PLACEHOLDER_MARK in self.secret_key:
             raise ConfigError("SECRET_KEY is the .env.example placeholder")
+        if not 0 <= self.proxy_hops <= MAX_PROXY_HOPS:
+            raise ConfigError(f"PROXY_HOPS must be 0-{MAX_PROXY_HOPS}")
 
     def flask_config(self) -> dict[str, Any]:
         return {
@@ -73,8 +78,16 @@ def load_settings() -> Settings:
         commit_sha=os.environ.get("COMMIT_SHA") or "unknown",
         cookie_secure=_flag(os.environ.get("COOKIE_SECURE", "")),
         upload_dir=os.environ.get("UPLOAD_DIR") or UPLOAD_DIR,
+        proxy_hops=_hops(os.environ.get("PROXY_HOPS", "")),
     )
 
 
 def _flag(value: str) -> bool:
     return value.strip().lower() in TRUE_WORDS
+
+
+def _hops(value: str) -> int:
+    text = value.strip() or "0"
+    if not text.isdigit():
+        raise ConfigError("PROXY_HOPS must be a whole number")
+    return int(text)

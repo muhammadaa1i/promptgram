@@ -8,18 +8,19 @@ from app.services import storage
 from app.services.attachments import stored_names_of
 from app.services.cursor import MAX_ID
 from app.services.errors import ForbiddenError, NotFoundError
-from app.services.rate_limit import enforce_limit
+from app.services.write_events import enforce_event_limit, record_event
 
 POSTS_PER_MINUTE = 10
 
 
 def enforce_post_limit(author_id: int) -> None:
-    enforce_limit(Post.author_id, Post.created_at, author_id, POSTS_PER_MINUTE)
+    enforce_event_limit(author_id, "post", POSTS_PER_MINUTE)
 
 
 def create_post(author_id: int, fields: dict[str, str | None]) -> int:
     post = Post(author_id=author_id, **fields)
     db.session.add(post)
+    record_event(author_id, "post")
     db.session.commit()
     return post.id
 

@@ -25,7 +25,10 @@ UPLOADS = Path(__file__).resolve().parent.parent / ".tmp" / "test-uploads"
 
 
 def make_settings(
-    database_url: str, cookie_secure: bool = False, upload_dir: str = ""
+    database_url: str,
+    cookie_secure: bool = False,
+    upload_dir: str = "",
+    proxy_hops: int = 0,
 ) -> Settings:
     return Settings(
         database_url=database_url,
@@ -33,6 +36,7 @@ def make_settings(
         commit_sha=TEST_COMMIT,
         cookie_secure=cookie_secure,
         upload_dir=upload_dir or str(UPLOADS),
+        proxy_hops=proxy_hops,
     )
 
 

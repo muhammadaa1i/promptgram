@@ -20,7 +20,9 @@ def create(post_id: int) -> tuple[dict[str, Any], int]:
     attachments.enforce_upload_limit(g.user.id)
     load_own_post(post_id, g.user.id)
     upload = read_upload()
-    row = attachments.add_attachment(post_id, upload.name, upload.data)
+    row = attachments.add_attachment(
+        post_id, g.user.id, upload.name, upload.data
+    )
     return attachment_out(row).model_dump(), 201
 
 

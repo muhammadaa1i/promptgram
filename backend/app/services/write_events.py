@@ -12,7 +12,7 @@ from app.extensions import db
 from app.models.write_event import WriteEvent
 from app.services.rate_limit import WINDOW, enforce_limit
 
-Kind = Literal["comment"]
+Kind = Literal["comment", "post", "upload"]
 
 
 def enforce_event_limit(member_id: int, kind: Kind, limit: int) -> None:

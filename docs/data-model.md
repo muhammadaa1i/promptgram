@@ -1,6 +1,6 @@
 # Data model
 
-Six tables in PostgreSQL 18. Logins need no table (signed cookie,
+Seven tables in PostgreSQL 18. Logins need no table (signed cookie,
 see `security.md`). Like and comment counts are never stored: the feed
 query computes them from the real rows.
 
@@ -9,6 +9,7 @@ users 1--n posts 1--n attachments (0-4)
 users 1--n likes n--1 posts        (one per member and post)
 users 1--n comments n--1 posts
 users 1--n write_events               (rate limits, ADR 0040)
+login_failures (no FK, keyed by IP)   (login throttle, ADR 0041)
 ```
 
 All ids are `bigint generated always as identity`. All times are
@@ -47,7 +48,7 @@ and comments in the same transaction.
 | `edited_at`  | timestamptz    | null until the first real change    |
 
 - Index `(created_at, id)` for the feed and
-  `(author_id, created_at, id)` for profiles and the post rate limit
+  `(author_id, created_at, id)` for profiles
   (Postgres reads them backwards for the newest-first order).
 - `prompt` and `notes` are `text`: the limits apply to the trimmed
   value in the API, and the stored value keeps its whitespace.
@@ -102,13 +103,26 @@ and comments in the same transaction.
 |--------------|-------------|---------------------------------------|
 | `id`         | bigint      | PK                                    |
 | `user_id`    | bigint      | FK `users`                            |
-| `kind`       | varchar(20) | `comment` (P6 adds `post`, `upload`)  |
+| `kind`       | varchar(20) | `comment`, `post` or `upload`         |
 | `created_at` | timestamptz |                                       |
 
 - One row per created item, written in the item's transaction; rate
   limits count these, so deleting the item never refunds (ADR 0040).
 - Index `(user_id, kind, created_at)` for the count and for pruning
   this member's rows older than a minute on each insert.
+
+## login_failures
+
+| Column       | Type        | Rules                                 |
+|--------------|-------------|---------------------------------------|
+| `id`         | bigint      | PK                                    |
+| `ip`         | inet        | client IP of the failed login         |
+| `created_at` | timestamptz |                                       |
+
+- One row per 401 from `POST /auth/login`; 5 in a minute block that IP
+  with 429 (ADR 0041). No user FK: most failures have no user.
+- Index `(ip, created_at)` for the count and for pruning this IP's
+  rows older than a minute on each insert.
 
 ## Feed query (counts computed)
 

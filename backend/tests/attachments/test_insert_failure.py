@@ -22,5 +22,5 @@ def test_failed_commit_removes_the_saved_file(
     with app.app_context():
         monkeypatch.setattr(db.session, "commit", broken_commit)
         with pytest.raises(RuntimeError):
-            add_attachment(post_id, "a.png", PNG)
+            add_attachment(post_id, alice.id, "a.png", PNG)
     assert set(uploads.iterdir()) == before

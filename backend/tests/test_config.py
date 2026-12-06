@@ -57,3 +57,26 @@ def test_cookie_secure_env(
     monkeypatch.setenv("COOKIE_SECURE", raw)
     settings = load_settings()
     assert settings.flask_config()["SESSION_COOKIE_SECURE"] is secure
+
+
+def _env(monkeypatch: pytest.MonkeyPatch, hops: str) -> None:
+    monkeypatch.setenv("DATABASE_URL", URL)
+    monkeypatch.setenv("SECRET_KEY", SECRET)
+    monkeypatch.setenv("PROXY_HOPS", hops)
+
+
+@pytest.mark.parametrize(("raw", "hops"), [("", 0), ("1", 1), (" 2 ", 2)])
+def test_proxy_hops_come_from_env(
+    monkeypatch: pytest.MonkeyPatch, raw: str, hops: int
+) -> None:
+    _env(monkeypatch, raw)
+    assert load_settings().proxy_hops == hops
+
+
+@pytest.mark.parametrize("raw", ["-1", "one", "4"])
+def test_bad_proxy_hops_are_refused(
+    monkeypatch: pytest.MonkeyPatch, raw: str
+) -> None:
+    _env(monkeypatch, raw)
+    with pytest.raises(ConfigError, match="PROXY_HOPS"):
+        load_settings()
