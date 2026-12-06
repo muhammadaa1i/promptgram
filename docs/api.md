@@ -160,7 +160,7 @@ Unknown username -> 404 on both.
 ## Health
 
 `GET /api/health` (Anyone) -> 200
-`{"status": "ok", "version": "<commit sha>", "db": "ok"}`, or 503
+`{"status": "ok", "commit": "<commit sha>", "db": "ok"}`, or 503
 `db_unavailable` when the database does not answer. No auth, no CSRF.
 
 ## Edge cases

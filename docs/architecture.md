@@ -100,6 +100,6 @@ service call in that order. Read-only routes skip step 1 and 3.
 | `DATABASE_URL`    | yes      | `postgresql+psycopg://...`              |
 | `UPLOAD_DIR`      | no       | Default `/data/uploads`                 |
 | `COOKIE_SECURE`   | no       | `true` when served over HTTPS           |
-| `APP_VERSION`     | no       | Commit sha, shown by `/api/health`      |
+| `COMMIT_SHA`      | no       | Commit sha, shown by `/api/health`      |
 
 The app refuses to start when a required variable is missing.
