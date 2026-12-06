@@ -130,8 +130,12 @@ wrong answer fails in the client, not deep in a component.
   state (section 7).
 - **Own posts:** edit and delete show only for the author; delete asks to
   confirm. Comments: delete shows only on your own.
-- **Media:** attachments show as `<img src="/api/v1/media/{id}">` (same
-  cookie), with width and height set so the page does not jump.
+- **Media:** an image attachment shows as `<img src="/api/v1/media/{id}">`
+  (same cookie; built from the id, not the `url` field), `alt` = the file
+  name, lazy loaded. The API sends no width or height, so the image sits in
+  a fixed 4:3 box (`object-fit: contain`) and the page does not jump. Any
+  other file is a download link with its name and size. Only the author
+  sees "Delete" (with a confirm); a 404 on delete means it is already gone.
 
 ## 7. States per screen
 
