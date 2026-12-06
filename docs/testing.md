@@ -1,7 +1,7 @@
 # Testing
 
-How PromptGram is tested. Scope, limits and status codes come from `requirements.md` and
-`api.md`; this file only says what must be proven.
+How PromptGram is tested. Scope, limits and status codes come from
+`requirements.md` and `api.md`; this file only says what must be proven.
 
 ## 1. Rules
 
@@ -121,7 +121,8 @@ Named cases that must exist:
   (case-insensitive, `Ann` vs `ann`): both 409 with a clear message, and
   the first account is untouched. Username 3-30 chars of letters, digits
   and `_`: test 2, 3, 30 and 31 chars and a space; password 7 and 8 chars.
-- Login by username and by email; wrong password and unknown user: 401, same message.
+- Login by username and by email; wrong password and unknown user:
+  401, same message.
 - **5th attachment** on a post that already has 4: 422, 4 stay.
 - Attachment over 5 MB: 422; exactly 5 MB passes.
 - **Renamed wrong file type**: an `.exe` or text file named `a.png` is
@@ -129,8 +130,8 @@ Named cases that must exist:
   A real PNG named `a.txt` is accepted as PNG.
 - **Edit or delete another user's post**: 403 and the post is unchanged.
 - **Cursor end**: last page returns no cursor; a cursor past the end returns
-  an empty list; a garbage cursor gives the `api.md` error; a post created between two
-  page loads causes no duplicate and no gap.
+  an empty list; a garbage cursor gives the `api.md` error; a post created
+  between two page loads causes no duplicate and no gap.
 - **Like twice**: second PUT is a no-op (count stays 1); DELETE twice is
   safe; like count never goes negative.
 - Delete a post: its attachments, likes and comments are gone from the
