@@ -63,10 +63,10 @@ edited), `like_count`, `comment_count`, `liked_by_me`, `attachments`
 
 | Method + path         | Who    | Body                   | Success         |
 |-----------------------|--------|------------------------|-----------------|
-| GET `/auth/csrf`      | Anyone | -                      | 200 csrf        |
+| GET `/auth/csrf`      | Anyone | -                      | 204             |
 | POST `/auth/register` | Anyone | username, email, pass. | 201 user + csrf |
 | POST `/auth/login`    | Anyone | `login`, `password`    | 200 user + csrf |
-| POST `/auth/logout`   | Anyone | -                      | 200 csrf        |
+| POST `/auth/logout`   | Anyone | -                      | 204             |
 | GET `/auth/me`        | Member | -                      | 200 user        |
 
 "csrf" = `{"csrf_token": "..."}`; "user + csrf" =
@@ -81,9 +81,11 @@ edited), `like_count`, `comment_count`, `liked_by_me`, `attachments`
   matched as email, otherwise as username, both ignoring case. Unknown
   user and wrong password both give 401 `invalid_credentials` with the
   same message and similar timing.
-- `register`, `login` and `logout` start a fresh session and return a
-  new `csrf_token`; the old token stops working.
-- `logout` without a session still answers 200 (nothing to end).
+- `register` and `login` start a fresh session and return a new
+  `csrf_token`; the old token stops working.
+- `logout` deletes the session cookie (`Max-Age=0`) and answers 204
+  with no body, also without a login. The client then calls
+  `GET /auth/csrf` again, which starts a fresh visitor session.
 
 ## Posts
 

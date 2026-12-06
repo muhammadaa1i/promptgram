@@ -10,4 +10,4 @@
 - Why: simple, no extra library, also blocks login CSRF;
   `SameSite=Lax` alone is not enough on plain HTTP.
 - Consequences: the client fetches the token once per session and
-  after login/logout (the answers include the new token).
+  after logout (login and register answers include the new token).

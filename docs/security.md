@@ -28,7 +28,8 @@ What protects members and their data, and how each rule is tested.
   will not start without it. Changing it logs everyone out.
 - The server rejects a session whose `issued_at` is older than 7 days,
   even if the browser kept the cookie.
-- Login, register and logout replace the whole session (no fixation).
+- Login and register replace the whole session (no fixation); logout
+  deletes the cookie.
 - A session whose user no longer exists answers 401 and is cleared.
 - Known limit: the cookie is stateless, so a stolen copy works until it
   expires; logout clears only this browser. See ADR 0002.
