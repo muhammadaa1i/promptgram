@@ -7,3 +7,4 @@ export const userKey = (username: string) =>
   ["user", username.toLowerCase()] as const;
 export const userPostsKey = (username: string) =>
   ["user", username.toLowerCase(), "posts"] as const;
+export const commentsKey = (postId: number) => ["comments", postId] as const;

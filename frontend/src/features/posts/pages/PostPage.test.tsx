@@ -124,6 +124,31 @@ describe("PostPage", () => {
     );
   });
 
+  it("lists the comments of the post under it", async () => {
+    useSession();
+    servePost(makePost({ comment_count: 1 }));
+    server.use(
+      http.get(`${POST}/comments`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 1,
+              post_id: 1,
+              author: { username: "bo" },
+              body: "Works well",
+              created_at: "2026-12-06T10:00:00Z",
+            },
+          ],
+          next_cursor: null,
+        }),
+      ),
+    );
+    renderApp("/posts/1");
+    await loaded();
+    expect(await body().findByText("Works well")).toBeVisible();
+    expect(body().getByRole("heading", { name: "Comments" })).toBeVisible();
+  });
+
   it("shows an error with Try again on a 500 and recovers", async () => {
     useSession();
     serveError(500, "internal_error");
