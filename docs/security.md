@@ -65,6 +65,11 @@ in Postgres works across all gunicorn workers and needs no extra
 service. Each create writes an event, so deleting the item never
 refunds; rejected requests record none (ADR 0040).
 
+Login: 5 failed logins per client IP per minute, counted from
+`login_failures`. The 6th try is 429 even with the right password; a
+success doesn't count. The IP comes from nginx's `X-Forwarded-For` only
+when `PROXY_HOPS=1` (ProxyFix), otherwise from the socket (ADR 0041).
+
 ## Uploads
 
 - One file per request, read in chunks; stops at 5 MB + 1 byte -> 422.

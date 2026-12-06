@@ -25,8 +25,9 @@ def _has(table: str) -> bool:
 
 def test_migrations_run_down_and_up_again(app: Flask) -> None:
     with app.app_context():
-        assert _current_revision() == _head(app) == "0008"
+        assert _current_revision() == _head(app) == "0009"
         for revision, gone in [
+            ("0008", "login_failures"),
             ("0006", "write_events"),
             ("0005", "attachments"),
             ("0004", "comments"),
@@ -50,6 +51,7 @@ def test_migrations_run_down_and_up_again(app: Flask) -> None:
                 "comments",
                 "attachments",
                 "write_events",
+                "login_failures",
             )
         )
 

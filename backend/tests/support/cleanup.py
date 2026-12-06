@@ -1,4 +1,5 @@
-"""Empty every table after a test (users cascade to all others)."""
+"""Empty every table after a test (users cascade to all others;
+login_failures has no user)."""
 
 from collections.abc import Iterator
 
@@ -13,5 +14,7 @@ from app.extensions import db
 def clean_tables(app: Flask) -> Iterator[None]:
     yield
     with app.app_context():
-        db.session.execute(text("TRUNCATE users RESTART IDENTITY CASCADE"))
+        db.session.execute(
+            text("TRUNCATE users, login_failures RESTART IDENTITY CASCADE")
+        )
         db.session.commit()
