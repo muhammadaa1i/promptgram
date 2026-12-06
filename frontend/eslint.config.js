@@ -3,6 +3,7 @@ import jsxA11y from "eslint-plugin-jsx-a11y";
 import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+import { boundaries } from "./eslint.boundaries.js";
 
 export default tseslint.config(
   { ignores: ["dist", "coverage", "node_modules"] },
@@ -18,17 +19,23 @@ export default tseslint.config(
         "error",
         {
           name: "fetch",
-          message: "Call the API through src/api/client.ts (request()).",
+          message: "Call the API through src/shared/api/client.ts (request()).",
         },
       ],
     },
   },
   {
-    files: ["src/api/**", "src/test/**", "**/*.test.{ts,tsx}"],
+    files: [
+      "src/shared/api/**",
+      "src/features/*/api/**",
+      "src/test/**",
+      "**/*.test.{ts,tsx}",
+    ],
     rules: { "no-restricted-globals": "off" },
   },
   {
     files: ["*.config.{ts,js}"],
     languageOptions: { globals: { ...globals.node } },
   },
+  ...boundaries,
 );

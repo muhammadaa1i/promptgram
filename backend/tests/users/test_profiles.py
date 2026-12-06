@@ -52,6 +52,11 @@ def test_bad_cursor_on_profile_is_422(alice: Member) -> None:
     assert res.get_json()["field"] == "cursor"
 
 
+def test_unknown_member_is_404_before_the_cursor(alice: Member) -> None:
+    res = alice.get(f"{USERS}/nobody/posts?cursor=!!")
+    assert_error(res, 404, "not_found")
+
+
 def test_email_is_never_shown(alice: Member) -> None:
     alice.create()
     for path in ("alice", "alice/posts"):

@@ -3,11 +3,12 @@ post found, caller owns it, body (docs/architecture.md)."""
 
 from collections.abc import Callable
 
-from app.attachments.add import add_attachment, enforce_upload_limit
+from app.attachments.add import add_attachment
+from app.attachments.limit import enforce_upload_limit
 from app.attachments.models import Attachment
 from app.attachments.uploads import Upload
 from app.core.file_store import FileStore
-from app.posts.service import load_own_post
+from app.posts.lookup import load_own_post
 
 
 def upload_attachment(

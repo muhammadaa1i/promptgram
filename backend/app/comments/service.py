@@ -1,8 +1,6 @@
-"""Add and delete comments; only the comment's author may delete one."""
+"""Add and delete comments (the caller checks the author)."""
 
 from app.comments.models import Comment
-from app.core.cursor import MAX_ID
-from app.core.errors import ForbiddenError, NotFoundError
 from app.core.extensions import db
 from app.core.limits.write_events import enforce_event_limit, record_event
 
@@ -19,16 +17,6 @@ def add_comment(post_id: int, author_id: int, body: str) -> Comment:
     db.session.add(row)
     record_event(author_id, "comment")
     db.session.commit()
-    return row
-
-
-def load_own_comment(comment_id: int, user_id: int) -> Comment:
-    """404 when missing, then 403 when the caller is not the author."""
-    row = db.session.get(Comment, comment_id) if comment_id <= MAX_ID else None
-    if row is None:
-        raise NotFoundError("Comment not found")
-    if row.author_id != user_id:
-        raise ForbiddenError("Only the author may delete this comment")
     return row
 
 

@@ -43,10 +43,15 @@ Changes asked in review go back to step 4.
 ## Style
 
 - Small files with one job each; lines at most 80 chars.
-- Backend: one folder per feature in app/ (routes, service,
-  schemas, models); shared pieces in app/core/, which imports no
-  feature (ADR 0042, tests/core/test_imports.py). No SQL in routes.
+- Backend: one folder per feature in app/ (routes, one module per
+  use case, service, lookup, limit, schemas, models); features
+  form a DAG; shared pieces in app/core/, which imports no feature;
+  routes that would close a loop go in app/http/ (ADR 0042,
+  tests/core/test_imports.py). No SQL in routes.
 - Frontend: one component per file; all HTTP through the one
-  typed client in src/api/; no fetch in components.
+  typed client in src/shared/api/; no fetch in components. Code
+  lives in src/features/<name>/ (api, components, hooks, lib,
+  pages, index.ts); other features import only its index.ts.
+  Allowed edges: docs/frontend.md section 2.
 - Commit messages: Conventional Commits (`feat:`, `fix:`,
   `docs:`, `test:`, `chore:`, `ci:`).
