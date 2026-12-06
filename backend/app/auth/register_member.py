@@ -1,0 +1,13 @@
+"""Use case: a visitor registers and is logged in. Body, then save."""
+
+from collections.abc import Callable
+
+from app.auth.schemas import AuthOut, RegisterBody
+from app.auth.service import register_user
+from app.auth.sign_in import sign_in
+
+
+def register_member(read_body: Callable[[], RegisterBody]) -> AuthOut:
+    body = read_body()
+    user = register_user(body.username, body.email, body.password)
+    return sign_in(user)

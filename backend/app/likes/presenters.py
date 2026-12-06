@@ -2,8 +2,8 @@
 
 from typing import Any
 
+from app.likes.queries import LikeState
 from app.likes.schemas import LikeOut
-from app.likes.service import LikeState
 
 
 def like_out(state: LikeState) -> dict[str, Any]:
