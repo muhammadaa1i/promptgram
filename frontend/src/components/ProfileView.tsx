@@ -1,4 +1,4 @@
-import type { Profile } from "@/api/post-schemas";
+import type { Profile } from "@/api/profile-schema";
 import { ProfileHeader } from "@/components/ProfileHeader";
 import { ProfilePosts } from "@/components/ProfilePosts";
 

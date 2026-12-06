@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { postPageSchema, postSchema, profileSchema } from "@/api/post-schemas";
+import { postPageSchema, postSchema } from "@/api/post-schemas";
 import { makePage, makePost } from "@/test/post-fixtures";
 
 describe("post schemas", () => {
@@ -45,17 +45,5 @@ describe("post schemas", () => {
     ).toBe("abc");
     expect(postPageSchema.parse(makePage([])).next_cursor).toBeNull();
     expect(postPageSchema.safeParse({ items: [] }).success).toBe(false);
-  });
-
-  it("parses a profile", () => {
-    const p = {
-      username: "anna",
-      created_at: "2026-12-06T10:00:00Z",
-      post_count: 2,
-    };
-    expect(profileSchema.parse(p)).toEqual(p);
-    expect(profileSchema.safeParse({ ...p, post_count: "2" }).success).toBe(
-      false,
-    );
   });
 });

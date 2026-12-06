@@ -2,7 +2,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { uploadAttachment } from "@/api/attachments";
 import { isAbort } from "@/api/errors";
-import type { Attachment, Post } from "@/api/post-schemas";
+import type { Attachment } from "@/api/attachment-schema";
+import type { WithAttachments } from "@/attachments/with-attachments";
 import { splitPicked } from "@/attachments/pick-files";
 import { toUploadError } from "@/attachments/to-upload-error";
 import {
@@ -33,7 +34,7 @@ export function useUploadQueue(postId: number | null, onPost: number) {
   }, []);
 
   function onUploaded(id: number, attachment: Attachment) {
-    queryClient.setQueryData<Post>(postKey(id), (post) =>
+    queryClient.setQueryData<WithAttachments>(postKey(id), (post) =>
       post && !post.attachments.some((a) => a.id === attachment.id)
         ? { ...post, attachments: [...post.attachments, attachment] }
         : post,

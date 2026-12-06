@@ -1,4 +1,4 @@
-import type { Attachment } from "@/api/post-schemas";
+import type { Attachment } from "@/api/attachment-schema";
 import { AttachmentPicker } from "@/components/AttachmentPicker";
 import { PostAttachments } from "@/components/PostAttachments";
 import { RejectedFiles } from "@/components/RejectedFiles";

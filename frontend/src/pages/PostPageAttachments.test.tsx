@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import type { Attachment } from "@/api/post-schemas";
+import type { Attachment } from "@/api/attachment-schema";
 import { allowWrites, useSession } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makeAttachment, makePost } from "@/test/post-fixtures";
