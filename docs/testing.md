@@ -125,7 +125,7 @@ Named cases that must exist:
   401, same message.
 - **5th attachment** on a post that already has 4: 422, 4 stay.
 - Attachment over 5 MB: 422; exactly 5 MB passes.
-- **Renamed wrong file type**: an `.exe` or text file named `a.png` is
+- **Renamed wrong file type**: an `.exe` or text file named `a.png`
   gets 422, because type is read from the bytes, not the name or header.
   A real PNG named `a.txt` is accepted as PNG.
 - **Edit or delete another user's post**: 403 and the post is unchanged.
