@@ -1,0 +1,45 @@
+import pytest
+
+from app.config import ConfigError, Settings, load_settings
+
+URL = "postgresql+psycopg://u:p@localhost/promptgram_test"
+SECRET = "s" * 32
+
+
+def test_missing_database_url_is_refused() -> None:
+    with pytest.raises(ConfigError, match="DATABASE_URL"):
+        Settings(database_url="", secret_key=SECRET)
+
+
+def test_short_secret_key_is_refused() -> None:
+    with pytest.raises(ConfigError, match="SECRET_KEY"):
+        Settings(database_url=URL, secret_key="short")
+
+
+def test_settings_come_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", URL)
+    monkeypatch.setenv("SECRET_KEY", SECRET)
+    monkeypatch.setenv("COMMIT_SHA", "deadbee")
+    settings = load_settings()
+    assert settings.commit_sha == "deadbee"
+    assert settings.flask_config()["SQLALCHEMY_DATABASE_URI"] == URL
+
+
+def test_commit_defaults_to_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", URL)
+    monkeypatch.setenv("SECRET_KEY", SECRET)
+    monkeypatch.delenv("COMMIT_SHA", raising=False)
+    assert load_settings().commit_sha == "unknown"
+
+
+def test_placeholder_secret_key_is_refused() -> None:
+    with pytest.raises(ConfigError, match="placeholder"):
+        Settings(
+            database_url=URL,
+            secret_key="change-me-to-at-least-32-random-characters",
+        )
+
+
+def test_flask_config_has_no_removed_keys() -> None:
+    config = Settings(database_url=URL, secret_key=SECRET).flask_config()
+    assert "JSON_SORT_KEYS" not in config
