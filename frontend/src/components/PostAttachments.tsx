@@ -1,4 +1,4 @@
-import type { Attachment } from "@/api/post-schemas";
+import type { Attachment } from "@/api/attachment-schema";
 import { AttachmentItem } from "@/components/AttachmentItem";
 import styles from "./PostAttachments.module.css";
 

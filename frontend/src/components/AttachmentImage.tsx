@@ -1,5 +1,5 @@
 import { mediaUrl } from "@/api/attachments";
-import type { Attachment } from "@/api/post-schemas";
+import type { Attachment } from "@/api/attachment-schema";
 import { formatSize } from "@/attachments/format-size";
 import styles from "./AttachmentImage.module.css";
 

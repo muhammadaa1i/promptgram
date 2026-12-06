@@ -1,4 +1,4 @@
-import type { Attachment } from "@/api/post-schemas";
+import type { Attachment } from "@/api/attachment-schema";
 import { AttachmentFile } from "@/components/AttachmentFile";
 import { AttachmentImage } from "@/components/AttachmentImage";
 import { DeleteAttachmentButton } from "@/components/DeleteAttachmentButton";

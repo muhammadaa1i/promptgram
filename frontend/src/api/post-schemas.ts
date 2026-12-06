@@ -1,19 +1,9 @@
 import { z } from "zod";
+import { attachmentSchema } from "@/api/attachment-schema";
 
 // Answer shapes of docs/api.md ("Objects"). Types come from the schemas.
 
 export const authorSchema = z.object({ username: z.string() });
-
-export const attachmentSchema = z.object({
-  id: z.number().int(),
-  post_id: z.number().int(),
-  kind: z.enum(["image", "file"]),
-  content_type: z.string(),
-  original_name: z.string(),
-  size_bytes: z.number().int(),
-  url: z.string(),
-  created_at: z.string(),
-});
 
 export const postSchema = z.object({
   id: z.number().int(),
@@ -35,13 +25,5 @@ export const postPageSchema = z.object({
   next_cursor: z.string().nullable(),
 });
 
-export const profileSchema = z.object({
-  username: z.string(),
-  created_at: z.string(),
-  post_count: z.number().int(),
-});
-
-export type Attachment = z.infer<typeof attachmentSchema>;
 export type Post = z.infer<typeof postSchema>;
 export type PostPage = z.infer<typeof postPageSchema>;
-export type Profile = z.infer<typeof profileSchema>;

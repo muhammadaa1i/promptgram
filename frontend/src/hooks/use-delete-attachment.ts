@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteAttachment } from "@/api/attachments";
 import { ApiError } from "@/api/errors";
-import type { Post } from "@/api/post-schemas";
+import type { WithAttachments } from "@/attachments/with-attachments";
 import { postKey } from "@/hooks/query-keys";
 
 /** Delete one attachment of a post. The file leaves the cached post at once;
@@ -10,7 +10,7 @@ import { postKey } from "@/hooks/query-keys";
 export function useDeleteAttachment(postId: number, id: number) {
   const queryClient = useQueryClient();
   const forget = () => {
-    queryClient.setQueryData<Post>(postKey(postId), (post) =>
+    queryClient.setQueryData<WithAttachments>(postKey(postId), (post) =>
       post
         ? { ...post, attachments: post.attachments.filter((a) => a.id !== id) }
         : post,

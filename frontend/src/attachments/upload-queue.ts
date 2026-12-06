@@ -1,5 +1,5 @@
 import { MAX_FILES } from "@/attachments/attachment-rules";
-import type { Attachment } from "@/api/post-schemas";
+import type { Attachment } from "@/api/attachment-schema";
 
 /** One file on its way. `status` decides which other fields exist. */
 export type UploadState =
