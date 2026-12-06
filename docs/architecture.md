@@ -45,11 +45,12 @@ backend/
                      handler, body, paging, cursor, storage,
                      limits/ (write events), schemas/ (strict, text, time)
     auth/            register, login (+ throttle), session, guards, User
-    posts/           post rules (create, edit, delete), Post
+    posts/           post rules (create, edit, delete), lookup, limit,
+                     Post
     attachments/     uploads, media files, type sniffing, Attachment
     likes/           likes, Like
     comments/        comments, comment list, Comment
-    feed/            read side: post views with counts, pages
+    feed/            read side: post views with counts (views), pages
     users/           public profiles
     health/          /api/health
     http/            HTTP composition layer: post routes and their
@@ -121,7 +122,7 @@ order. Read-only routes skip step 1 and 3.
    minute? Body passes its schema? Else 403 / 401 / 429 / 422.
 4. **Saved.** The route calls `http/posts/publish_post.py`, which runs
    `posts/service.py` (`posts/models.py` writes one row) and reads the
-   post back through `feed/queries.py`. The answer is `201` with the
+   post back through `feed/views.py`. The answer is `201` with the
    new post.
 5. **Files, one by one.** Each file is its own
    `POST /api/v1/posts/{id}/attachments`. The server reads the real

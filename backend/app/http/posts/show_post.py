@@ -1,8 +1,8 @@
 """Use case: read one post (404 for an id out of range or unknown)."""
 
-from app.feed.queries import PostView
+from app.feed.views import PostView
 from app.http.posts.post_view import post_view
-from app.posts.service import ensure_post_id
+from app.posts.lookup import ensure_post_id
 
 
 def show_post(post_id: int, member_id: int) -> PostView:

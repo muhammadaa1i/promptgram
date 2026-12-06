@@ -5,7 +5,7 @@ from collections.abc import Callable
 
 from app.comments.listing import CommentPage, list_comments
 from app.core.cursor import Cursor
-from app.posts.service import hold_post
+from app.posts.lookup import hold_post
 
 
 def list_post_comments(

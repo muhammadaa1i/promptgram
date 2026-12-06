@@ -4,8 +4,9 @@ from typing import Any
 
 from app.attachments.presenters import attachment_out
 from app.auth.schemas import AuthorOut
-from app.feed.queries import FeedPage, PostView
+from app.feed.pages import FeedPage
 from app.feed.schemas import PostOut, PostPage
+from app.feed.views import PostView
 
 
 def post_out(view: PostView) -> PostOut:

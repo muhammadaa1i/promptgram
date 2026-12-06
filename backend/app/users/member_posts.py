@@ -4,7 +4,7 @@ cursor, then the page."""
 from collections.abc import Callable
 
 from app.core.cursor import Cursor
-from app.feed.queries import FeedPage, list_posts
+from app.feed.pages import FeedPage, list_posts
 from app.users.service import get_member
 
 

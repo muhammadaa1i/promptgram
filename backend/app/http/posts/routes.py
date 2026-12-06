@@ -9,8 +9,8 @@ from app.auth.guards import csrf_required, login_required
 from app.core.body import parse_body
 from app.core.paging import cursor_arg
 from app.core.storage import file_store
+from app.feed.pages import list_posts
 from app.feed.presenters import page_out, post_out
-from app.feed.queries import list_posts
 from app.http.posts.delete_own_post import delete_own_post
 from app.http.posts.edit_own_post import edit_own_post
 from app.http.posts.publish_post import publish_post

@@ -3,7 +3,8 @@ delete committed."""
 
 from app.attachments.queries import stored_names_of
 from app.core.file_store import FileStore
-from app.posts.service import delete_post, load_own_post
+from app.posts.lookup import load_own_post
+from app.posts.service import delete_post
 
 
 def delete_own_post(post_id: int, member_id: int, store: FileStore) -> None:

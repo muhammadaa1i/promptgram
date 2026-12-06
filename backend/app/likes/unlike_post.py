@@ -2,7 +2,7 @@
 
 from app.likes.queries import LikeState, like_state
 from app.likes.service import remove_like
-from app.posts.service import hold_post
+from app.posts.lookup import hold_post
 
 
 def unlike_post(post_id: int, member_id: int) -> LikeState:

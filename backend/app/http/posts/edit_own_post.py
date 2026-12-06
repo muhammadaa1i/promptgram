@@ -2,10 +2,11 @@
 
 from collections.abc import Callable
 
-from app.feed.queries import PostView
+from app.feed.views import PostView
 from app.http.posts.post_view import post_view
+from app.posts.lookup import load_own_post
 from app.posts.schemas import PostPatch
-from app.posts.service import load_own_post, update_post
+from app.posts.service import update_post
 
 
 def edit_own_post(

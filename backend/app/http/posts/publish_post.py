@@ -2,10 +2,11 @@
 
 from collections.abc import Callable
 
-from app.feed.queries import PostView
+from app.feed.views import PostView
 from app.http.posts.post_view import post_view
+from app.posts.limit import enforce_post_limit
 from app.posts.schemas import PostCreate
-from app.posts.service import create_post, enforce_post_limit
+from app.posts.service import create_post
 
 
 def publish_post(

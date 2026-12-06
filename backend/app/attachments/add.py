@@ -8,15 +8,10 @@ from app.attachments.models import Attachment
 from app.core.errors import BodyError
 from app.core.extensions import db
 from app.core.file_store import FileStore
-from app.core.limits.write_events import enforce_event_limit, record_event
+from app.core.limits.write_events import record_event
 from app.posts.models import Post
 
-UPLOADS_PER_MINUTE = 20
 MAX_PER_POST = 4
-
-
-def enforce_upload_limit(member_id: int) -> None:
-    enforce_event_limit(member_id, "upload", UPLOADS_PER_MINUTE)
 
 
 def _media_type(data: bytes, name: str) -> MediaType:
