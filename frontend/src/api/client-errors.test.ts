@@ -53,6 +53,30 @@ describe("error mapping", () => {
     });
   });
 
+  it("maps the 413 JSON of nginx and of the api", async () => {
+    failWith("/x", 413, {
+      code: "payload_too_large",
+      message: "Request body is too large",
+    });
+    await expect(request("GET", "/x", anything)).rejects.toMatchObject({
+      status: 413,
+      code: "payload_too_large",
+    });
+  });
+
+  it("still knows a 413 whose body is not ours", async () => {
+    server.use(
+      http.get(
+        `${API}/x`,
+        () => new HttpResponse("<h1>413</h1>", { status: 413 }),
+      ),
+    );
+    await expect(request("GET", "/x", anything)).rejects.toMatchObject({
+      status: 413,
+      code: "payload_too_large",
+    });
+  });
+
   it("turns an unknown code into 'unknown'", async () => {
     failWith("/x", 418, { code: "teapot", message: "no" });
     await expect(request("GET", "/x", anything)).rejects.toMatchObject({
