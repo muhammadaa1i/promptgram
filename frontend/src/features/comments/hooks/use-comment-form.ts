@@ -1,15 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import { useForm } from "react-hook-form";
-import { ApiError } from "@/shared/api/errors";
-import { useCooldown } from "@/shared/hooks/use-cooldown";
+import { useFormFailure } from "@/shared/hooks/use-form-failure";
+import { useSendGuard } from "@/shared/hooks/use-send-guard";
 import { commentFormSchema } from "../lib/comment-form-schema";
 import type { CommentFormValues } from "../lib/comment-form-schema";
 import { toCommentError } from "../lib/to-comment-error";
 import { useAddComment } from "./use-add-comment";
 
-const DEFAULT_WAIT_SECONDS = 60;
 const LATER_NOTE = "Comment added. Load more to see it.";
 const GONE_MESSAGE = "This post no longer exists";
 
@@ -22,51 +21,43 @@ export function useCommentForm(postId: number) {
     defaultValues: { body: "" },
   });
   const add = useAddComment(postId);
-  const cooldown = useCooldown();
-  // set at once, unlike state: a fast double click must make one request
-  const sending = useRef(false);
-  const [busy, setBusy] = useState(false);
+  const guard = useSendGuard();
+  const { failure, waitLeft, record, clear } = useFormFailure(toCommentError);
   const [note, setNote] = useState<string | null>(null);
-  const [lastError, setLastError] = useState<unknown>(null);
 
   const onValid = async ({ body }: CommentFormValues) => {
-    if (sending.current || cooldown.left > 0) return;
-    sending.current = true;
-    setBusy(true);
+    if (waitLeft > 0 || !guard.begin()) return;
     setNote(null);
-    setLastError(null);
+    clear();
     try {
       const where = await add.mutateAsync(body);
       form.reset({ body: "" });
       if (where === "later") setNote(LATER_NOTE);
     } catch (err) {
-      if (err instanceof ApiError && err.code === "rate_limited") {
-        cooldown.start(err.retryAfter ?? DEFAULT_WAIT_SECONDS);
-      }
-      const failure = toCommentError(err, 1);
-      if (failure.kind === "field") {
-        form.setError("body", { message: failure.message });
+      const next = record(err);
+      if (next.kind === "field") {
+        form.setError("body", { message: next.message });
         form.setFocus("body");
-      } else {
-        setLastError(err);
       }
     } finally {
-      sending.current = false;
-      setBusy(false);
+      guard.end();
     }
   };
   // the handler runs on submit only; it is not called while rendering
   const submit = (event?: FormEvent<HTMLFormElement>) =>
     form.handleSubmit(onValid)(event);
 
-  const failure = lastError ? toCommentError(lastError, cooldown.left) : null;
-  const message = failure?.kind === "form" ? failure.message : null;
   return {
     form,
     submit,
-    busy,
-    waitLeft: cooldown.left,
-    error: failure?.kind === "gone" ? GONE_MESSAGE : message,
+    busy: guard.busy,
+    waitLeft,
+    error: formError(failure),
     note,
   };
+}
+
+function formError(failure: ReturnType<typeof toCommentError> | null) {
+  if (failure?.kind === "gone") return GONE_MESSAGE;
+  return failure?.kind === "form" ? failure.message : null;
 }

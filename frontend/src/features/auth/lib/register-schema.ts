@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isOneOf } from "@/shared/lib/is-one-of";
 
 // Courtesy checks only: the API is the judge (docs/frontend.md, section 6).
 export const registerSchema = z.object({
@@ -23,6 +24,8 @@ export const registerSchema = z.object({
 export type RegisterValues = z.infer<typeof registerSchema>;
 export type RegisterField = keyof RegisterValues;
 
-export function isRegisterField(name: string | null): name is RegisterField {
-  return name === "username" || name === "email" || name === "password";
-}
+export const isRegisterField = isOneOf<RegisterField>([
+  "username",
+  "email",
+  "password",
+]);

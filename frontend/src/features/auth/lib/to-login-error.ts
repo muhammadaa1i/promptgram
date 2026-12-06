@@ -1,5 +1,5 @@
 import { ApiError } from "@/shared/api/errors";
-import { GENERIC_MESSAGE, NETWORK_MESSAGE } from "@/shared/lib/error-messages";
+import { formMessage } from "@/shared/lib/error-messages";
 
 export const BAD_LOGIN_MESSAGE = "Wrong username, email or password.";
 
@@ -7,19 +7,9 @@ export const BAD_LOGIN_MESSAGE = "Wrong username, email or password.";
  *  read the same on purpose (the API answers the same). null = nothing to
  *  show (a 429 whose wait is over). */
 export function toLoginError(err: unknown, waitLeft: number): string | null {
-  if (!(err instanceof ApiError)) return GENERIC_MESSAGE;
-  switch (err.code) {
-    case "invalid_credentials":
-      return BAD_LOGIN_MESSAGE;
-    case "rate_limited":
-      return waitLeft > 0
-        ? `Too many attempts. Try again in ${waitLeft} s.`
-        : null;
-    case "network_error":
-      return NETWORK_MESSAGE;
-    case "validation_error":
-      return err.message;
-    default:
-      return GENERIC_MESSAGE;
+  if (err instanceof ApiError) {
+    if (err.code === "invalid_credentials") return BAD_LOGIN_MESSAGE;
+    if (err.code === "validation_error") return err.message;
   }
+  return formMessage(err, waitLeft, "attempts");
 }

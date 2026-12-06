@@ -1,14 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { ApiError } from "@/shared/api/errors";
+import { useFormFailure } from "@/shared/hooks/use-form-failure";
 import { registerSchema } from "../lib/register-schema";
 import type { RegisterValues } from "../lib/register-schema";
 import { toRegisterError } from "../lib/to-register-error";
-import { useCooldown } from "@/shared/hooks/use-cooldown";
 import { useRegister } from "./use-register";
-
-const DEFAULT_WAIT_SECONDS = 60;
 
 export function useRegisterForm() {
   const form = useForm<RegisterValues>({
@@ -16,35 +12,28 @@ export function useRegisterForm() {
     defaultValues: { username: "", email: "", password: "" },
   });
   const mutation = useRegister();
-  const cooldown = useCooldown();
-  const [lastError, setLastError] = useState<unknown>(null);
+  const { failure, waitLeft, record, clear } = useFormFailure(toRegisterError);
 
   const submit = form.handleSubmit((values) => {
     // one request at a time: a double click or Enter while sending is ignored
-    if (mutation.isPending || cooldown.left > 0) return;
-    setLastError(null);
+    if (mutation.isPending || waitLeft > 0) return;
+    clear();
     mutation.mutate(values, {
       onError: (err) => {
-        if (err instanceof ApiError && err.code === "rate_limited") {
-          cooldown.start(err.retryAfter ?? DEFAULT_WAIT_SECONDS);
-        }
-        const failure = toRegisterError(err, 1);
-        if (failure.kind === "field") {
-          form.setError(failure.field, { message: failure.message });
-          form.setFocus(failure.field);
-        } else {
-          setLastError(err);
+        const next = record(err);
+        if (next.kind === "field") {
+          form.setError(next.field, { message: next.message });
+          form.setFocus(next.field);
         }
       },
     });
   });
 
-  const failure = lastError ? toRegisterError(lastError, cooldown.left) : null;
   return {
     form,
     submit,
     error: failure?.kind === "form" ? failure.message : null,
     busy: mutation.isPending,
-    waiting: cooldown.left > 0,
+    waiting: waitLeft > 0,
   };
 }
