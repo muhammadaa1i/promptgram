@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getProfile } from "@/api/users";
+import { getProfile } from "../api/users";
 import { userKey } from "@/shared/hooks/query-keys";
 
 export function useProfile(username: string) {

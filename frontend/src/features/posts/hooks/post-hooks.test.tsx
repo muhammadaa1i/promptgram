@@ -11,9 +11,9 @@ import {
   userPostsKey,
 } from "@/shared/hooks/query-keys";
 import { usePost } from "./use-post";
-import { useProfile } from "@/hooks/use-profile";
+import { useProfile } from "@/features/profile/hooks/use-profile";
 import { useUpdatePost } from "./use-update-post";
-import { useUserPosts } from "@/hooks/use-user-posts";
+import { useUserPosts } from "@/features/profile/hooks/use-user-posts";
 import { allowWrites } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makePage, makePost } from "@/test/post-fixtures";

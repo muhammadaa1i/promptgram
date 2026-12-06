@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { profileSchema } from "@/api/profile-schema";
+import { profileSchema } from "./profile-schema";
 
 describe("profile schema", () => {
   it("parses a profile", () => {

@@ -1,8 +1,8 @@
 import { request } from "@/shared/api/client";
 import { postPageSchema } from "@/features/posts";
-import { profileSchema } from "@/api/profile-schema";
+import { profileSchema } from "./profile-schema";
 import type { PostListPage } from "@/features/posts";
-import type { Profile } from "@/api/profile-schema";
+import type { Profile } from "./profile-schema";
 
 const userPath = (username: string) => `/users/${encodeURIComponent(username)}`;
 

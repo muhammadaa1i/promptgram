@@ -1,9 +1,9 @@
 import { LoadMoreButton } from "@/shared/components/LoadMoreButton";
 import { PostCardList } from "@/features/posts";
 import { PostSkeleton } from "@/features/posts";
-import { ProfilePostsError } from "@/components/ProfilePostsError";
+import { ProfilePostsError } from "./ProfilePostsError";
 import { loadMoreState } from "@/shared/lib/load-more-state";
-import { useUserPosts } from "@/hooks/use-user-posts";
+import { useUserPosts } from "../hooks/use-user-posts";
 
 /** The posts of one member, newest first, with Load more. */
 export function ProfilePosts({ username }: { username: string }) {

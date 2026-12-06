@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { listUserPosts } from "@/api/users";
+import { listUserPosts } from "../api/users";
 import { userPostsKey } from "@/shared/hooks/query-keys";
 
 export function useUserPosts(username: string) {

@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import { getProfile, listUserPosts } from "@/api/users";
+import { getProfile, listUserPosts } from "./users";
 import { server } from "@/test/msw-server";
 import { makePage, makePost } from "@/test/post-fixtures";
 

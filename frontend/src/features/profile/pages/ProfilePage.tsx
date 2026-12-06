@@ -2,9 +2,9 @@ import { useParams } from "react-router";
 import { ApiError } from "@/shared/api/errors";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { NotFoundState } from "@/shared/components/NotFoundState";
-import { ProfileSkeleton } from "@/components/ProfileSkeleton";
-import { ProfileView } from "@/components/ProfileView";
-import { useProfile } from "@/hooks/use-profile";
+import { ProfileSkeleton } from "../components/ProfileSkeleton";
+import { ProfileView } from "../components/ProfileView";
+import { useProfile } from "../hooks/use-profile";
 import { NotFoundPage } from "@/shared/components/NotFoundPage";
 import { parseUsername } from "@/shared/lib/route-params";
 

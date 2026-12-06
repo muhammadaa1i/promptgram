@@ -1,6 +1,6 @@
-import type { Profile } from "@/api/profile-schema";
-import { ProfileHeader } from "@/components/ProfileHeader";
-import { ProfilePosts } from "@/components/ProfilePosts";
+import type { Profile } from "../api/profile-schema";
+import { ProfileHeader } from "./ProfileHeader";
+import { ProfilePosts } from "./ProfilePosts";
 
 export function ProfileView({ profile }: { profile: Profile }) {
   return (
