@@ -1,7 +1,7 @@
 # CI and deploy
 
 Status: dev, e2e and CI are planned for P1. The user has server access;
-the deploy job needs the secrets listed under "Secrets set by the user".
+the deploy workflow needs the secrets listed under "Secrets set by the user".
 
 ## Three stacks, one recipe
 
@@ -45,7 +45,12 @@ GitHub Actions, one workflow per concern in `.github/workflows/`.
 ## On main (after merge)
 
 1. Build and push images to GHCR, tagged with the commit SHA.
-2. Deploy job: SSH to the server, run `deploy/deploy.sh <sha>`.
+2. Deploy: manual workflow `deploy` (Actions > deploy > Run workflow, input
+   = full commit SHA on main). Job runs in environment `production`, so the
+   required reviewer approves first. It copies `deploy/compose.yaml` and
+   `deploy.sh` to `DEPLOY_PATH`, logs the server in to GHCR with the job's
+   `GITHUB_TOKEN` (packages stay private, logout afterwards), and runs
+   `deploy/deploy.sh <sha>`.
 
 `deploy.sh` steps:
 1. Take a lock (`flock`); stop if another deploy runs.
