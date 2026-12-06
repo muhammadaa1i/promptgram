@@ -3,14 +3,14 @@
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.core.errors import DatabaseUnavailableError
 from app.core.extensions import db
 
 
-def check_database() -> None:
-    """Run `SELECT 1`; raise DatabaseUnavailableError when it fails."""
+def database_ok() -> bool:
+    """Run `SELECT 1`; False (after a rollback) when it fails."""
     try:
         db.session.execute(text("SELECT 1"))
-    except SQLAlchemyError as err:
+    except SQLAlchemyError:
         db.session.rollback()
-        raise DatabaseUnavailableError("Database is not reachable") from err
+        return False
+    return True

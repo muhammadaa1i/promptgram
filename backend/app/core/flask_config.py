@@ -7,8 +7,9 @@ from app.core.settings import Settings
 
 SESSION_LIFETIME = timedelta(days=7)
 SESSION_COOKIE = "pg_session"
-# One 5 MB file plus room for the multipart framing.
-MAX_UPLOAD_BODY = 5 * 1024 * 1024 + 64 * 1024
+MIB = 1024 * 1024
+# Room for the multipart framing around the one file.
+MULTIPART_ROOM = 64 * 1024
 
 
 def flask_config(settings: Settings) -> dict[str, Any]:
@@ -21,7 +22,7 @@ def flask_config(settings: Settings) -> dict[str, Any]:
         },
         "COMMIT_SHA": settings.commit_sha,
         "UPLOAD_DIR": settings.upload_dir,
-        "MAX_CONTENT_LENGTH": MAX_UPLOAD_BODY,
+        **_upload_config(settings),
         **_session_config(settings),
     }
 
@@ -34,4 +35,12 @@ def _session_config(settings: Settings) -> dict[str, Any]:
         "SESSION_COOKIE_SECURE": settings.cookie_secure,
         "PERMANENT_SESSION_LIFETIME": SESSION_LIFETIME,
         "SESSION_REFRESH_EACH_REQUEST": False,
+    }
+
+
+def _upload_config(settings: Settings) -> dict[str, Any]:
+    file_bytes = settings.max_upload_mb * MIB
+    return {
+        "MAX_UPLOAD_BYTES": file_bytes,
+        "MAX_CONTENT_LENGTH": file_bytes + MULTIPART_ROOM,
     }

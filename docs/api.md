@@ -34,16 +34,16 @@ The React app is the only client. Field limits come from
 | 404    | `not_found`           | -       | Unknown id, username, route  |
 | 405    | `method_not_allowed`  | -       | Route exists, method doesn't |
 | 409    | `conflict`            | yes     | Username or email taken      |
-| 413    | `payload_too_large`   | -       | JSON > 1 MB, upload > 5.06 MB|
+| 413    | `payload_too_large`   | -       | JSON > 1 MB, upload > limit  |
 | 422    | `validation_error`    | yes     | Body, query, file or cursor  |
 | 429    | `rate_limited`        | -       | Limit hit; `Retry-After` set |
 | 4xx    | `bad_request`         | -       | Any other client error       |
 | 500    | `internal_error`      | -       | Bug; details in server log   |
-| 503    | `db_unavailable`      | -       | Health: database down        |
 
 422 `field` values for files: `file` (missing, empty, two files, no
-name or a name over 255 chars, over 5 MB, blocked type, 5th
-attachment); for paging: `cursor`. The message says which case.
+name or a name over 255 chars, over `MAX_UPLOAD_MB` (default 5 MB),
+blocked type, 5th attachment); for paging: `cursor`. The message says
+which case. The 413 cap is the file limit + 64 KiB (5.06 MB default).
 A JSON body over 1 MB, or an upload body over 5 MB + 64 KB (the file
 plus form overhead), is cut off before parsing with 413. In front of
 the API, nginx also refuses any body over 6 MB with the same 413 JSON.
@@ -186,8 +186,9 @@ Unknown username -> 404 on both.
 ## Health
 
 `GET /api/health` (Anyone) -> 200
-`{"status": "ok", "commit": "<commit sha>", "db": "ok"}`, or 503
-`db_unavailable` when the database does not answer. No auth, no CSRF.
+`{"status": "ok", "version": "<commit sha>", "db": "ok"}`, or 503
+`{"status": "degraded", "version": "<commit sha>", "db": "error"}`
+when `SELECT 1` fails (not the error shape). No auth, no CSRF.
 
 ## Edge cases
 

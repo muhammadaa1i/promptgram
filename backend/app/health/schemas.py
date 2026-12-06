@@ -6,6 +6,6 @@ from pydantic import BaseModel
 
 
 class HealthBody(BaseModel):
-    status: Literal["ok"] = "ok"
-    commit: str
-    db: Literal["ok"] = "ok"
+    status: Literal["ok", "degraded"]
+    version: str
+    db: Literal["ok", "error"]

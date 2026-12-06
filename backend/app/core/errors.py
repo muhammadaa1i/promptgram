@@ -16,11 +16,6 @@ class DomainError(Exception):
         return {}
 
 
-class DatabaseUnavailableError(DomainError):
-    code = "db_unavailable"
-    status = 503
-
-
 class BodyError(DomainError):
     code = "validation_error"
     status = 422
