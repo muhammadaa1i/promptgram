@@ -7,9 +7,9 @@ from flask import Blueprint, g
 from app.auth.guards import login_required
 from app.core.paging import cursor_arg
 from app.feed.presenters import page_out
-from app.feed.queries import list_posts
+from app.users import member_posts as posts_case
 from app.users.presenters import profile_out
-from app.users.service import get_member, get_profile
+from app.users.service import get_profile
 
 users_bp = Blueprint("users", __name__, url_prefix="/api/v1/users")
 
@@ -23,6 +23,5 @@ def profile(username: str) -> dict[str, Any]:
 @users_bp.get("/<username>/posts")
 @login_required
 def member_posts(username: str) -> dict[str, Any]:
-    member = get_member(username)
-    page = list_posts(g.user.id, cursor_arg(), author_id=member.id)
+    page = posts_case.member_posts(username, g.user.id, cursor_arg)
     return page_out(page)

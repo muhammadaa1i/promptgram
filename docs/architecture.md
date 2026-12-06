@@ -79,9 +79,9 @@ cycle. `tests/core/test_imports.py` checks all four.
 | `schemas`    | pydantic              | models, db                          |
 
 A use case is a module named for what the member does
-(`attachments/upload_attachment.py`, `http/posts/publish_post.py`).
-Likes, comments, auth and users routes still call their services
-directly; they get use cases in later SOLID PRs. File bytes go
+(`comments/add_post_comment.py`, `http/posts/publish_post.py`). A
+route that is a single call (`/auth/me`, `/auth/logout`, a profile)
+calls it directly. File bytes go
 through the `FileStore` port (`core/file_store.py`; `core/storage.py`
 returns the one `create_app` installed).
 
@@ -105,10 +105,9 @@ Every route that changes data runs its checks in one fixed order:
 6. Body valid (422 `validation_error`, or a rule code)
 
 Steps 1-2 are decorators in `auth/guards.py`; steps 3-6 run in that
-order inside the route's use case (posts, attachments; e.g.
-`http/posts/edit_own_post.py`), where a unit test per use case pins
-the order. Likes and comments still run them in the route itself, in
-the same order. Read-only routes skip step 1 and 3.
+order inside the route's use case (e.g. `http/posts/edit_own_post.py`),
+and a db-free unit test per use case (`tests/use_cases/`) pins the
+order. Read-only routes skip step 1 and 3.
 
 ## One request end to end: publishing a post
 
