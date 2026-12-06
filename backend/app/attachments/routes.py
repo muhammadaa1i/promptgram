@@ -5,11 +5,11 @@ from typing import Any
 from flask import Blueprint, g
 
 from app.attachments.delete_own_attachment import delete_own_attachment
+from app.attachments.presenters import attachment_out
 from app.attachments.upload_attachment import upload_attachment
 from app.attachments.uploads import read_upload
 from app.auth.guards import csrf_required, login_required
 from app.core.storage import file_store
-from app.posts.presenters import attachment_out
 
 attachments_bp = Blueprint("attachments", __name__, url_prefix="/api/v1")
 

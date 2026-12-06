@@ -1,16 +1,10 @@
-"""Like and comment results -> response bodies."""
+"""Comment results -> response bodies."""
 
 from typing import Any
 
+from app.auth.schemas import AuthorOut
 from app.comments.listing import CommentPage, CommentView
 from app.comments.schemas import CommentOut, CommentPageOut
-from app.likes.schemas import LikeOut
-from app.likes.service import LikeState
-from app.posts.schemas import AuthorOut
-
-
-def like_out(state: LikeState) -> dict[str, Any]:
-    return LikeOut(liked=state.liked, like_count=state.like_count).model_dump()
 
 
 def comment_out(view: CommentView) -> CommentOut:

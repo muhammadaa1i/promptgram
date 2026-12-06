@@ -1,13 +1,11 @@
-"""Request and response bodies of posts, feeds and profiles."""
+"""Request bodies of post create and edit."""
 
 from typing import Any, Self
 
-from pydantic import BaseModel, field_validator, model_validator
+from pydantic import field_validator, model_validator
 
-from app.attachments.schemas import AttachmentOut
 from app.core.schemas.strict import StrictBody
 from app.core.schemas.text import Model, Notes, Prompt, Title
-from app.core.schemas.time import UtcTime
 
 REQUIRED_ON_PATCH = ("title", "prompt", "model")
 
@@ -40,33 +38,3 @@ class PostPatch(StrictBody):
 
     def changes(self) -> dict[str, str | None]:
         return self.model_dump(exclude_unset=True)
-
-
-class AuthorOut(BaseModel):
-    username: str
-
-
-class PostOut(BaseModel):
-    id: int
-    author: AuthorOut
-    title: str
-    prompt: str
-    model: str
-    notes: str | None
-    created_at: UtcTime
-    edited_at: UtcTime | None
-    like_count: int
-    comment_count: int
-    liked_by_me: bool
-    attachments: list[AttachmentOut]
-
-
-class PostPage(BaseModel):
-    items: list[PostOut]
-    next_cursor: str | None
-
-
-class ProfileOut(BaseModel):
-    username: str
-    created_at: UtcTime
-    post_count: int

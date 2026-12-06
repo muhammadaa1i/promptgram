@@ -6,8 +6,9 @@ from flask import Blueprint, g
 
 from app.auth.guards import login_required
 from app.core.paging import cursor_arg
-from app.posts.feed import list_posts
-from app.posts.presenters import page_out, profile_out
+from app.feed.presenters import page_out
+from app.feed.queries import list_posts
+from app.users.presenters import profile_out
 from app.users.service import get_member, get_profile
 
 users_bp = Blueprint("users", __name__, url_prefix="/api/v1/users")
