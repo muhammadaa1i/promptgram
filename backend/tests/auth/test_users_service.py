@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from app.auth.service import _conflict_field
+from app.auth.register import _conflict_field
 
 
 class _Diag:

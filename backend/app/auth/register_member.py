@@ -2,8 +2,9 @@
 
 from collections.abc import Callable
 
-from app.auth.schemas import AuthOut, RegisterBody
-from app.auth.service import register_user
+from app.auth.bodies import RegisterBody
+from app.auth.register import register_user
+from app.auth.schemas import AuthOut
 from app.auth.sign_in import sign_in
 
 

@@ -3,8 +3,9 @@ counted password check."""
 
 from collections.abc import Callable
 
+from app.auth.bodies import LoginBody
 from app.auth.login_limit import authenticate_counted, enforce_login_limit
-from app.auth.schemas import AuthOut, LoginBody
+from app.auth.schemas import AuthOut
 from app.auth.sign_in import sign_in
 
 

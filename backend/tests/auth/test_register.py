@@ -66,7 +66,7 @@ def test_race_past_the_precheck_is_still_409(
     client: FlaskClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     register(client)
-    monkeypatch.setattr("app.auth.service._ensure_free", lambda *_: None)
+    monkeypatch.setattr("app.auth.register._ensure_free", lambda *_: None)
     _error(register(client, email="new@x.io"), 409, "conflict", "username")
     res = register(client, username="bob")
     _error(res, 409, "conflict", "email")

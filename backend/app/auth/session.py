@@ -1,34 +1,22 @@
-"""The signed session cookie: visitor CSRF token and logged-in user."""
+"""The logged-in member in the signed session cookie."""
 
-import secrets
 import time
 
 from flask import session
 
+from app.auth.csrf_token import new_token
+from app.auth.lookup import get_user
 from app.auth.models import User
-from app.auth.service import get_user
 from app.core.flask_config import SESSION_LIFETIME
 
 MAX_AGE = int(SESSION_LIFETIME.total_seconds())
-
-
-def _new_token() -> str:
-    return secrets.token_urlsafe(32)
-
-
-def ensure_csrf_token() -> str:
-    """The session's CSRF token; a visitor session is made if none."""
-    if "csrf" not in session:
-        session.permanent = True
-        session["csrf"] = _new_token()
-    return session["csrf"]
 
 
 def start_session(user_id: int) -> str:
     """Replace the whole session (no fixation); returns the new token."""
     session.clear()
     session.permanent = True
-    session.update(uid=user_id, iat=int(time.time()), csrf=_new_token())
+    session.update(uid=user_id, iat=int(time.time()), csrf=new_token())
     return session["csrf"]
 
 

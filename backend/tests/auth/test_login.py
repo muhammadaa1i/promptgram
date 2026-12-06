@@ -27,7 +27,7 @@ def test_wrong_password_and_unknown_user_look_the_same(
 ) -> None:
     calls: list[str] = []
     monkeypatch.setattr(
-        "app.auth.service.verify_dummy", lambda pw: calls.append(pw)
+        "app.auth.authenticate.verify_dummy", lambda pw: calls.append(pw)
     )
     wrong = login(client, "alice", "wrong-password")
     unknown = login(client, "nobody", PASSWORD)
