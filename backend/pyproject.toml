@@ -1,0 +1,26 @@
+[project]
+name = "promptgram-api"
+version = "0.1.0"
+description = "PromptGram JSON API (Flask)"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 80
+target-version = "py312"
+extend-exclude = ["migrations/script.py.mako"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "N"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=app --cov-branch --cov-report=term-missing --cov-fail-under=80"
+cache_dir = ".pytest_cache"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+data_file = ".coverage"
