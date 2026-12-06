@@ -1,0 +1,108 @@
+# Architecture
+
+PromptGram runs as three containers in one Docker Compose project.
+Every request enters through one door: the `WEB_PORT` of `web`
+(11011 on the SPM server).
+
+## Containers
+
+| Container | Image / process      | Job                                   |
+|-----------|----------------------|---------------------------------------|
+| `web`     | nginx                | Serves the built React app; forwards  |
+|           |                      | `/api/*` to `api:8000`                |
+| `api`     | Flask under gunicorn | JSON API: login, CSRF, limits, rules  |
+| `db`      | PostgreSQL 18        | All rows: users, posts, likes, ...    |
+
+| Volume    | Mounted in          | Holds                                 |
+|-----------|---------------------|---------------------------------------|
+| `pgdata`  | `db`                | Database files                        |
+| `uploads` | `api` at `/data/uploads` | Attached files, random names     |
+
+- Only `web` publishes a port (`WEB_PORT`, 11011 on the server). `api`
+  and `db` live on the private Compose network; the database is never
+  reachable from outside.
+- nginx sets `client_max_body_size 6m` (5 MB file + form overhead) and
+  turns its own 413 for a bigger body into the api's JSON shape
+  `{"code": "payload_too_large", "message": ...}` (`error_page 413`).
+  The api answers the same 413 for bodies over 5 MB + 64 KB.
+- A deploy replaces containers, never volumes.
+
+```
+browser --:11011--> web (nginx) --/api/*--> api (gunicorn) --SQL--> db
+                                             |
+                                             +--files--> uploads volume
+```
+
+## Backend layout
+
+```
+backend/
+  app/
+    __init__.py      create_app() factory, registers blueprints
+    config.py        settings from env (SECRET_KEY, DATABASE_URL, ...)
+    extensions.py    SQLAlchemy, Alembic (Flask-Migrate)
+    api/             HTTP only: blueprints, guards, error handler
+    services/        business rules, ownership, limits, file storage
+    models/          tables as SQLAlchemy classes
+    schemas/         pydantic models for every body and every answer
+  migrations/        Alembic versions, one change per migration
+  tests/             pytest; refuses any db not ending in _test
+```
+
+## Layer rules
+
+| Layer       | May call             | Never                                  |
+|-------------|----------------------|----------------------------------------|
+| `api/`      | services, schemas    | queries, business rules                |
+| `services/` | models, other svc    | `request`, `session`, HTTP status      |
+| `models/`   | SQLAlchemy           | Flask, schemas                         |
+| `schemas/`  | pydantic             | models, db                             |
+
+- Services raise domain errors (`NotFound`, `Forbidden`, `Conflict`,
+  `LimitReached`); one error handler in `api/` maps them to
+  `{code, message}` and a status (see `api.md`).
+- One request = one database transaction, committed by the service.
+- Files are written after validation and deleted after the row
+  delete commits (orphans are cleaned, never dangling rows).
+
+## Guard order
+
+Every route that changes data runs its checks in one fixed order:
+
+1. CSRF token (403 `csrf_failed`)
+2. Logged in (401 `unauthorized`)
+3. Rate limit (429 `rate_limited`)
+4. Target found (404 `not_found`)
+5. Caller owns it (403 `forbidden`)
+6. Body valid (422 `validation_error`, or a rule code)
+
+Steps 1-3 are decorators in `api/guards.py`; steps 4-6 run inside the
+service call in that order. Read-only routes skip step 1 and 3.
+
+## One request end to end: publishing a post
+
+1. **Browser sends.** The page checks the fields, then sends
+   `POST /api/v1/posts` with the session cookie and `X-CSRF-Token`.
+2. **nginx forwards.** Anything under `/api` goes to `api`; everything
+   else is the app's own files.
+3. **API guards first.** CSRF valid? Logged in? Under 10 posts this
+   minute? Body passes its schema? Else 403 / 401 / 429 / 422.
+4. **Saved.** `services/posts.py` applies the rules; `models/` writes
+   one row. The answer is `201` with the new post.
+5. **Files, one by one.** Each file is its own
+   `POST /api/v1/posts/{id}/attachments`. The server reads the real
+   type from the bytes, then stores it on the `uploads` volume.
+6. **Feed refreshes.** TanStack Query refetches `GET /api/v1/posts`;
+   the new post appears at the top.
+
+## Configuration (env)
+
+| Variable          | Required | Meaning                                 |
+|-------------------|----------|-----------------------------------------|
+| `SECRET_KEY`      | yes      | Signs the session cookie, >= 32 chars   |
+| `DATABASE_URL`    | yes      | `postgresql+psycopg://...`              |
+| `UPLOAD_DIR`      | no       | Default `/data/uploads`                 |
+| `COOKIE_SECURE`   | no       | `true` when served over HTTPS           |
+| `COMMIT_SHA`      | no       | Commit sha, shown by `/api/health`      |
+
+The app refuses to start when a required variable is missing.
