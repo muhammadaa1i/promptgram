@@ -31,6 +31,7 @@ The React app is the only client. Field limits come from
 | 404    | `not_found`           | -       | Unknown id, username, route  |
 | 405    | `method_not_allowed`  | -       | Route exists, method doesn't |
 | 409    | `conflict`            | yes     | Username or email taken      |
+| 413    | `payload_too_large`   | -       | JSON > 1 MB, upload > ~5 MB  |
 | 422    | `validation_error`    | yes     | Body, query, file or cursor  |
 | 429    | `rate_limited`        | -       | Limit hit; `Retry-After` set |
 | 500    | `internal_error`      | -       | Bug; details in server log   |
@@ -38,6 +39,8 @@ The React app is the only client. Field limits come from
 
 422 `field` values for files: `file` (missing, over 5 MB, blocked type,
 5th attachment); for paging: `cursor`. The message says which case.
+A JSON body over 1 MB, or an upload body over 5 MB + 64 KB (the file
+plus form overhead), is cut off before parsing with 413.
 
 ## Objects
 
@@ -123,9 +126,10 @@ edited), `like_count`, `comment_count`, `liked_by_me`, `attachments`
 - Upload is `multipart/form-data` with one field `file`, one file per
   request.
 - Allowed (from the bytes, not the name): PNG, JPEG, GIF, WebP
-  (`kind: image`); PDF and UTF-8 text without NUL bytes
-  (`kind: file`, served as `text/plain` download). SVG and everything
-  else -> 422.
+  (`kind: image`, shown inline); PDF (`kind: file`); and `.txt`, `.md`,
+  `.csv`, `.json` only when the bytes are valid UTF-8 without NUL
+  (`kind: file`, served as `text/plain` download). SVG, zip and
+  everything else -> 422.
 - A 5th file on a post or a file over 5 MB -> 422.
 - `/media/{id}` sends the stored `content_type`,
   `X-Content-Type-Options: nosniff`, `Cache-Control: private`, and
@@ -184,6 +188,8 @@ Unknown username -> 404 on both.
 | 5th attachment                       | 422 `validation_error`, `file` |
 | `.exe` renamed to `.png`             | 422 `validation_error`, `file` |
 | 5.1 MB file                          | 422 `validation_error`, `file` |
+| Upload body over 6 MB                | 413 `payload_too_large`        |
+| JSON body over 1 MB                  | 413 `payload_too_large`        |
 | Cursor of the last page              | 200, `items: []`, cursor null  |
 | Cursor of a since-deleted post       | 200, page continues after it   |
 | Garbage cursor                       | 422 `validation_error`,`cursor`|
