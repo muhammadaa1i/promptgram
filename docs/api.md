@@ -10,7 +10,9 @@ The React app is the only client. Field limits come from
   (`2026-12-06T10:00:00Z`), ids are integers.
 - Errors always look like `{"code": "...", "message": "..."}`, plus
   `"field": "<name>"` on 409 and 422 so the form can mark the input.
-- Unknown keys in a body are rejected (422).
+- Unknown keys in a body are rejected (422). A body that is not a JSON
+  object (bad JSON, an array) -> 422 with `field` `body`. A NUL
+  character in any text field -> 422.
 - Lists return `{"items": [...], "next_cursor": "..." | null}`,
   20 items per page. Pass `?cursor=<next_cursor>` for the next page.
 - Every request that changes data (POST, PUT, PATCH, DELETE) sends the
@@ -24,6 +26,7 @@ The React app is the only client. Field limits come from
 
 | Status | `code`                | `field` | When                         |
 |--------|-----------------------|---------|------------------------------|
+| 400    | `validation_error`    | -       | Request Flask can't parse    |
 | 401    | `unauthorized`        | -       | No valid session             |
 | 401    | `invalid_credentials` | -       | Login failed, one message    |
 | 403    | `csrf_failed`         | -       | `X-CSRF-Token` missing/wrong |
@@ -31,16 +34,19 @@ The React app is the only client. Field limits come from
 | 404    | `not_found`           | -       | Unknown id, username, route  |
 | 405    | `method_not_allowed`  | -       | Route exists, method doesn't |
 | 409    | `conflict`            | yes     | Username or email taken      |
-| 413    | `payload_too_large`   | -       | JSON > 1 MB, upload > ~5 MB  |
+| 413    | `payload_too_large`   | -       | JSON > 1 MB, upload > 5.06 MB|
 | 422    | `validation_error`    | yes     | Body, query, file or cursor  |
 | 429    | `rate_limited`        | -       | Limit hit; `Retry-After` set |
+| 4xx    | `bad_request`         | -       | Any other client error       |
 | 500    | `internal_error`      | -       | Bug; details in server log   |
 | 503    | `db_unavailable`      | -       | Health: database down        |
 
-422 `field` values for files: `file` (missing, over 5 MB, blocked type,
-5th attachment); for paging: `cursor`. The message says which case.
+422 `field` values for files: `file` (missing, empty, two files, no
+name or a name over 255 chars, over 5 MB, blocked type, 5th
+attachment); for paging: `cursor`. The message says which case.
 A JSON body over 1 MB, or an upload body over 5 MB + 64 KB (the file
-plus form overhead), is cut off before parsing with 413.
+plus form overhead), is cut off before parsing with 413. In front of
+the API, nginx also refuses any body over 6 MB with the same 413 JSON.
 
 ## Objects
 
@@ -75,15 +81,16 @@ edited), `like_count`, `comment_count`, `liked_by_me`, `attachments`
 "csrf" = `{"csrf_token": "..."}`; "user + csrf" =
 `{"user": {...}, "csrf_token": "..."}`.
 
-- `register`: username 3-30 of `[a-zA-Z0-9_]`, valid email, `password`
-  >= 8 chars (max 128). Username and email are unique ignoring case;
+- `register`: username 3-30 of `[a-zA-Z0-9_]`, valid email (max 254,
+  stored lowercased), `password` 8-128 chars. Username and email are unique ignoring case;
   the username keeps the case it was typed in. Taken -> 409 `conflict`
   with `field` `username` (checked first) or `email`. Logs the new
   member in.
 - `login`: `login` is a username or an email. A value with `@` is
   matched as email, otherwise as username, both ignoring case. Unknown
   user and wrong password both give 401 `invalid_credentials` with the
-  same message and similar timing.
+  same message and similar timing. `login` is 1-254 chars and
+  `password` 1-128; outside that -> 422.
 - `login` limit: 5 failed logins per client IP per minute. The 6th try
   answers 429 `rate_limited` with `Retry-After`, even with the right
   password; it is checked after CSRF and before the body. Successful
@@ -134,11 +141,14 @@ edited), `like_count`, `comment_count`, `liked_by_me`, `attachments`
   `.csv`, `.json` only when the bytes are valid UTF-8 without NUL
   (`kind: file`, served as `text/plain` download). SVG, zip and
   everything else -> 422.
-- A 5th file on a post or a file over 5 MB -> 422.
+- A 5th file on a post, a file over 5 MB, an empty file, or a name
+  that is blank or over 255 chars -> 422 (`field` `file`). Only the
+  base name is kept (`../a.png` -> `a.png`).
 - `/media/{id}` sends the stored `content_type`,
   `X-Content-Type-Options: nosniff`, `Cache-Control: private`, and
   `Content-Disposition`: `inline` for images, `attachment` for files,
-  with the original name.
+  with the original name. Unknown id, or a file missing on disk ->
+  404.
 
 ## Likes
 
@@ -192,7 +202,7 @@ Unknown username -> 404 on both.
 | 5th attachment                       | 422 `validation_error`, `file` |
 | `.exe` renamed to `.png`             | 422 `validation_error`, `file` |
 | 5.1 MB file                          | 422 `validation_error`, `file` |
-| Upload body over 6 MB                | 413 `payload_too_large`        |
+| Upload body over 5 MB + 64 KB        | 413 `payload_too_large`        |
 | JSON body over 1 MB                  | 413 `payload_too_large`        |
 | Cursor of the last page              | 200, `items: []`, cursor null  |
 | Cursor of a since-deleted post       | 200, page continues after it   |
