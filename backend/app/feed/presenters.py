@@ -1,27 +1,11 @@
-"""Service results -> response bodies."""
+"""Feed results -> response bodies."""
 
 from typing import Any
 
-from app.attachments.models import Attachment
-from app.attachments.schemas import AttachmentOut
-from app.posts.feed import FeedPage, PostView
-from app.posts.schemas import AuthorOut, PostOut, PostPage, ProfileOut
-from app.users.service import Profile
-
-MEDIA_URL = "/api/v1/media/{id}"
-
-
-def attachment_out(row: Attachment) -> AttachmentOut:
-    return AttachmentOut(
-        id=row.id,
-        post_id=row.post_id,
-        kind=row.kind,
-        content_type=row.content_type,
-        original_name=row.original_name,
-        size_bytes=row.size_bytes,
-        url=MEDIA_URL.format(id=row.id),
-        created_at=row.created_at,
-    )
+from app.attachments.presenters import attachment_out
+from app.auth.schemas import AuthorOut
+from app.feed.queries import FeedPage, PostView
+from app.feed.schemas import PostOut, PostPage
 
 
 def post_out(view: PostView) -> PostOut:
@@ -45,12 +29,3 @@ def post_out(view: PostView) -> PostOut:
 def page_out(page: FeedPage) -> dict[str, Any]:
     items = [post_out(view) for view in page.items]
     return PostPage(items=items, next_cursor=page.next_cursor).model_dump()
-
-
-def profile_out(profile: Profile) -> dict[str, Any]:
-    user = profile.user
-    return ProfileOut(
-        username=user.username,
-        created_at=user.created_at,
-        post_count=profile.post_count,
-    ).model_dump()

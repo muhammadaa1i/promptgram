@@ -1,4 +1,5 @@
-"""Request and response bodies of /api/v1/auth."""
+"""Request and response bodies of /api/v1/auth, and the public
+author of a post or comment."""
 
 import re
 
@@ -68,3 +69,7 @@ class AuthOut(BaseModel):
 
 class CsrfOut(BaseModel):
     csrf_token: str
+
+
+class AuthorOut(BaseModel):
+    username: str
