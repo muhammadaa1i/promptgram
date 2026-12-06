@@ -44,12 +44,15 @@ backend/
                      their handler, body, paging, cursor, storage,
                      limits/ (write events), schemas/ (strict, text, time)
     auth/            register, login (+ throttle), session, guards, User
-    posts/           posts, feed, presenters, Post
+    posts/           post rules (create, edit, delete), Post
     attachments/     uploads, media files, type sniffing, Attachment
     likes/           likes, Like
     comments/        comments, comment list, Comment
+    feed/            read side: post views with counts, pages
     users/           public profiles
     health/          /api/health
+    http/            HTTP composition layer: post routes and their
+                     use cases (imports any feature, imported by none)
   migrations/        Alembic versions, one change per migration
   tests/             pytest, same folders as app/; refuses any db
                      not ending in _test
@@ -58,8 +61,9 @@ backend/
 Each feature folder holds its `routes.py` (HTTP only), `service.py`
 (rules), `schemas.py` (pydantic) and `models.py` (tables), split
 further when a job grows. Import rule (ADR 0042): features may import
-`app.core` and other features; `app.core` imports no feature; no
-module import cycle. `tests/core/test_imports.py` checks both.
+`app.core` and other features but form a DAG; `app.core` imports no
+feature; only `app/routes.py` imports `app/http/`; no module import
+cycle. `tests/core/test_imports.py` checks all four.
 
 ## Layer rules
 
@@ -88,8 +92,10 @@ Every route that changes data runs its checks in one fixed order:
 5. Caller owns it (403 `forbidden`)
 6. Body valid (422 `validation_error`, or a rule code)
 
-Steps 1-2 are decorators in `auth/guards.py`; steps 3-6 run in the
-route and its service calls in that order. Read-only routes skip step 1 and 3.
+Steps 1-2 are decorators in `auth/guards.py`; steps 3-6 run in that
+order inside the route's one use case (e.g. `http/posts/edit_own_post.py`),
+and a unit test per use case pins the order. Read-only routes skip
+step 1 and 3.
 
 ## One request end to end: publishing a post
 
