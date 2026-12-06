@@ -19,7 +19,9 @@
   (`$proxy_add_x_forwarded_for`), so a client can't spoof it with an
   extra header entry. The default 0 trusts no header, so a backend
   reached directly can't be fooled either. The backend port is not
-  published in prod.
+  published in prod. A value that is not an IP (a proxy passing a
+  bad header on) falls into one shared bucket (`::`) instead of a 500,
+  so it can't dodge the limit; an IPv6 zone id is dropped.
 - Why not per account: an attacker could then lock any member out by
   failing on purpose. Per IP blocks only the guesser (and other people
   behind the same NAT, for at most a minute).
