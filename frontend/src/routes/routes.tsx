@@ -5,7 +5,7 @@ import { VisitorsOnly } from "@/auth/VisitorsOnly";
 import { AppLayout } from "@/components/AppLayout";
 import { FeedPage } from "@/pages/FeedPage";
 import { LoginPage } from "@/pages/LoginPage";
-import { NotFoundPage } from "@/pages/NotFoundPage";
+import { NotFoundPage } from "@/components/NotFoundPage";
 import { PostEditPage } from "@/pages/PostEditPage";
 import { PostNewPage } from "@/pages/PostNewPage";
 import { PostPage } from "@/pages/PostPage";

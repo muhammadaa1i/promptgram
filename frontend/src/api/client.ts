@@ -7,7 +7,7 @@ import {
   setCsrfToken,
 } from "@/api/csrf";
 import { ApiError, isAbort, networkError, toApiError } from "@/api/errors";
-import { csrfAnswerSchema } from "@/api/schemas";
+import { csrfAnswerSchema } from "@/api/csrf-schema";
 
 // The one HTTP client (docs/frontend.md section 3). The only place in the
 // app that calls fetch. Relative URLs: nginx and the Vite proxy make the
