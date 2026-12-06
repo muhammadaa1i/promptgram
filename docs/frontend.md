@@ -26,31 +26,36 @@ without calling the API.
 pages/       one component per screen (the table above), route elements
 components/  shared UI: PostCard, PostForm, LikeButton, CopyButton,
              AttachmentPicker, CommentList, states (Loading, ErrorState...)
-api/         client.ts (the one client), types.ts, one file per resource:
-             auth.ts posts.ts attachments.ts likes.ts comments.ts users.ts
+api/         client.ts (the one client), csrf.ts, errors.ts, schemas.ts,
+             one file per resource: auth.ts posts.ts attachments.ts
+             likes.ts comments.ts users.ts
 hooks/       TanStack Query hooks (usePosts, useLike...) and useMe
 auth/        RequireMember, VisitorsOnly (guards), session helpers
 router.tsx   route table      main.tsx   providers (Query, Router)
 ```
 
 Pages compose components and hooks; components never call `api/` directly,
-hooks do. Types are hand-written in `api/types.ts` (snake_case as the API
-sends it) and every answer is parsed with a zod schema at the boundary, so a
+hooks do. Every answer is parsed with a zod schema from `api/schemas.ts`
+(snake_case as the API sends it) and the types come from `z.infer`, so a
 wrong answer fails in the client, not deep in a component.
 
 ## 3. API client (`api/client.ts`)
 
 - Relative URLs only (`/api/v1/...`); nginx and the Vite proxy make it
   same-origin, so the HttpOnly cookie rides along. No base-URL env var.
-- One function `request<T>(method, path, {body, schema})`. JSON in and out;
-  uploads send `FormData` (no hand-set content type).
-- CSRF: the token comes from `GET /auth/csrf`, is kept in memory, and is
-  added as a header on every PUT, POST, PATCH, DELETE. If the API answers
-  the CSRF error code, the client fetches a new token and retries once.
-- Errors: the client throws `ApiError {status, code, message}` built from the
-  `{code, message}` body (network failure: `status 0`). Codes: see api.md.
-- A 401 on any call other than login clears the `["me"]` cache and sends the
-  visitor to `/login?next=<current path>`.
+- `request(method, path, schema, {body, query, signal})`; `requestVoid`
+  for 204. JSON in and out; uploads send `FormData` (one field `file`, no
+  hand-set content type).
+- CSRF: the token comes from `GET /auth/csrf` on the first write and is kept
+  in memory; login, register and logout answers carry a new one, which
+  replaces it. It is sent as `X-CSRF-Token` on every POST, PUT, PATCH,
+  DELETE. On 403 `csrf_failed` the client gets a new token, retries once.
+- Errors: the client throws `ApiError {status, code, message, field,
+  retryAfter}` built from the `{code, message, field?}` body (network
+  failure: `status 0`, `network_error`). Codes: the table in api.md.
+- A 401 `unauthorized` on any call other than `/auth/me` (401 there means
+  "visitor") clears the `["me"]` cache and sends the visitor to
+  `/login?next=<current path>`. `invalid_credentials` is a login error.
 
 ## 4. Query keys and invalidation
 
@@ -60,7 +65,8 @@ wrong answer fails in the client, not deep in a component.
 | `["feed"]` | infinite list of posts, pages of 20 by cursor |
 | `["post", id]` | one post (with like and comment counts, attachments) |
 | `["comments", id]` | comments of a post, oldest first, paged by cursor |
-| `["user", username]` | profile; `["user", username, "posts"]` its posts |
+| `["user", username]` | profile (`/users/{username}`) |
+| `["user", username, "posts"]` | its posts (`/users/{username}/posts`) |
 
 | Mutation | Effect |
 |----------|--------|
@@ -90,8 +96,9 @@ wrong answer fails in the client, not deep in a component.
   "Try again". The button is disabled while a page loads (no double click).
 - **Like:** the button flips and the count changes at once (PUT or DELETE).
   Steps: cancel in-flight reads, save the old value, patch `["post", id]`
-  and the post in every `["feed"]` page, send. On failure put the old value
-  back and show a short error. One request in flight per button.
+  and the post in every `["feed"]` page, send. The answer
+  `{liked, like_count}` then replaces the guess. On failure put the old
+  value back and show a short error. One request in flight per button.
 - **Copy prompt:** in a secure context use `navigator.clipboard.writeText`.
   On plain HTTP (or if it throws): select the text in a hidden textarea
   and call `document.execCommand("copy")`. If that fails too, select the
@@ -107,16 +114,19 @@ wrong answer fails in the client, not deep in a component.
   | Field | Rule |
   |-------|------|
   | username (register) | 3-30, letters, digits, `_` |
-  | password (register) | at least 8 |
-  | login identifier | username or email, not empty |
+  | email (register) | a valid email |
+  | password (register) | 8-128 |
+  | login | username or email (sent as `login`), not empty |
   | title / prompt / model | 1-120 / 1-10000 / 1-60 |
   | notes | 0-2000 |
   | comment | 1-1000 |
 
-  Server answers: 422 shows under the field it names; 409 (duplicate
-  username or email) under that field; 401 (bad login) one message at the
-  top, same for a wrong name or password; 403 CSRF is retried once
-  (section 3), 403 not owner is the 403 state (section 7).
+  Text is trimmed before the length check, as the API does. Edit sends only
+  the changed fields (`PATCH`), and nothing when none changed. Server
+  answers: 422 and 409 show under the input named by `field`; 401 (bad
+  login) one message at the top, same for a wrong name or password; 403
+  `csrf_failed` is retried once (section 3), 403 `forbidden` is the 403
+  state (section 7).
 - **Own posts:** edit and delete show only for the author; delete asks to
   confirm. Comments: delete shows only on your own.
 - **Media:** attachments show as `<img src="/api/v1/media/{id}">` (same
@@ -147,13 +157,3 @@ wrong answer fails in the client, not deep in a component.
 
 Backend, API paths and error codes (api.md), test levels (testing.md),
 build, nginx and CI (ci-deploy.md). Decisions: `docs/decisions/0010-0019`.
-
-## 9. Open points for Backend
-
-- `/u/:username` lists the member's posts (requirements US-06): is it part
-  of `/users/{username}` or a separate paged list? Section 4 assumes a list.
-- Stable `code` values for: CSRF invalid, 401, 403 not owner, 404, 409, 422
-  (with the failing field name), 429. The client switches on `code`.
-- Does the post answer carry `liked_by_me`, `like_count`, `comment_count`,
-  `author`, `attachments[{id,...}]`? The like and feed screens need all five.
-- Comments: paged by cursor too? Page size?
