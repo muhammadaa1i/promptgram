@@ -100,9 +100,23 @@ wrong answer fails in the client, not deep in a component.
   before any upload (count, size, and an empty file). The server checks the
   type by bytes. Create flow: post first, then each file; a failed file
   leaves the post created and opens its edit page with the error per file.
-- **Forms:** react-hook-form + zod (ADR fe-002). Field limits come from
-  api.md. A server 4xx shows as a message at the top of the form; submit is
-  disabled while sending, so a double click makes one request.
+- **Forms:** react-hook-form + zod (ADR 0011). Limits mirror
+  requirements.md (the server stays the judge); submit is disabled while
+  sending, so a double click makes one request:
+
+  | Field | Rule |
+  |-------|------|
+  | username (register) | 3-30, letters, digits, `_` |
+  | password (register) | at least 8 |
+  | login identifier | username or email, not empty |
+  | title / prompt / model | 1-120 / 1-10000 / 1-60 |
+  | notes | 0-2000 |
+  | comment | 1-1000 |
+
+  Server answers: 422 shows under the field it names; 409 (duplicate
+  username or email) under that field; 401 (bad login) one message at the
+  top, same for a wrong name or password; 403 CSRF is retried once
+  (section 3), 403 not owner is the 403 state (section 7).
 - **Own posts:** edit and delete show only for the author; delete asks to
   confirm. Comments: delete shows only on your own.
 - **Media:** attachments show as `<img src="/api/v1/media/{id}">` (same
@@ -132,14 +146,14 @@ wrong answer fails in the client, not deep in a component.
 ## 8. Not in this file
 
 Backend, API paths and error codes (api.md), test levels (testing.md),
-build, nginx and CI (ci-deploy.md). Decisions: `docs/decisions/fe-*.md`.
+build, nginx and CI (ci-deploy.md). Decisions: `docs/decisions/0010-0019`.
 
 ## 9. Open points for Backend
 
-- Does `/users/{username}` also return the user's posts (cursor), or is there
-  a separate list? Section 4 assumes the second key exists.
-- Stable error codes for: CSRF invalid, 401, 403, 404, 422, 429 (the client
-  switches on `code`, not on the message text).
+- `/u/:username` lists the member's posts (requirements US-06): is it part
+  of `/users/{username}` or a separate paged list? Section 4 assumes a list.
+- Stable `code` values for: CSRF invalid, 401, 403 not owner, 404, 409, 422
+  (with the failing field name), 429. The client switches on `code`.
 - Does the post answer carry `liked_by_me`, `like_count`, `comment_count`,
   `author`, `attachments[{id,...}]`? The like and feed screens need all five.
 - Comments: paged by cursor too? Page size?

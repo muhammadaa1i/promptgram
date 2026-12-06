@@ -1,4 +1,4 @@
-# fe-002: react-hook-form + zod for forms
+# 0011: react-hook-form + zod for forms
 
 Status: accepted (frontend spec)
 
