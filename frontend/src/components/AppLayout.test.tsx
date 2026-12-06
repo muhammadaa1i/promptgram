@@ -50,6 +50,19 @@ describe("header", () => {
     expect(queryClient.getQueryData(["me"])).toBeNull();
   });
 
+  it("after log out a member URL is a visitor URL again", async () => {
+    useSession();
+    logoutHandler(ok);
+    const { router } = renderApp("/");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Log out" }));
+    await screen.findByRole("heading", { name: "Log in" });
+    await router.navigate("/posts/7");
+    await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
+    const { search } = router.state.location;
+    expect(new URLSearchParams(search).get("next")).toBe("/posts/7");
+  });
+
   it("a failed log out keeps the session and says so", async () => {
     useSession();
     logoutHandler(() => HttpResponse.error());
