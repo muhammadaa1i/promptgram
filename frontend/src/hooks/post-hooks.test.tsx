@@ -181,6 +181,27 @@ describe("mutations and the cache", () => {
     );
   });
 
+  it("delete: a 404 means it is already gone, so the cache is cleaned", async () => {
+    allowWrites();
+    server.use(
+      http.delete(`${API}/posts/5`, () =>
+        HttpResponse.json(
+          { code: "not_found", message: "gone" },
+          { status: 404 },
+        ),
+      ),
+    );
+    const { Wrapper, queryClient } = createQueryWrapper();
+    seed(queryClient);
+    queryClient.setQueryData(postKey(5), makePost({ id: 5 }));
+    const { result } = renderHook(() => useDeletePost(5, "anna"), {
+      wrapper: Wrapper,
+    });
+    await act(() => result.current.mutateAsync().catch(() => undefined));
+    expect(queryClient.getQueryData(postKey(5))).toBeUndefined();
+    expect(queryClient.getQueryState(feedKey)?.isInvalidated).toBe(true);
+  });
+
   it("a failed delete leaves the cache alone", async () => {
     allowWrites();
     server.use(
