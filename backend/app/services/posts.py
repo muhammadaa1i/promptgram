@@ -4,6 +4,8 @@ from sqlalchemy import func
 
 from app.extensions import db
 from app.models.post import Post
+from app.services import storage
+from app.services.attachments import stored_names_of
 from app.services.cursor import MAX_ID
 from app.services.errors import ForbiddenError, NotFoundError
 from app.services.rate_limit import enforce_limit
@@ -50,6 +52,9 @@ def update_post(post: Post, changes: dict[str, str | None]) -> None:
 
 
 def delete_post(post: Post) -> None:
-    """Likes and comments go with it (ON DELETE CASCADE)."""
+    """Likes, comments and attachment rows go with it (ON DELETE
+    CASCADE); the attachment files are removed after the commit."""
+    stored_names = stored_names_of(post.id)
     db.session.delete(post)
     db.session.commit()
+    storage.remove(stored_names)

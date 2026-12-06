@@ -1,14 +1,16 @@
 """Post reads with counts computed from the real like/comment rows."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from sqlalchemy import Select, exists, func, select, tuple_
 
 from app.extensions import db
+from app.models.attachment import Attachment
 from app.models.comment import Comment
 from app.models.like import Like
 from app.models.post import Post
 from app.models.user import User
+from app.services.attachments import attachments_by_post
 from app.services.cursor import Cursor, encode_cursor
 
 PAGE_SIZE = 20
@@ -21,6 +23,7 @@ class PostView:
     like_count: int
     comment_count: int
     liked_by_me: bool
+    attachments: tuple[Attachment, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -45,9 +48,19 @@ def _to_view(row: tuple) -> PostView:
     return PostView(*row)
 
 
+def _with_attachments(views: list[PostView]) -> list[PostView]:
+    found = attachments_by_post([view.post.id for view in views])
+    return [
+        replace(view, attachments=tuple(found.get(view.post.id, ())))
+        for view in views
+    ]
+
+
 def get_post_view(post_id: int, me: int) -> PostView | None:
     row = db.session.execute(_views(me).where(Post.id == post_id)).first()
-    return None if row is None else _to_view(tuple(row))
+    if row is None:
+        return None
+    return _with_attachments([_to_view(tuple(row))])[0]
 
 
 def _after(query: Select, cursor: Cursor | None) -> Select:
@@ -74,4 +87,4 @@ def list_posts(
         query = query.where(Post.author_id == author_id)
     query = query.order_by(Post.created_at.desc(), Post.id.desc())
     rows = db.session.execute(query.limit(PAGE_SIZE + 1)).all()
-    return _page([_to_view(tuple(row)) for row in rows])
+    return _page(_with_attachments([_to_view(tuple(row)) for row in rows]))
