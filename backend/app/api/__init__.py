@@ -3,7 +3,6 @@
 from flask import Flask
 
 from app.api.health import health_bp
-from app.api.users import users_bp
 from app.attachments.media_routes import media_bp
 from app.attachments.routes import attachments_bp
 from app.auth.routes import auth_bp
@@ -11,6 +10,7 @@ from app.comments.routes import comments_bp
 from app.core.error_handlers import register_error_handlers
 from app.likes.routes import likes_bp
 from app.posts.routes import posts_bp
+from app.users.routes import users_bp
 
 
 def register_api(app: Flask) -> None:

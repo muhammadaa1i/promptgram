@@ -6,7 +6,7 @@ from app.attachments.models import Attachment
 from app.attachments.schemas import AttachmentOut
 from app.posts.feed import FeedPage, PostView
 from app.posts.schemas import AuthorOut, PostOut, PostPage, ProfileOut
-from app.services.profiles import Profile
+from app.users.service import Profile
 
 MEDIA_URL = "/api/v1/media/{id}"
 
