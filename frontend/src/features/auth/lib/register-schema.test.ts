@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isRegisterField, registerSchema } from "@/auth/register-schema";
+import { isRegisterField, registerSchema } from "./register-schema";
 
 const ok = {
   username: "anna_1",

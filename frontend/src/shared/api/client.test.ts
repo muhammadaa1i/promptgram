@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { clearCsrfToken, getCsrfToken } from "./csrf";
 import { request, requestVoid } from "./client";
 import { csrfAnswerSchema } from "./csrf-schema";
-import { userWithCsrfSchema } from "@/api/user-schema";
+import { userWithCsrfSchema } from "@/features/auth/api/user-schema";
 import { server } from "@/test/msw-server";
 import { z } from "zod";
 

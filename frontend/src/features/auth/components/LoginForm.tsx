@@ -1,6 +1,6 @@
 import { FormError } from "@/shared/components/FormError";
 import { TextField } from "@/shared/components/TextField";
-import { useLoginForm } from "@/hooks/use-login-form";
+import { useLoginForm } from "../hooks/use-login-form";
 import styles from "@/shared/components/form.module.css";
 
 export function LoginForm() {

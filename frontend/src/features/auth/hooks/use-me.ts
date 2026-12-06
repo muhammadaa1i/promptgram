@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchMe } from "@/api/auth";
+import { fetchMe } from "../api/auth";
 import { meKey } from "@/shared/hooks/query-keys";
 
 /** data: the member, or null for a visitor. Errors are real failures

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
-import { logout } from "@/api/auth";
-import { loggedOutKey } from "@/auth/logged-out";
+import { logout } from "../api/auth";
+import { loggedOutKey } from "../lib/logged-out";
 import { meKey } from "@/shared/hooks/query-keys";
 
 const KEPT_KEYS: readonly string[] = [meKey[0], loggedOutKey[0]];

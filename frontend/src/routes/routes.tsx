@@ -1,16 +1,16 @@
 import type { RouteObject } from "react-router";
-import { RequireMember } from "@/auth/RequireMember";
-import { SessionWatcher } from "@/auth/SessionWatcher";
-import { VisitorsOnly } from "@/auth/VisitorsOnly";
+import { RequireMember } from "@/features/auth";
+import { SessionWatcher } from "@/features/auth";
+import { VisitorsOnly } from "@/features/auth";
 import { AppLayout } from "@/components/AppLayout";
 import { FeedPage } from "@/pages/FeedPage";
-import { LoginPage } from "@/pages/LoginPage";
+import { LoginPage } from "@/features/auth";
 import { NotFoundPage } from "@/shared/components/NotFoundPage";
 import { PostEditPage } from "@/pages/PostEditPage";
 import { PostNewPage } from "@/pages/PostNewPage";
 import { PostPage } from "@/pages/PostPage";
 import { ProfilePage } from "@/pages/ProfilePage";
-import { RegisterPage } from "@/pages/RegisterPage";
+import { RegisterPage } from "@/features/auth";
 
 // The route table of docs/frontend.md, section 1. The API still checks
 // everything; the guards only decide what to show.

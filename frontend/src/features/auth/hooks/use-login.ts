@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { login } from "@/api/auth";
+import { login } from "../api/auth";
 import { meKey } from "@/shared/hooks/query-keys";
 
 /** On success the member is put in ["me"]; VisitorsOnly then sends them to

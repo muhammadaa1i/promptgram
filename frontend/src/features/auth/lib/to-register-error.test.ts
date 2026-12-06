@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@/shared/api/errors";
 import { GENERIC_MESSAGE, NETWORK_MESSAGE } from "@/shared/lib/error-messages";
-import { toRegisterError } from "@/auth/to-register-error";
+import { toRegisterError } from "./to-register-error";
 
 const err = (
   status: number,

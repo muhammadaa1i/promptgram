@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { request } from "@/shared/api/client";
-import { isSessionEnded } from "@/auth/session-ended";
+import { isSessionEnded } from "./session-ended";
 import { z } from "zod";
 import { renderApp } from "@/test/render";
 import { useSession } from "@/test/handlers";

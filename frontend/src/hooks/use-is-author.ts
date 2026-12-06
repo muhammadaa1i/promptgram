@@ -1,4 +1,4 @@
-import { useMe } from "@/hooks/use-me";
+import { useMe } from "@/features/auth";
 
 /** Is the logged-in member the one who wrote it? Names ignore case, as the
  *  API does. */

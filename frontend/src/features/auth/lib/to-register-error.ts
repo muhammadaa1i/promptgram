@@ -1,7 +1,7 @@
 import { ApiError } from "@/shared/api/errors";
 import { GENERIC_MESSAGE, NETWORK_MESSAGE } from "@/shared/lib/error-messages";
-import { isRegisterField } from "@/auth/register-schema";
-import type { RegisterField } from "@/auth/register-schema";
+import { isRegisterField } from "./register-schema";
+import type { RegisterField } from "./register-schema";
 
 export type RegisterFailure =
   | { kind: "field"; field: RegisterField; message: string }

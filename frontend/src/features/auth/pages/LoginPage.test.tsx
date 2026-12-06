@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import { SESSION_ENDED_STATE } from "@/auth/session-ended";
+import { SESSION_ENDED_STATE } from "../lib/session-ended";
 import { anna, useSession } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { renderApp } from "@/test/render";

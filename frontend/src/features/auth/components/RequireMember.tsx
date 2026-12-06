@@ -1,11 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Navigate, Outlet, useLocation } from "react-router";
-import { loggedOutKey } from "@/auth/logged-out";
-import { loginPath } from "@/auth/login-path";
-import { SESSION_ENDED_STATE, sessionEndedKey } from "@/auth/session-ended";
+import { loggedOutKey } from "../lib/logged-out";
+import { loginPath } from "../lib/login-path";
+import { SESSION_ENDED_STATE, sessionEndedKey } from "../lib/session-ended";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { PageSpinner } from "@/shared/components/PageSpinner";
-import { useMe } from "@/hooks/use-me";
+import { useMe } from "../hooks/use-me";
 
 /** Members only. A visitor goes to /login and comes back after login;
  *  after a deliberate logout there is nothing to come back to. */

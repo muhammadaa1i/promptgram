@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { loginPath } from "@/auth/login-path";
-import { safeNext } from "@/auth/safe-next";
+import { loginPath } from "./login-path";
+import { safeNext } from "./safe-next";
 
 describe("safeNext", () => {
   it.each([

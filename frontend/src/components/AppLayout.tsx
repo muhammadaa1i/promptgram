@@ -1,6 +1,6 @@
 import { Link, Outlet } from "react-router";
-import { LogoutButton } from "@/components/LogoutButton";
-import { useMe } from "@/hooks/use-me";
+import { LogoutButton } from "@/features/auth";
+import { useMe } from "@/features/auth";
 import styles from "./AppLayout.module.css";
 
 /** Member pages: header (brand, New post, own profile, Log out) above the screen. */

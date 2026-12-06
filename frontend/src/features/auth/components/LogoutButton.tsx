@@ -1,4 +1,4 @@
-import { useLogout } from "@/hooks/use-logout";
+import { useLogout } from "../hooks/use-logout";
 import styles from "./LogoutButton.module.css";
 
 export function LogoutButton() {

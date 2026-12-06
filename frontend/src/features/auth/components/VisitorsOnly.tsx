@@ -1,8 +1,8 @@
 import { Navigate, Outlet, useSearchParams } from "react-router";
-import { safeNext } from "@/auth/safe-next";
+import { safeNext } from "../lib/safe-next";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { PageSpinner } from "@/shared/components/PageSpinner";
-import { useMe } from "@/hooks/use-me";
+import { useMe } from "../hooks/use-me";
 
 interface VisitorsOnlyProps {
   /** Register always lands on the feed, whatever `next` says. */

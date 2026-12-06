@@ -1,6 +1,6 @@
 import { FormError } from "@/shared/components/FormError";
 import { TextField } from "@/shared/components/TextField";
-import { useRegisterForm } from "@/hooks/use-register-form";
+import { useRegisterForm } from "../hooks/use-register-form";
 import styles from "@/shared/components/form.module.css";
 
 export function RegisterForm() {
