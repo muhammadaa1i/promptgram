@@ -6,8 +6,9 @@ import type { Attachment } from "../api/attachment-schema";
 import type { WithAttachments } from "../lib/with-attachments";
 import { splitPicked } from "../lib/pick-files";
 import { toUploadError } from "../lib/to-upload-error";
-import { freeSlots, nextQueued, queueReducer } from "../lib/upload-queue";
-import type { UploadItem } from "../lib/upload-queue";
+import { queueReducer } from "../lib/queue-reducer";
+import { freeSlots, nextQueued } from "../lib/queue-select";
+import type { UploadItem } from "../lib/upload-types";
 import { postKey } from "@/shared/hooks/query-keys";
 
 export type UploadBlock = "forbidden" | "gone";
