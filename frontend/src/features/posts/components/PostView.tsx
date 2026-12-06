@@ -4,6 +4,7 @@ import { AuthorActions } from "./AuthorActions";
 import { CopyButton } from "./CopyButton";
 import { PostCounts } from "./PostCounts";
 import { PostAttachments } from "@/features/attachments";
+import { CommentSection } from "@/features/comments";
 import { LikeButton } from "@/features/likes";
 import { PostMeta } from "./PostMeta";
 import { PostNotes } from "./PostNotes";
@@ -38,6 +39,7 @@ export function PostView({ post, isAuthor }: PostViewProps) {
             <AuthorActions id={post.id} author={post.author.username} />
           ) : null}
         </div>
+        <CommentSection postId={post.id} />
       </article>
     </main>
   );

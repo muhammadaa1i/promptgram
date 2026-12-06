@@ -30,7 +30,7 @@ app/        App shell: query-client.ts, routes/ (route table), components/
 shared/     api/ (client.ts, csrf.ts, errors.ts), components/ (ConfirmDialog,
             ErrorState, form fields ...), hooks/ (query-keys, use-cooldown),
             lib/ (route params, error texts, load-more state, post-cache)
-features/   auth/ attachments/ likes/ posts/ profile/   (later comments/)
+features/   auth/ attachments/ comments/ likes/ posts/ profile/
 test/       MSW server, handlers, render helpers (tests only)
 main.tsx    providers (Query, Router)
 ```
@@ -55,7 +55,8 @@ Allowed edges (checked by `eslint.boundaries.js`, no cycles):
 | auth        | shared                            |
 | attachments | shared                            |
 | likes       | shared                            |
-| posts       | shared, auth, attachments, likes  |
+| comments    | shared                            |
+| posts       | shared, auth, attachments, likes, comments |
 | profile     | shared, auth, posts               |
 | app         | shared and every feature          |
 
