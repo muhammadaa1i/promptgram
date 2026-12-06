@@ -13,7 +13,7 @@ HTTP_CODES = {
     404: ("not_found", "Not found"),
     405: ("method_not_allowed", "Method not allowed"),
     409: ("conflict", "Conflict"),
-    413: ("validation_error", "Request body is too large"),
+    413: ("payload_too_large", "Request body is too large"),
     422: ("validation_error", "Invalid request"),
     429: ("rate_limited", "Too many requests"),
 }
@@ -25,9 +25,9 @@ def _answer(body: ErrorBody, status: int) -> tuple[Response, int]:
     return jsonify(body.to_json()), status
 
 
-def _domain(err: DomainError) -> tuple[Response, int]:
+def _domain(err: DomainError) -> tuple[Response, int, dict[str, str]]:
     body = ErrorBody(code=err.code, message=err.message, field=err.field)
-    return _answer(body, err.status)
+    return jsonify(body.to_json()), err.status, err.headers()
 
 
 def _kept_headers(err: HTTPException) -> list[tuple[str, str]]:
