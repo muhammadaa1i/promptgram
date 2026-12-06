@@ -1,0 +1,44 @@
+# Prod images built from source, throwaway database. `make e2e`, CI image job.
+name: promptgram-e2e
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: promptgram
+      POSTGRES_PASSWORD: e2e
+      POSTGRES_DB: promptgram
+    tmpfs: [/var/lib/postgresql]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U promptgram"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build:
+      context: ../backend
+      target: prod
+      args: {COMMIT_SHA: "${COMMIT_SHA:-e2e}"}
+    command: [flask, --app, "wsgi:app", db, upgrade]
+    environment: &api_env
+      DATABASE_URL: postgresql+psycopg://promptgram:e2e@db:5432/promptgram
+      SECRET_KEY: e2e-secret-key-at-least-32-characters-long
+    depends_on:
+      db: {condition: service_healthy}
+    restart: "no"
+  api:
+    build:
+      context: ../backend
+      target: prod
+      args: {COMMIT_SHA: "${COMMIT_SHA:-e2e}"}
+    environment: *api_env
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  web:
+    build: {context: ../frontend, target: prod}
+    ports: ["${WEB_PORT:-8080}:80"]
+    depends_on: [api]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1/"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
