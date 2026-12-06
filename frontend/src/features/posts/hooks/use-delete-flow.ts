@@ -1,39 +1,29 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useNavigate } from "react-router";
-import type { DeleteStep } from "@/shared/lib/delete-step";
 import { ApiError } from "@/shared/api/errors";
-import { deleteMessage } from "./delete-message";
+import { useConfirmFlow } from "@/shared/hooks/use-confirm-flow";
+import { deleteMessage } from "@/shared/lib/delete-message";
 import { useDeletePost } from "./use-delete-post";
 
-/** Ask, send, then leave for the feed. The step says what the dialog shows. */
+/** Ask, send, then leave for the feed. A 404 means the post is already
+ *  gone, so the member leaves all the same. */
 export function useDeleteFlow(id: number, author: string) {
   const navigate = useNavigate();
   const remove = useDeletePost(id, author);
-  const [step, setStep] = useState<DeleteStep>({ kind: "closed" });
-  // set at once, unlike the mutation state, which lags a render behind:
-  // a fast double click must make one request
-  const sending = useRef(false);
-
-  const leave = () => navigate("/", { replace: true });
-
-  const confirm = () => {
-    if (sending.current) return;
-    sending.current = true;
-    remove.mutate(undefined, {
-      onSuccess: leave,
-      onError: (err) => {
-        sending.current = false;
-        if (err instanceof ApiError && err.status === 404) leave();
-        else setStep({ kind: "asking", error: deleteMessage(err) });
-      },
-    });
-  };
-
-  return {
-    step,
-    busy: remove.isPending,
-    ask: () => setStep({ kind: "asking", error: null }),
-    cancel: () => setStep({ kind: "closed" }),
-    confirm,
-  };
+  // once the post is gone the screen is being left: a late second click
+  // must not send again
+  const leaving = useRef(false);
+  return useConfirmFlow(
+    async () => {
+      if (leaving.current) return;
+      try {
+        await remove.mutateAsync();
+      } catch (err) {
+        if (!(err instanceof ApiError && err.status === 404)) throw err;
+      }
+      leaving.current = true;
+      await navigate("/", { replace: true });
+    },
+    (err) => deleteMessage(err, "post", "posts"),
+  );
 }
