@@ -10,12 +10,17 @@ FIXED = {
 }
 
 
+def characters(count: int) -> str:
+    """`1 character`, `8 characters`."""
+    return f"{count} character" if count == 1 else f"{count} characters"
+
+
 def _length(error: ErrorDetails) -> str | None:
     ctx = error.get("ctx", {})
     if error["type"] == "string_too_short":
-        return f"Must be at least {ctx['min_length']} characters."
+        return f"Must be at least {characters(ctx['min_length'])}."
     if error["type"] == "string_too_long":
-        return f"Must be at most {ctx['max_length']} characters."
+        return f"Must be at most {characters(ctx['max_length'])}."
     return None
 
 

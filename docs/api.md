@@ -17,7 +17,8 @@ The React app is the only client. Field limits come from
   as in `fields` (`Username is already taken.`).
 - Field texts: `This field is required.`, `This field is not
   allowed.`, `Must be text.`, `Must be 1 to N characters.`,
-  `Must be at least N characters.`, `Must be at most N characters.`,
+  `Must be at least N characters.` (`1 character.` when N is 1),
+  `Must be at most N characters.`,
   `Must not contain NUL characters.`, `Must not be empty.`,
   `Must be a valid email address.`,
   `Must be 3 to 30 letters, digits or _.`,
