@@ -1,5 +1,5 @@
 import { ApiError } from "@/shared/api/errors";
-import { GENERIC_MESSAGE, NETWORK_MESSAGE } from "@/shared/lib/error-messages";
+import { formMessage } from "@/shared/lib/error-messages";
 import { isRegisterField } from "./register-schema";
 import type { RegisterField } from "./register-schema";
 
@@ -19,33 +19,19 @@ export function toRegisterError(
   err: unknown,
   waitLeft: number,
 ): RegisterFailure {
-  if (!(err instanceof ApiError)) {
-    return { kind: "form", message: GENERIC_MESSAGE };
-  }
-  const { field } = err;
-  if (isRegisterField(field)) {
-    if (err.code === "conflict") {
-      return { kind: "field", field, message: TAKEN[field] };
+  if (err instanceof ApiError) {
+    const { field } = err;
+    if (isRegisterField(field)) {
+      if (err.code === "conflict") {
+        return { kind: "field", field, message: TAKEN[field] };
+      }
+      if (err.code === "validation_error") {
+        return { kind: "field", field, message: err.message };
+      }
     }
-    if (err.code === "validation_error") {
-      return { kind: "field", field, message: err.message };
-    }
-  }
-  switch (err.code) {
-    case "rate_limited":
-      return {
-        kind: "form",
-        message:
-          waitLeft > 0
-            ? `Too many attempts. Try again in ${waitLeft} s.`
-            : null,
-      };
-    case "network_error":
-      return { kind: "form", message: NETWORK_MESSAGE };
-    case "validation_error":
-    case "conflict":
+    if (err.code === "validation_error" || err.code === "conflict") {
       return { kind: "form", message: err.message };
-    default:
-      return { kind: "form", message: GENERIC_MESSAGE };
+    }
   }
+  return { kind: "form", message: formMessage(err, waitLeft, "attempts") };
 }

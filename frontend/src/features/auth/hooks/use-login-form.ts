@@ -1,13 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { ApiError } from "@/shared/api/errors";
 import { loginSchema } from "../lib/login-schema";
 import type { LoginValues } from "../lib/login-schema";
 import { toLoginError } from "../lib/to-login-error";
-import { useCooldown } from "@/shared/hooks/use-cooldown";
+import { useRateLimitWait } from "@/shared/hooks/use-rate-limit-wait";
 import { useLogin } from "./use-login";
-
-const DEFAULT_WAIT_SECONDS = 60;
 
 export function useLoginForm() {
   const form = useForm<LoginValues>({
@@ -15,16 +12,14 @@ export function useLoginForm() {
     defaultValues: { login: "", password: "" },
   });
   const mutation = useLogin();
-  const cooldown = useCooldown();
+  const wait = useRateLimitWait();
 
   const submit = form.handleSubmit((values) => {
     // one request at a time: a double click or Enter while sending is ignored
-    if (mutation.isPending || cooldown.left > 0) return;
+    if (mutation.isPending || wait.left > 0) return;
     mutation.mutate(values, {
       onError: (err) => {
-        if (err instanceof ApiError && err.code === "rate_limited") {
-          cooldown.start(err.retryAfter ?? DEFAULT_WAIT_SECONDS);
-        }
+        wait.onError(err);
         form.resetField("password");
         form.setFocus("password");
       },
@@ -32,13 +27,13 @@ export function useLoginForm() {
   });
 
   const error = mutation.isError
-    ? toLoginError(mutation.error, cooldown.left)
+    ? toLoginError(mutation.error, wait.left)
     : null;
   return {
     form,
     submit,
     error,
     busy: mutation.isPending,
-    waiting: cooldown.left > 0,
+    waiting: wait.left > 0,
   };
 }
