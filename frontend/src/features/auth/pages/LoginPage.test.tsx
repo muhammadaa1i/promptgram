@@ -10,10 +10,7 @@ import { errorBody } from "@/test/error-body";
 
 const API = "/api/v1";
 
-function loginHandler(
-  respond: () => Response = () =>
-    HttpResponse.json({ user: anna, csrf_token: "t" }),
-) {
+function loginHandler(respond: () => Response = () => HttpResponse.json(anna)) {
   const bodies: unknown[] = [];
   server.use(
     http.get(`${API}/auth/csrf`, () => HttpResponse.json({ csrf_token: "t0" })),

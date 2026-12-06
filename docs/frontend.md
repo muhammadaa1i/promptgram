@@ -90,13 +90,16 @@ a fake instead of a network.
   for 204. JSON in and out; uploads send `FormData` (one field `file`, no
   hand-set content type).
 - CSRF: the token comes from `GET /auth/csrf` on the first write and is kept
-  in memory; login and register answers carry a new one, which replaces
-  it. Logout answers 204 without a token: the client drops the old one and
-  fetches a new one on its next write. It is sent as `X-CSRFToken` on every POST, PUT, PATCH,
-  DELETE. On 403 `csrf_failed` the client gets a new token, retries once.
-- Errors: the client throws `ApiError {status, code, message, field,
-  retryAfter}` built from the `{code, message, field?}` body (network
-  failure: `status 0`, `network_error`). Codes: the table in api.md.
+  in memory. Login, register and logout end the old session, so the old
+  token is dead: each drops it and fetches a new one at once (a failed
+  fetch is not a failed login; the next write fetches it). The token goes
+  in `X-CSRFToken` on every POST, PUT, PATCH, DELETE. On 403 `csrf_failed`
+  the client gets a new token and retries once.
+- Errors: the client throws `ApiError {status, code, message, fields, field,
+  retryAfter}` built from the `{"error": {code, message, fields?}}` body
+  (`fields`: field -> reason on a 409 or 422, `field` = the first one;
+  network failure: `status 0`, `network_error`). Codes: the table in
+  api.md.
 - A 401 `unauthorized` on any call other than `/auth/me` (401 there means
   "visitor") clears the `["me"]` cache and sends the visitor to
   `/login?next=<current path>`. `invalid_credentials` is a login error.

@@ -32,24 +32,41 @@ describe("fetchMe", () => {
   });
 });
 
+/** GET /auth/csrf: counts the calls and hands out t1, t2, ... */
+function serveCsrf(status = 200) {
+  let calls = 0;
+  server.use(
+    http.get(`${API}/auth/csrf`, () => {
+      calls += 1;
+      return status === 200
+        ? HttpResponse.json({ csrf_token: `t${calls}` })
+        : HttpResponse.json(errorBody("internal_error", "boom"), { status });
+    }),
+  );
+  return () => calls;
+}
+
 describe("login, register, logout", () => {
-  it("login sends {login, password} and keeps the new token", async () => {
+  it("login sends {identifier, password}, then fetches a new token", async () => {
     setCsrfToken("old");
+    const csrfCalls = serveCsrf();
     let sent: unknown = null;
     server.use(
       http.post(`${API}/auth/login`, async ({ request }) => {
         sent = await request.json();
-        return HttpResponse.json({ user: anna, csrf_token: "new" });
+        return HttpResponse.json(anna);
       }),
     );
     const user = await login({ identifier: "ALICE", password: "secret-pass" });
     expect(user).toEqual(anna);
     expect(sent).toEqual({ identifier: "ALICE", password: "secret-pass" });
-    expect(getCsrfToken()).toBe("new");
+    expect(csrfCalls()).toBe(1);
+    expect(getCsrfToken()).toBe("t1");
   });
 
-  it("login failure is an ApiError", async () => {
+  it("login failure is an ApiError and keeps the token", async () => {
     setCsrfToken("old");
+    const csrfCalls = serveCsrf();
     server.use(
       http.post(`${API}/auth/login`, () =>
         HttpResponse.json(
@@ -64,27 +81,41 @@ describe("login, register, logout", () => {
     expect(err).toBeInstanceOf(ApiError);
     expect(err).toMatchObject({ code: "invalid_credentials" });
     expect(getCsrfToken()).toBe("old");
+    expect(csrfCalls()).toBe(0);
   });
 
-  it("register returns the user and keeps the new token", async () => {
+  it("login still works when the new token cannot be fetched", async () => {
     setCsrfToken("old");
+    serveCsrf(500);
+    server.use(http.post(`${API}/auth/login`, () => HttpResponse.json(anna)));
+    await expect(
+      login({ identifier: "anna", password: "secret-pass" }),
+    ).resolves.toEqual(anna);
+    expect(getCsrfToken()).toBeNull();
+  });
+
+  it("register returns the user, then fetches a new token", async () => {
+    setCsrfToken("old");
+    const csrfCalls = serveCsrf();
     server.use(
       http.post(`${API}/auth/register`, () =>
-        HttpResponse.json({ user: anna, csrf_token: "fresh" }, { status: 201 }),
+        HttpResponse.json(anna, { status: 201 }),
       ),
     );
     const body = { username: "anna", email: "a@b.co", password: "12345678" };
     expect(await register(body)).toEqual(anna);
-    expect(getCsrfToken()).toBe("fresh");
+    expect(csrfCalls()).toBe(1);
+    expect(getCsrfToken()).toBe("t1");
   });
 
-  it("register 409 carries the field", async () => {
+  it("register 409 carries the field and fetches no token", async () => {
     setCsrfToken("old");
+    const csrfCalls = serveCsrf();
     server.use(
       http.post(`${API}/auth/register`, () =>
         HttpResponse.json(
-          errorBody("conflict", "Username taken", {
-            username: "Username taken",
+          errorBody("conflict", "Already exists", {
+            username: "is already taken",
           }),
           { status: 409 },
         ),
@@ -95,10 +126,13 @@ describe("login, register, logout", () => {
       status: 409,
       field: "username",
     });
+    expect(csrfCalls()).toBe(0);
+    expect(getCsrfToken()).toBe("old");
   });
 
-  it("logout takes a 204 and drops the dead token", async () => {
+  it("logout takes a 204, then fetches a token for the new visit", async () => {
     setCsrfToken("old");
+    const csrfCalls = serveCsrf();
     server.use(
       http.post(`${API}/auth/logout`, ({ request }) => {
         expect(request.headers.get("X-CSRFToken")).toBe("old");
@@ -106,6 +140,7 @@ describe("login, register, logout", () => {
       }),
     );
     await logout();
-    expect(getCsrfToken()).toBeNull();
+    expect(csrfCalls()).toBe(1);
+    expect(getCsrfToken()).toBe("t1");
   });
 });

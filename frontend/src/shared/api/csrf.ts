@@ -16,7 +16,7 @@ export function getCsrfToken(): string | null {
   return token;
 }
 
-/** login and register answers carry a fresh token: store it. */
+/** A fresh token (GET /auth/csrf): store it. */
 export function setCsrfToken(value: string): void {
   token = value;
   generation += 1;

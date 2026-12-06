@@ -10,8 +10,7 @@ import { errorBody } from "@/test/error-body";
 const API = "/api/v1";
 
 function registerHandler(
-  respond: () => Response = () =>
-    HttpResponse.json({ user: anna, csrf_token: "t" }, { status: 201 }),
+  respond: () => Response = () => HttpResponse.json(anna, { status: 201 }),
 ) {
   const bodies: unknown[] = [];
   server.use(
