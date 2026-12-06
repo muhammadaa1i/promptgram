@@ -10,3 +10,7 @@ export function isSessionEnded(state: unknown): boolean {
     state.sessionEnded === true
   );
 }
+
+/** Cache flag: the visitor state came from a 401, not from a first visit.
+ *  RequireMember reads it so it is the only place that redirects. */
+export const sessionEndedKey = ["session-ended"] as const;
