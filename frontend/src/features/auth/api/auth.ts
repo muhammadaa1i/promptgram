@@ -5,7 +5,7 @@ import { userSchema, userWithCsrfSchema } from "./user-schema";
 import type { User } from "./user-schema";
 
 export interface LoginBody {
-  login: string;
+  identifier: string;
   password: string;
 }
 

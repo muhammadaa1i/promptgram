@@ -47,7 +47,7 @@ describe("LoginPage", () => {
     expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe(
       "Feed",
     );
-    expect(bodies).toEqual([{ login: "Anna", password: "secret-pass" }]);
+    expect(bodies).toEqual([{ identifier: "Anna", password: "secret-pass" }]);
   });
 
   it("goes back to the page the visitor wanted", async () => {

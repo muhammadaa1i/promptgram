@@ -12,8 +12,8 @@ export function LoginForm() {
       <TextField
         label="Username or email"
         autoComplete="username"
-        error={formState.errors.login?.message}
-        {...register("login")}
+        error={formState.errors.identifier?.message}
+        {...register("identifier")}
       />
       <TextField
         label="Password"

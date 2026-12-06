@@ -42,9 +42,9 @@ describe("login, register, logout", () => {
         return HttpResponse.json({ user: anna, csrf_token: "new" });
       }),
     );
-    const user = await login({ login: "ALICE", password: "secret-pass" });
+    const user = await login({ identifier: "ALICE", password: "secret-pass" });
     expect(user).toEqual(anna);
-    expect(sent).toEqual({ login: "ALICE", password: "secret-pass" });
+    expect(sent).toEqual({ identifier: "ALICE", password: "secret-pass" });
     expect(getCsrfToken()).toBe("new");
   });
 
@@ -58,7 +58,7 @@ describe("login, register, logout", () => {
         ),
       ),
     );
-    const err = await login({ login: "a", password: "b" }).catch(
+    const err = await login({ identifier: "a", password: "b" }).catch(
       (e: unknown) => e,
     );
     expect(err).toBeInstanceOf(ApiError);

@@ -9,7 +9,7 @@ import { useLogin } from "./use-login";
 export function useLoginForm() {
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { login: "", password: "" },
+    defaultValues: { identifier: "", password: "" },
   });
   const mutation = useLogin();
   const wait = useRateLimitWait();
