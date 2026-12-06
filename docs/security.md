@@ -1,0 +1,104 @@
+# Security
+
+What protects members and their data, and how each rule is tested.
+
+## Passwords
+
+- Stored only as a scrypt hash (`werkzeug` scrypt, random salt).
+- Never logged, never returned, never in an error message.
+- Login answers 401 `invalid_credentials` with one message for an
+  unknown user and a wrong password; an unknown user still runs one
+  hash check against a dummy hash, so timing does not tell them apart.
+- Register does say "username taken" (409): that is needed for the
+  form and accepted by the requirements.
+
+## Session cookie
+
+| Setting      | Value                                            |
+|--------------|--------------------------------------------------|
+| Name         | `pg_session`                                     |
+| Content      | `user_id`, `csrf_token`, `issued_at`             |
+| Signed       | Flask session (itsdangerous HMAC with `SECRET_KEY`) |
+| `HttpOnly`   | yes: page scripts cannot read it                 |
+| `SameSite`   | `Lax`                                            |
+| `Secure`     | from `COOKIE_SECURE` (site is plain HTTP today)  |
+| Lifetime     | 7 days from login, checked on the server too     |
+
+- `SECRET_KEY` comes from the environment, at least 32 chars; the app
+  will not start without it. Changing it logs everyone out.
+- The server rejects a session whose `issued_at` is older than 7 days,
+  even if the browser kept the cookie.
+- Login, register and logout replace the whole session (no fixation).
+- A session whose user no longer exists answers 401 and is cleared.
+- Known limit: the cookie is stateless, so a stolen copy works until it
+  expires; logout clears only this browser. See ADR 0002.
+
+## CSRF
+
+- `GET /api/v1/auth/csrf` returns a random token
+  (`secrets.token_urlsafe(32)`) kept in the session.
+- Every POST, PUT, PATCH and DELETE must send it in `X-CSRF-Token`;
+  compared with `hmac.compare_digest`. Missing or wrong -> 403
+  `csrf_failed`, checked before anything else (login too).
+- GET requests never change data, so they need no token.
+- `SameSite=Lax` is a second layer, not the main one.
+
+## Ownership
+
+- Edit or delete of a post, an attachment or a comment: only its
+  author, else 403 `forbidden`. The check runs in `services/`, after
+  "found" and before the body is validated.
+- Ids come from the URL; the author always comes from the session,
+  never from the body.
+
+## Rate limits (per member, per minute)
+
+| Action             | Limit | Counted from                       |
+|--------------------|-------|------------------------------------|
+| Create post        | 10    | `posts` rows of the last 60 s      |
+| Upload attachment  | 20    | `attachments` on the member's posts |
+| Create comment     | 30    | `comments` rows of the last 60 s   |
+
+Over the limit -> 429 `rate_limited` with `Retry-After`. Counting real
+rows works across all gunicorn workers and needs no extra service
+(ADR 0004).
+
+## Uploads
+
+- One file per request, read in chunks; stops at 5 MB + 1 byte -> 422.
+  nginx refuses bodies over 6 MB before they reach the api.
+- Type from the first bytes (magic numbers), never the name or the
+  client's `Content-Type`: PNG, JPEG, GIF, WebP, PDF; text only if the
+  whole file is valid UTF-8 with no NUL bytes. SVG is refused (it can
+  carry scripts).
+- Stored under a random 32-hex name in `UPLOAD_DIR`, outside nginx's web
+  root; the original name is kept only in the database.
+- Served only through `GET /api/v1/media/{id}` to logged-in members,
+  with `X-Content-Type-Options: nosniff`; files download as
+  attachments, only images show inline.
+- Max 4 per post, enforced under a row lock (see `data-model.md`).
+
+## Database and secrets
+
+- `db` has no published port: only `api` reaches it on the private
+  Compose network.
+- The app connects with its own role, not the `postgres` superuser.
+- The real `.env` exists only on the server; `.env.example` holds names
+  and fake values only.
+- SQL only through SQLAlchemy with bound parameters, never string
+  formatting.
+
+## Errors and logs
+
+- Production runs with `DEBUG` off; a 500 answers
+  `{"code": "internal_error", ...}` with no stack trace.
+- Logs never contain passwords, cookies, CSRF tokens or file bytes.
+
+## Tests never touch real data
+
+- The test setup refuses to start unless the database name in
+  `DATABASE_URL` ends in `_test`; this check runs before the first
+  connection.
+- Browser tests use a throw-away database that is dropped afterwards.
+- Every rule above has an API test: missing CSRF, no login, another
+  member's post, 11th post, renamed `.exe`, 5 MB + 1 byte, 5th file.

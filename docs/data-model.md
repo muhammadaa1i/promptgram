@@ -1,0 +1,129 @@
+# Data model
+
+Five tables in PostgreSQL 18. Logins need no table (signed cookie,
+see `security.md`). Like and comment counts are never stored: the feed
+query computes them from the real rows.
+
+```
+users 1--n posts 1--n attachments (0-4)
+users 1--n likes n--1 posts        (one per member and post)
+users 1--n comments n--1 posts
+```
+
+All ids are `bigint generated always as identity`. All times are
+`timestamptz`, default `now()`, stored in UTC. Every foreign key is
+`ON DELETE CASCADE`, so deleting a post removes its attachments, likes
+and comments in the same transaction.
+
+## users
+
+| Column          | Type          | Rules                               |
+|-----------------|---------------|-------------------------------------|
+| `id`            | bigint        | PK                                  |
+| `username`      | varchar(30)   | `^[a-zA-Z0-9_]{3,30}$`, case kept   |
+| `email`         | varchar(254)  | stored lower-cased                  |
+| `password_hash` | text          | scrypt hash, never the password     |
+| `created_at`    | timestamptz   |                                     |
+
+- Unique index on `lower(username)` and on `email`: `Alice` and `alice`
+  cannot both exist. The unique index is the real guard; the service
+  maps its violation to 409 `conflict` (two racing registers still get
+  one 201 and one 409).
+- Hash: `werkzeug.security.generate_password_hash(method="scrypt")`
+  (N=2^15, r=8, p=1, random salt), checked with `check_password_hash`.
+
+## posts
+
+| Column       | Type           | Rules                               |
+|--------------|----------------|-------------------------------------|
+| `id`         | bigint         | PK                                  |
+| `author_id`  | bigint         | FK `users`                          |
+| `title`      | varchar(120)   | 1-120 chars                         |
+| `prompt`     | varchar(10000) | 1-10000 chars                       |
+| `model`      | varchar(60)    | 1-60 chars                          |
+| `notes`      | varchar(2000)  | null = no notes                     |
+| `created_at` | timestamptz    |                                     |
+| `edited_at`  | timestamptz    | null until the first real change    |
+
+- Index `(created_at DESC, id DESC)` for the feed and
+  `(author_id, created_at DESC, id DESC)` for profiles and the post
+  rate limit.
+
+## attachments
+
+| Column          | Type         | Rules                               |
+|-----------------|--------------|-------------------------------------|
+| `id`            | bigint       | PK                                  |
+| `post_id`       | bigint       | FK `posts`                          |
+| `kind`          | varchar(5)   | check in (`image`, `file`)          |
+| `content_type`  | varchar(100) | from the bytes, never the client    |
+| `original_name` | varchar(255) | shown and used for download only    |
+| `stored_name`   | varchar(32)  | unique random hex; the file on disk |
+| `size_bytes`    | integer      | check 1 .. 5 242 880 (5 MB)         |
+| `created_at`    | timestamptz  |                                     |
+
+- Index `(post_id, id)`.
+- At most 4 per post: the service locks the post row
+  (`SELECT ... FOR UPDATE`), counts, then inserts, so two parallel
+  uploads cannot make a 5th.
+- The file lives at `$UPLOAD_DIR/<stored_name>`, no extension, so a
+  client-chosen name never reaches the file system.
+
+## likes
+
+| Column       | Type        | Rules                                 |
+|--------------|-------------|---------------------------------------|
+| `post_id`    | bigint      | FK `posts`                            |
+| `user_id`    | bigint      | FK `users`                            |
+| `created_at` | timestamptz |                                       |
+
+- Primary key `(post_id, user_id)`: no double likes.
+- Like = `INSERT ... ON CONFLICT DO NOTHING`; unlike = `DELETE` (zero
+  rows is fine). Both stay idempotent under races.
+
+## comments
+
+| Column       | Type          | Rules                                |
+|--------------|---------------|--------------------------------------|
+| `id`         | bigint        | PK                                   |
+| `post_id`    | bigint        | FK `posts`                           |
+| `author_id`  | bigint        | FK `users`                           |
+| `body`       | varchar(1000) | 1-1000 chars                         |
+| `created_at` | timestamptz   |                                      |
+
+- Index `(post_id, created_at, id)` for the list and
+  `(author_id, created_at)` for the comment rate limit.
+
+## Feed query (counts computed)
+
+```sql
+SELECT p.*, u.username,
+  (SELECT count(*) FROM likes l WHERE l.post_id = p.id)    AS like_count,
+  (SELECT count(*) FROM comments c WHERE c.post_id = p.id) AS comment_count,
+  EXISTS (SELECT 1 FROM likes l
+          WHERE l.post_id = p.id AND l.user_id = :me)      AS liked_by_me
+FROM posts p JOIN users u ON u.id = p.author_id
+WHERE (p.created_at, p.id) < (:cursor_time, :cursor_id)    -- if cursor
+ORDER BY p.created_at DESC, p.id DESC
+LIMIT 21;
+```
+
+Attachments for the 20 posts come in one second query
+(`WHERE post_id = ANY(:ids)`), never one query per post.
+
+## Cursors
+
+- A cursor is base64url JSON `{"t": "<created_at>", "id": <id>}` of the
+  last item on the page. It holds values, not a row reference, so a
+  deleted post does not break paging.
+- The query asks for 21 rows: if the 21st exists, `next_cursor` is
+  built from the 20th; otherwise it is null.
+- Comments use the same idea in ascending order with `>`.
+- A cursor that does not decode, or has wrong types -> 422.
+
+## Migrations
+
+- Alembic (through Flask-Migrate), one change per migration: one
+  table, column or index.
+- Every generated migration is read in full before it is committed.
+- No seed data in migrations; test data comes from test factories.
