@@ -1,7 +1,7 @@
 import type { Post } from "@/api/post-schemas";
 import { AttachmentsEditor } from "@/components/AttachmentsEditor";
 import { ForbiddenState } from "@/components/ForbiddenState";
-import { NotFoundState } from "@/components/NotFoundState";
+import { NotFoundState } from "@/shared/components/NotFoundState";
 import { PostForm } from "@/components/PostForm";
 import { useEditPostForm } from "@/hooks/use-edit-post-form";
 import { useUploadQueue } from "@/hooks/use-upload-queue";

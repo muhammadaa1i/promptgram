@@ -1,8 +1,8 @@
-import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { LoadMoreButton } from "@/shared/components/LoadMoreButton";
 import { PostCardList } from "@/components/PostCardList";
 import { PostSkeleton } from "@/components/PostSkeleton";
 import { ProfilePostsError } from "@/components/ProfilePostsError";
-import { loadMoreState } from "@/hooks/load-more-state";
+import { loadMoreState } from "@/shared/lib/load-more-state";
 import { useUserPosts } from "@/hooks/use-user-posts";
 
 /** The posts of one member, newest first, with Load more. */

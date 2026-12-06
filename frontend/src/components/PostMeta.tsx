@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import type { Post } from "@/api/post-schemas";
-import { formatDate } from "@/lib/format-date";
+import { formatDate } from "@/shared/lib/format-date";
 import styles from "./PostMeta.module.css";
 
 /** Author, model and date of a post, for a card and for the post page. */

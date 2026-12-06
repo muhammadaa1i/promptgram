@@ -1,5 +1,5 @@
 import type { Profile } from "@/api/profile-schema";
-import { formatDate } from "@/lib/format-date";
+import { formatDate } from "@/shared/lib/format-date";
 import styles from "./ProfileHeader.module.css";
 
 /** "1 post", "0 posts", "3 posts". */

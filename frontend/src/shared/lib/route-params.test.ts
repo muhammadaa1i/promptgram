@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePostId, parseUsername } from "@/lib/route-params";
+import { parsePostId, parseUsername } from "./route-params";
 
 describe("parsePostId", () => {
   it.each(["1", "42", "2147483647"])("accepts %s", (raw) => {

@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { UseFormReturn } from "react-hook-form";
-import { ApiError } from "@/api/errors";
-import { useCooldown } from "@/hooks/use-cooldown";
+import { ApiError } from "@/shared/api/errors";
+import { useCooldown } from "@/shared/hooks/use-cooldown";
 import type { PostFormValues } from "@/posts/post-form-schema";
 import { toPostError } from "@/posts/to-post-error";
 

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import type { DeleteStep } from "@/lib/delete-step";
-import { ApiError } from "@/api/errors";
+import type { DeleteStep } from "@/shared/lib/delete-step";
+import { ApiError } from "@/shared/api/errors";
 import { deleteMessage } from "@/hooks/delete-message";
 import { useDeletePost } from "@/hooks/use-delete-post";
 

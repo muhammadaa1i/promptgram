@@ -1,4 +1,4 @@
-import { ApiError } from "@/api/errors";
+import { ApiError } from "@/shared/api/errors";
 
 const DEFAULT_WAIT_SECONDS = 60;
 // the server starts its words with the field name: "file: <reason>"

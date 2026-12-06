@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { feedKey, userKey, userPostsKey } from "@/hooks/query-keys";
+import { feedKey, userKey, userPostsKey } from "@/shared/hooks/query-keys";
 
 /** After a post is created, edited or deleted: the feed, the author's list
  *  and the author's post count are stale. (docs/frontend.md, section 4) */

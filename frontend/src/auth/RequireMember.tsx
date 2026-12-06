@@ -3,8 +3,8 @@ import { Navigate, Outlet, useLocation } from "react-router";
 import { loggedOutKey } from "@/auth/logged-out";
 import { loginPath } from "@/auth/login-path";
 import { SESSION_ENDED_STATE, sessionEndedKey } from "@/auth/session-ended";
-import { ErrorState } from "@/components/ErrorState";
-import { PageSpinner } from "@/components/PageSpinner";
+import { ErrorState } from "@/shared/components/ErrorState";
+import { PageSpinner } from "@/shared/components/PageSpinner";
 import { useMe } from "@/hooks/use-me";
 
 /** Members only. A visitor goes to /login and comes back after login;

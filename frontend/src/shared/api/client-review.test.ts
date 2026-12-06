@@ -1,9 +1,9 @@
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { request, requestVoid, setUnauthorizedHandler } from "@/api/client";
-import { clearCsrfToken, getCsrfToken, setCsrfToken } from "@/api/csrf";
-import { ApiError } from "@/api/errors";
+import { request, requestVoid, setUnauthorizedHandler } from "./client";
+import { clearCsrfToken, getCsrfToken, setCsrfToken } from "./csrf";
+import { ApiError } from "./errors";
 import { server } from "@/test/msw-server";
 
 const API = "/api/v1";

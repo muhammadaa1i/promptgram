@@ -1,4 +1,4 @@
-import { ApiError } from "@/api/errors";
+import { ApiError } from "@/shared/api/errors";
 
 /** What the delete dialog says when the request failed. */
 export function deleteAttachmentMessage(err: unknown): string {

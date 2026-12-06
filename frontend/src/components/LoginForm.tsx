@@ -1,7 +1,7 @@
-import { FormError } from "@/components/FormError";
-import { TextField } from "@/components/TextField";
+import { FormError } from "@/shared/components/FormError";
+import { TextField } from "@/shared/components/TextField";
 import { useLoginForm } from "@/hooks/use-login-form";
-import styles from "./form.module.css";
+import styles from "@/shared/components/form.module.css";
 
 export function LoginForm() {
   const { form, submit, error, busy, waiting } = useLoginForm();

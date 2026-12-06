@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { register } from "@/api/auth";
-import { meKey } from "@/hooks/query-keys";
+import { meKey } from "@/shared/hooks/query-keys";
 
 /** Registering logs in. VisitorsOnly then sends the new member to the feed. */
 export function useRegister() {

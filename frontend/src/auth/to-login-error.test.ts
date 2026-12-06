@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ApiError } from "@/api/errors";
+import { ApiError } from "@/shared/api/errors";
 import { BAD_LOGIN_MESSAGE, toLoginError } from "@/auth/to-login-error";
-import { GENERIC_MESSAGE, NETWORK_MESSAGE } from "@/lib/error-messages";
+import { GENERIC_MESSAGE, NETWORK_MESSAGE } from "@/shared/lib/error-messages";
 
 const err = (status: number, code: ApiError["code"], message = "m") =>
   new ApiError(status, code, message);

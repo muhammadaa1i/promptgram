@@ -1,9 +1,9 @@
 import { EmptyFeed } from "@/components/EmptyFeed";
-import { ErrorState } from "@/components/ErrorState";
-import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { ErrorState } from "@/shared/components/ErrorState";
+import { LoadMoreButton } from "@/shared/components/LoadMoreButton";
 import { PostCardList } from "@/components/PostCardList";
 import { PostSkeleton } from "@/components/PostSkeleton";
-import { loadMoreState } from "@/hooks/load-more-state";
+import { loadMoreState } from "@/shared/lib/load-more-state";
 import { useFeed } from "@/hooks/use-feed";
 
 export function FeedPage() {

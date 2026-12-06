@@ -1,4 +1,4 @@
-import { useCooldown } from "@/hooks/use-cooldown";
+import { useCooldown } from "@/shared/hooks/use-cooldown";
 
 interface UploadFailedProps {
   name: string;

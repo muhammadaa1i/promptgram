@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { uploadAttachment } from "@/api/attachments";
-import { isAbort } from "@/api/errors";
+import { isAbort } from "@/shared/api/errors";
 import type { Attachment } from "@/api/attachment-schema";
 import type { WithAttachments } from "@/attachments/with-attachments";
 import { splitPicked } from "@/attachments/pick-files";
@@ -12,7 +12,7 @@ import {
   queueReducer,
 } from "@/attachments/upload-queue";
 import type { UploadItem } from "@/attachments/upload-queue";
-import { postKey } from "@/hooks/query-keys";
+import { postKey } from "@/shared/hooks/query-keys";
 
 export type UploadBlock = "forbidden" | "gone";
 

@@ -3,8 +3,8 @@ import type { Post } from "@/api/post-schemas";
 import { PostLoader } from "@/components/PostLoader";
 import { PostView } from "@/components/PostView";
 import { useIsAuthor } from "@/hooks/use-is-author";
-import { NotFoundPage } from "@/components/NotFoundPage";
-import { parsePostId } from "@/lib/route-params";
+import { NotFoundPage } from "@/shared/components/NotFoundPage";
+import { parsePostId } from "@/shared/lib/route-params";
 
 export function PostPage() {
   const id = parsePostId(useParams()["id"]);

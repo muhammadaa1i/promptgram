@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deletePost } from "@/api/posts";
-import { ApiError } from "@/api/errors";
-import { postKey } from "@/hooks/query-keys";
+import { ApiError } from "@/shared/api/errors";
+import { postKey } from "@/shared/hooks/query-keys";
 import { refreshPostLists } from "@/hooks/refresh-post-lists";
 
 /** `author` is the post's author, to refresh his lists. A 404 means the

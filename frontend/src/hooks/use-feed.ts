@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { listPosts } from "@/api/posts";
-import { feedKey } from "@/hooks/query-keys";
+import { feedKey } from "@/shared/hooks/query-keys";
 
 /** Pages of 20 by cursor; `hasNextPage` is false on the last one. */
 export function useFeed() {

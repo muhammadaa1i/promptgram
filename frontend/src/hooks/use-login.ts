@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { login } from "@/api/auth";
-import { meKey } from "@/hooks/query-keys";
+import { meKey } from "@/shared/hooks/query-keys";
 
 /** On success the member is put in ["me"]; VisitorsOnly then sends them to
  *  `next` (or the feed), so this hook does not navigate itself. */

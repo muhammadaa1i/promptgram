@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { meKey } from "@/hooks/query-keys";
+import { meKey } from "@/shared/hooks/query-keys";
 
 /** Back or Forward can bring a page back from the browser's back/forward
  *  cache exactly as it was left, with the old session in memory (after

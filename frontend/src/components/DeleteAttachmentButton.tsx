@@ -1,4 +1,4 @@
-import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { useDeleteAttachmentFlow } from "@/hooks/use-delete-attachment-flow";
 
 interface DeleteAttachmentButtonProps {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ApiError } from "@/api/errors";
-import { GENERIC_MESSAGE, NETWORK_MESSAGE } from "@/lib/error-messages";
+import { ApiError } from "@/shared/api/errors";
+import { GENERIC_MESSAGE, NETWORK_MESSAGE } from "@/shared/lib/error-messages";
 import { toRegisterError } from "@/auth/to-register-error";
 
 const err = (

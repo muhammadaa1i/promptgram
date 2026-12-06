@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchMe } from "@/api/auth";
-import { meKey } from "@/hooks/query-keys";
+import { meKey } from "@/shared/hooks/query-keys";
 
 /** data: the member, or null for a visitor. Errors are real failures
  *  (offline, 5xx) and must never be read as "logged out". */

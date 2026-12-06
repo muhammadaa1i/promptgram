@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createPost } from "@/api/posts";
 import { refreshPostLists } from "@/hooks/refresh-post-lists";
-import { postKey } from "@/hooks/query-keys";
+import { postKey } from "@/shared/hooks/query-keys";
 
 /** The caller navigates to the new post with the data in `onSuccess`. */
 export function useCreatePost() {

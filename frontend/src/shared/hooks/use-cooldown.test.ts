@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useCooldown } from "@/hooks/use-cooldown";
+import { useCooldown } from "./use-cooldown";
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());

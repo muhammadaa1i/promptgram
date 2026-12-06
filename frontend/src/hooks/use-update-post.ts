@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updatePost } from "@/api/posts";
 import type { PostPatch } from "@/api/posts";
-import { postKey } from "@/hooks/query-keys";
+import { postKey } from "@/shared/hooks/query-keys";
 import { refreshPostLists } from "@/hooks/refresh-post-lists";
 
 export function useUpdatePost(id: number) {

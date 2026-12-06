@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate } from "@/lib/format-date";
+import { formatDate } from "./format-date";
 
 // Built from local parts, so the test gives the same answer in any timezone.
 const local = (y: number, m: number, d: number) =>

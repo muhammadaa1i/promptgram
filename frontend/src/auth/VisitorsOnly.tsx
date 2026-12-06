@@ -1,7 +1,7 @@
 import { Navigate, Outlet, useSearchParams } from "react-router";
 import { safeNext } from "@/auth/safe-next";
-import { ErrorState } from "@/components/ErrorState";
-import { PageSpinner } from "@/components/PageSpinner";
+import { ErrorState } from "@/shared/components/ErrorState";
+import { PageSpinner } from "@/shared/components/PageSpinner";
 import { useMe } from "@/hooks/use-me";
 
 interface VisitorsOnlyProps {

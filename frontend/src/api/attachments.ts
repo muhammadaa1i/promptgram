@@ -1,4 +1,4 @@
-import { request, requestVoid } from "@/api/client";
+import { request, requestVoid } from "@/shared/api/client";
 import { attachmentSchema } from "@/api/attachment-schema";
 import type { Attachment } from "@/api/attachment-schema";
 

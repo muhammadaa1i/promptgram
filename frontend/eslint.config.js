@@ -18,13 +18,18 @@ export default tseslint.config(
         "error",
         {
           name: "fetch",
-          message: "Call the API through src/api/client.ts (request()).",
+          message: "Call the API through src/shared/api/client.ts (request()).",
         },
       ],
     },
   },
   {
-    files: ["src/api/**", "src/test/**", "**/*.test.{ts,tsx}"],
+    files: [
+      "src/shared/api/**",
+      "src/features/*/api/**",
+      "src/test/**",
+      "**/*.test.{ts,tsx}",
+    ],
     rules: { "no-restricted-globals": "off" },
   },
   {

@@ -1,5 +1,5 @@
-import { ApiError } from "@/api/errors";
-import { GENERIC_MESSAGE, NETWORK_MESSAGE } from "@/lib/error-messages";
+import { ApiError } from "@/shared/api/errors";
+import { GENERIC_MESSAGE, NETWORK_MESSAGE } from "@/shared/lib/error-messages";
 import { isRegisterField } from "@/auth/register-schema";
 import type { RegisterField } from "@/auth/register-schema";
 

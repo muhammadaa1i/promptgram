@@ -1,4 +1,4 @@
-import { request, requestVoid } from "@/api/client";
+import { request, requestVoid } from "@/shared/api/client";
 import { postPageSchema, postSchema } from "@/api/post-schemas";
 import type { Post, PostPage } from "@/api/post-schemas";
 

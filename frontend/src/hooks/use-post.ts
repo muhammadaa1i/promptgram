@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getPost } from "@/api/posts";
-import { postKey } from "@/hooks/query-keys";
+import { postKey } from "@/shared/hooks/query-keys";
 
 export function usePost(id: number) {
   return useQuery({

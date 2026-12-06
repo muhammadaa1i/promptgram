@@ -4,7 +4,12 @@ import { describe, expect, it } from "vitest";
 import { useCreatePost } from "@/hooks/use-create-post";
 import { useDeletePost } from "@/hooks/use-delete-post";
 import { useFeed } from "@/hooks/use-feed";
-import { feedKey, postKey, userKey, userPostsKey } from "@/hooks/query-keys";
+import {
+  feedKey,
+  postKey,
+  userKey,
+  userPostsKey,
+} from "@/shared/hooks/query-keys";
 import { usePost } from "@/hooks/use-post";
 import { useProfile } from "@/hooks/use-profile";
 import { useUpdatePost } from "@/hooks/use-update-post";

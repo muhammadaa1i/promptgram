@@ -1,9 +1,9 @@
 import type { FormEventHandler } from "react";
 import { Link } from "react-router";
 import type { UseFormReturn } from "react-hook-form";
-import { FormError } from "@/components/FormError";
-import { TextAreaField } from "@/components/TextAreaField";
-import { TextField } from "@/components/TextField";
+import { FormError } from "@/shared/components/FormError";
+import { TextAreaField } from "@/shared/components/TextAreaField";
+import { TextField } from "@/shared/components/TextField";
 import type { PostFormValues } from "@/posts/post-form-schema";
 import styles from "./PostForm.module.css";
 

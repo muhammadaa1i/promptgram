@@ -1,4 +1,4 @@
-import type { LoadMoreState } from "@/hooks/load-more-state";
+import type { LoadMoreState } from "../lib/load-more-state";
 
 interface LoadMoreButtonProps {
   state: LoadMoreState;

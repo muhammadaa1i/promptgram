@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ApiError } from "@/api/errors";
+import { ApiError } from "@/shared/api/errors";
 import { toUploadError } from "@/attachments/to-upload-error";
 
 const api = (

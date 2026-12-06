@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { ApiError } from "@/api/errors";
+import { ApiError } from "@/shared/api/errors";
 import type { Post } from "@/api/post-schemas";
-import { ErrorState } from "@/components/ErrorState";
-import { NotFoundState } from "@/components/NotFoundState";
+import { ErrorState } from "@/shared/components/ErrorState";
+import { NotFoundState } from "@/shared/components/NotFoundState";
 import { PostViewSkeleton } from "@/components/PostViewSkeleton";
 import { usePost } from "@/hooks/use-post";
 

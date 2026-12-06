@@ -1,5 +1,5 @@
-import { ApiError } from "@/api/errors";
-import { GENERIC_MESSAGE, NETWORK_MESSAGE } from "@/lib/error-messages";
+import { ApiError } from "@/shared/api/errors";
+import { GENERIC_MESSAGE, NETWORK_MESSAGE } from "@/shared/lib/error-messages";
 
 export const BAD_LOGIN_MESSAGE = "Wrong username, email or password.";
 

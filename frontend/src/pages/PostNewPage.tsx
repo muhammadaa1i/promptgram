@@ -1,6 +1,6 @@
 import { AttachmentPicker } from "@/components/AttachmentPicker";
 import { ForbiddenState } from "@/components/ForbiddenState";
-import { NotFoundState } from "@/components/NotFoundState";
+import { NotFoundState } from "@/shared/components/NotFoundState";
 import { PostForm } from "@/components/PostForm";
 import { PostedStep } from "@/components/PostedStep";
 import { RejectedFiles } from "@/components/RejectedFiles";

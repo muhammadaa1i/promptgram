@@ -1,5 +1,5 @@
 import { useDeleteFlow } from "@/hooks/use-delete-flow";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 
 interface DeleteButtonProps {
   id: number;

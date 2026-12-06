@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteAttachment } from "@/api/attachments";
-import { ApiError } from "@/api/errors";
+import { ApiError } from "@/shared/api/errors";
 import type { WithAttachments } from "@/attachments/with-attachments";
-import { postKey } from "@/hooks/query-keys";
+import { postKey } from "@/shared/hooks/query-keys";
 
 /** Delete one attachment of a post. The file leaves the cached post at once;
  *  the post is read again to match the server (docs/frontend.md, sec. 4).

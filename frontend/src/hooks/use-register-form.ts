@@ -1,11 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { ApiError } from "@/api/errors";
+import { ApiError } from "@/shared/api/errors";
 import { registerSchema } from "@/auth/register-schema";
 import type { RegisterValues } from "@/auth/register-schema";
 import { toRegisterError } from "@/auth/to-register-error";
-import { useCooldown } from "@/hooks/use-cooldown";
+import { useCooldown } from "@/shared/hooks/use-cooldown";
 import { useRegister } from "@/hooks/use-register";
 
 const DEFAULT_WAIT_SECONDS = 60;

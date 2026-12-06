@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 function setup(over: Partial<Parameters<typeof ConfirmDialog>[0]> = {}) {
   const props = {

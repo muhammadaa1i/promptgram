@@ -1,8 +1,8 @@
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 import { fetchMe, login, logout, register } from "@/api/auth";
-import { clearCsrfToken, getCsrfToken, setCsrfToken } from "@/api/csrf";
-import { ApiError } from "@/api/errors";
+import { clearCsrfToken, getCsrfToken, setCsrfToken } from "@/shared/api/csrf";
+import { ApiError } from "@/shared/api/errors";
 import { anna, useSession } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 
