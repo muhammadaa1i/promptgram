@@ -1,6 +1,10 @@
+"""Settings: the safety checks, reading the env, the Flask keys."""
+
 import pytest
 
-from app.core.config import ConfigError, Settings, load_settings
+from app.core.env_settings import load_settings
+from app.core.flask_config import flask_config
+from app.core.settings import ConfigError, Settings
 
 URL = "postgresql+psycopg://u:p@localhost/promptgram_test"
 SECRET = "s" * 32
@@ -22,7 +26,7 @@ def test_settings_come_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("COMMIT_SHA", "deadbee")
     settings = load_settings()
     assert settings.commit_sha == "deadbee"
-    assert settings.flask_config()["SQLALCHEMY_DATABASE_URI"] == URL
+    assert flask_config(settings)["SQLALCHEMY_DATABASE_URI"] == URL
 
 
 def test_commit_defaults_to_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -41,7 +45,7 @@ def test_placeholder_secret_key_is_refused() -> None:
 
 
 def test_flask_config_has_no_removed_keys() -> None:
-    config = Settings(database_url=URL, secret_key=SECRET).flask_config()
+    config = flask_config(Settings(database_url=URL, secret_key=SECRET))
     assert "JSON_SORT_KEYS" not in config
 
 
@@ -56,7 +60,7 @@ def test_cookie_secure_env(
     monkeypatch.setenv("SECRET_KEY", SECRET)
     monkeypatch.setenv("COOKIE_SECURE", raw)
     settings = load_settings()
-    assert settings.flask_config()["SESSION_COOKIE_SECURE"] is secure
+    assert flask_config(settings)["SESSION_COOKIE_SECURE"] is secure
 
 
 def _env(monkeypatch: pytest.MonkeyPatch, hops: str) -> None:
