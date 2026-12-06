@@ -8,6 +8,7 @@ import { z } from "zod";
 import { renderApp } from "@/test/render";
 import { useSession } from "@/test/handlers";
 import { server } from "@/test/msw-server";
+import { errorBody } from "@/test/error-body";
 
 const heading = () => screen.findByRole("heading", { level: 1 });
 
@@ -121,10 +122,9 @@ describe("lost session", () => {
   function expireSession() {
     server.use(
       http.get("/api/v1/posts", () =>
-        HttpResponse.json(
-          { code: "unauthorized", message: "Log in first" },
-          { status: 401 },
-        ),
+        HttpResponse.json(errorBody("unauthorized", "Log in first"), {
+          status: 401,
+        }),
       ),
     );
   }

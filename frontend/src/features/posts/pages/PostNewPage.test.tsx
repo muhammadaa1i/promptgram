@@ -6,6 +6,7 @@ import { allowWrites, useSession as signIn } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makePost } from "@/test/post-fixtures";
 import { renderApp } from "@/test/render";
+import { errorBody } from "@/test/error-body";
 
 const POSTS = "/api/v1/posts";
 
@@ -30,7 +31,11 @@ function serveCreate(
         });
       }
       return HttpResponse.json(
-        { code: answer.code, message: "server says no", field: answer.field },
+        errorBody(
+          answer.code ?? "internal_error",
+          "server says no",
+          answer.field ? { [answer.field]: "server says no" } : undefined,
+        ),
         { status: answer.status, headers: answer.headers },
       );
     }),

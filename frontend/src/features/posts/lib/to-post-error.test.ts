@@ -6,14 +6,29 @@ const api = (
   status: number,
   code: ConstructorParameters<typeof ApiError>[1],
   field: string | null = null,
-) => new ApiError(status, code, "server text", { field });
+) =>
+  new ApiError(status, code, "server text", {
+    fields: field === null ? {} : { [field]: "field text" },
+  });
 
 describe("toPostError", () => {
   it("puts a 422 under the input it names", () => {
     expect(toPostError(api(422, "validation_error", "title"), 0)).toEqual({
-      kind: "field",
-      field: "title",
-      message: "server text",
+      kind: "fields",
+      errors: [{ field: "title", message: "field text" }],
+    });
+  });
+
+  it("puts a 422 on several inputs under each of them", () => {
+    const err = new ApiError(422, "validation_error", "Invalid", {
+      fields: { prompt: "too short", title: "is required" },
+    });
+    expect(toPostError(err, 0)).toEqual({
+      kind: "fields",
+      errors: [
+        { field: "prompt", message: "too short" },
+        { field: "title", message: "is required" },
+      ],
     });
   });
 

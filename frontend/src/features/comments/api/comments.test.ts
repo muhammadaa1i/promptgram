@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { server } from "@/test/msw-server";
 import { allowWrites } from "@/test/handlers";
 import { addComment, deleteComment, listComments } from "./comments";
+import { errorBody } from "@/test/error-body";
 
 const comment = {
   id: 1,
@@ -68,7 +69,7 @@ describe("addComment", () => {
     server.use(
       http.post("/api/v1/posts/5/comments", () =>
         HttpResponse.json(
-          { code: "validation_error", message: "Too long", field: "body" },
+          errorBody("validation_error", "Too long", { body: "Too long" }),
           { status: 422 },
         ),
       ),
@@ -96,7 +97,7 @@ describe("deleteComment", () => {
     allowWrites();
     server.use(
       http.delete("/api/v1/comments/1", () =>
-        HttpResponse.json({ code: "forbidden", message: "x" }, { status: 403 }),
+        HttpResponse.json(errorBody("forbidden", "x"), { status: 403 }),
       ),
     );
     await expect(deleteComment(1)).rejects.toMatchObject({ status: 403 });

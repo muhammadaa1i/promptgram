@@ -6,6 +6,7 @@ import { allowWrites, useSession as signIn } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makeAttachment, makePost } from "@/test/post-fixtures";
 import { renderApp } from "@/test/render";
+import { errorBody } from "@/test/error-body";
 
 const png = (name: string, size = 10) =>
   new File([new Uint8Array(size)], name, { type: "image/png" });
@@ -21,7 +22,7 @@ function serve(answer: Answer = (n) => ok(n), createStatus = 201) {
       log.posts += 1;
       if (createStatus !== 201) {
         return HttpResponse.json(
-          { code: "validation_error", message: "bad", field: "title" },
+          errorBody("validation_error", "bad", { title: "bad" }),
           { status: createStatus },
         );
       }
@@ -39,7 +40,7 @@ function serve(answer: Answer = (n) => ok(n), createStatus = 201) {
 const ok = (n: number) =>
   HttpResponse.json(makeAttachment({ id: 100 + n }), { status: 201 });
 const boom = () =>
-  HttpResponse.json({ code: "internal_error", message: "x" }, { status: 500 });
+  HttpResponse.json(errorBody("internal_error", "x"), { status: 500 });
 
 const body = () => within(screen.getByRole("main"));
 const picker = () => body().getByLabelText("Add files");
@@ -169,7 +170,7 @@ describe("PostNewPage attachments", () => {
 
   it("shows the not-found view when the new post vanishes under the upload", async () => {
     serve(() =>
-      HttpResponse.json({ code: "not_found", message: "x" }, { status: 404 }),
+      HttpResponse.json(errorBody("not_found", "x"), { status: 404 }),
     );
     const { user } = await openForm();
     await user.upload(picker(), png("a.png"));

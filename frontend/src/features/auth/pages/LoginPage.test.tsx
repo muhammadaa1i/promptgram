@@ -6,6 +6,7 @@ import { SESSION_ENDED_STATE } from "../lib/session-ended";
 import { anna, useSession } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { renderApp } from "@/test/render";
+import { errorBody } from "@/test/error-body";
 
 const API = "/api/v1";
 
@@ -27,7 +28,7 @@ function loginHandler(
 const failure =
   (status: number, code: string, headers = {}) =>
   () =>
-    HttpResponse.json({ code, message: "m" }, { status, headers });
+    HttpResponse.json(errorBody(code, "m"), { status, headers });
 
 async function fillAndSubmit(login: string, password: string) {
   const user = userEvent.setup();

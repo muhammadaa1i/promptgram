@@ -5,6 +5,7 @@ import { clearCsrfToken, getCsrfToken, setCsrfToken } from "@/shared/api/csrf";
 import { ApiError } from "@/shared/api/errors";
 import { anna, useSession } from "@/test/handlers";
 import { server } from "@/test/msw-server";
+import { errorBody } from "@/test/error-body";
 
 const API = "/api/v1";
 
@@ -24,10 +25,7 @@ describe("fetchMe", () => {
   it("throws on a server failure instead of reading it as logged out", async () => {
     server.use(
       http.get(`${API}/auth/me`, () =>
-        HttpResponse.json(
-          { code: "internal_error", message: "boom" },
-          { status: 500 },
-        ),
+        HttpResponse.json(errorBody("internal_error", "boom"), { status: 500 }),
       ),
     );
     await expect(fetchMe()).rejects.toMatchObject({ status: 500 });
@@ -55,7 +53,7 @@ describe("login, register, logout", () => {
     server.use(
       http.post(`${API}/auth/login`, () =>
         HttpResponse.json(
-          { code: "invalid_credentials", message: "Wrong login or password" },
+          errorBody("invalid_credentials", "Wrong login or password"),
           { status: 401 },
         ),
       ),
@@ -85,7 +83,9 @@ describe("login, register, logout", () => {
     server.use(
       http.post(`${API}/auth/register`, () =>
         HttpResponse.json(
-          { code: "conflict", message: "Username taken", field: "username" },
+          errorBody("conflict", "Username taken", {
+            username: "Username taken",
+          }),
           { status: 409 },
         ),
       ),

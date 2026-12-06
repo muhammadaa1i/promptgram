@@ -7,6 +7,7 @@ import { useSession as signIn } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { createQueryWrapper } from "@/test/query-wrapper";
 import { CommentSection } from "./CommentSection";
+import { errorBody } from "@/test/error-body";
 
 const COMMENTS = "/api/v1/posts/5/comments";
 
@@ -110,10 +111,7 @@ describe("CommentSection", () => {
         }
         page2 += 1;
         return page2 === 1
-          ? HttpResponse.json(
-              { code: "internal_error", message: "x" },
-              { status: 500 },
-            )
+          ? HttpResponse.json(errorBody("internal_error", "x"), { status: 500 })
           : HttpResponse.json({ items: [comment(2)], next_cursor: null });
       }),
     );
@@ -133,10 +131,7 @@ describe("CommentSection", () => {
   it("shows an error with Try again and recovers", async () => {
     server.use(
       http.get(COMMENTS, () =>
-        HttpResponse.json(
-          { code: "internal_error", message: "x" },
-          { status: 500 },
-        ),
+        HttpResponse.json(errorBody("internal_error", "x"), { status: 500 }),
       ),
     );
     renderSection();
@@ -150,7 +145,7 @@ describe("CommentSection", () => {
   it("says the post is gone on a 404", async () => {
     server.use(
       http.get(COMMENTS, () =>
-        HttpResponse.json({ code: "not_found", message: "x" }, { status: 404 }),
+        HttpResponse.json(errorBody("not_found", "x"), { status: 404 }),
       ),
     );
     renderSection();

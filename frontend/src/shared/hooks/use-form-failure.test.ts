@@ -30,7 +30,7 @@ describe("useFormFailure", () => {
   it("returns the failure so the caller can route a field error", () => {
     const { result } = renderHook(() => useFormFailure(toFailure));
     const err = new ApiError(422, "validation_error", "Taken", {
-      field: "name",
+      fields: { name: "Taken" },
     });
     let seen: Failure | null = null;
     act(() => {

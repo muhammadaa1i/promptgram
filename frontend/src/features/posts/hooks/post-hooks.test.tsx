@@ -16,6 +16,7 @@ import { allowWrites } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makePage, makePost } from "@/test/post-fixtures";
 import { createQueryWrapper } from "@/test/query-wrapper";
+import { errorBody } from "@/test/error-body";
 
 const API = "/api/v1";
 
@@ -50,10 +51,9 @@ describe("useFeed", () => {
         calls += 1;
         return calls === 1
           ? HttpResponse.json(makePage([makePost()], "next"))
-          : HttpResponse.json(
-              { code: "internal_error", message: "x" },
-              { status: 500 },
-            );
+          : HttpResponse.json(errorBody("internal_error", "x"), {
+              status: 500,
+            });
       }),
     );
     const { Wrapper } = createQueryWrapper();
@@ -70,7 +70,7 @@ describe("reads", () => {
   it("usePost exposes a 404 as an error", async () => {
     server.use(
       http.get(`${API}/posts/8`, () =>
-        HttpResponse.json({ code: "not_found", message: "x" }, { status: 404 }),
+        HttpResponse.json(errorBody("not_found", "x"), { status: 404 }),
       ),
     );
     const { Wrapper } = createQueryWrapper();
@@ -162,10 +162,7 @@ describe("mutations and the cache", () => {
     allowWrites();
     server.use(
       http.delete(`${API}/posts/5`, () =>
-        HttpResponse.json(
-          { code: "not_found", message: "gone" },
-          { status: 404 },
-        ),
+        HttpResponse.json(errorBody("not_found", "gone"), { status: 404 }),
       ),
     );
     const { Wrapper, queryClient } = createQueryWrapper();
@@ -183,10 +180,7 @@ describe("mutations and the cache", () => {
     allowWrites();
     server.use(
       http.delete(`${API}/posts/5`, () =>
-        HttpResponse.json(
-          { code: "forbidden", message: "no" },
-          { status: 403 },
-        ),
+        HttpResponse.json(errorBody("forbidden", "no"), { status: 403 }),
       ),
     );
     const { Wrapper, queryClient } = createQueryWrapper();

@@ -20,8 +20,9 @@ const failure = (
 /** What a failed upload says on its row (docs/api.md, "Attachments"). */
 export function toUploadError(err: unknown): UploadError {
   if (!(err instanceof ApiError)) return failure("Upload failed. Try again.");
-  if (err.status === 422 && err.field === "file") {
-    return failure(err.message.replace(FILE_LABEL, ""));
+  const fileReason = err.fields["file"];
+  if (err.status === 422 && fileReason !== undefined) {
+    return failure(fileReason.replace(FILE_LABEL, ""));
   }
   if (err.status === 413) return failure("File too large (max 5 MB).");
   if (err.status === 429) {

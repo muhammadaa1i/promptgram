@@ -7,26 +7,48 @@ const err = (
   status: number,
   code: ApiError["code"],
   field: string | null = null,
-) => new ApiError(status, code, "api text", { field });
+) =>
+  new ApiError(status, code, "api text", {
+    fields: field === null ? {} : { [field]: "field text" },
+  });
 
 describe("toRegisterError", () => {
   it("409 shows under the field it names", () => {
     expect(toRegisterError(err(409, "conflict", "username"), 0)).toEqual({
-      kind: "field",
-      field: "username",
-      message: "This username is taken",
+      kind: "fields",
+      errors: [{ field: "username", message: "This username is taken" }],
     });
     expect(toRegisterError(err(409, "conflict", "email"), 0)).toEqual({
-      kind: "field",
-      field: "email",
-      message: "An account with this email already exists",
+      kind: "fields",
+      errors: [
+        {
+          field: "email",
+          message: "An account with this email already exists",
+        },
+      ],
     });
   });
 
-  it("422 shows the API text under its field", () => {
+  it("422 shows the reason of the field under its input", () => {
     expect(
       toRegisterError(err(422, "validation_error", "password"), 0),
-    ).toEqual({ kind: "field", field: "password", message: "api text" });
+    ).toEqual({
+      kind: "fields",
+      errors: [{ field: "password", message: "field text" }],
+    });
+  });
+
+  it("422 on several fields shows each one, unknown names left out", () => {
+    const many = new ApiError(422, "validation_error", "Invalid", {
+      fields: { email: "bad email", nope: "?", username: "too short" },
+    });
+    expect(toRegisterError(many, 0)).toEqual({
+      kind: "fields",
+      errors: [
+        { field: "email", message: "bad email" },
+        { field: "username", message: "too short" },
+      ],
+    });
   });
 
   it("an unknown field goes to the top", () => {

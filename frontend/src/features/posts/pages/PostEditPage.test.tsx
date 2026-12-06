@@ -7,6 +7,7 @@ import { allowWrites, useSession as signIn } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makePost } from "@/test/post-fixtures";
 import { renderApp } from "@/test/render";
+import { errorBody } from "@/test/error-body";
 
 const POST = "/api/v1/posts/1";
 
@@ -34,7 +35,11 @@ function serve(
         return HttpResponse.json({ ...post, title: "Saved" });
       }
       return HttpResponse.json(
-        { code: patch.code, message: "server says no", field: patch.field },
+        errorBody(
+          patch.code ?? "internal_error",
+          "server says no",
+          patch.field ? { [patch.field]: "server says no" } : undefined,
+        ),
         { status: patch.status },
       );
     }),
@@ -225,7 +230,7 @@ describe("PostEditPage", () => {
     signIn();
     server.use(
       http.get(POST, () =>
-        HttpResponse.json({ code: "not_found", message: "x" }, { status: 404 }),
+        HttpResponse.json(errorBody("not_found", "x"), { status: 404 }),
       ),
     );
     renderApp("/posts/1/edit");
@@ -238,10 +243,7 @@ describe("PostEditPage", () => {
     signIn();
     server.use(
       http.get(POST, () =>
-        HttpResponse.json(
-          { code: "internal_error", message: "x" },
-          { status: 500 },
-        ),
+        HttpResponse.json(errorBody("internal_error", "x"), { status: 500 }),
       ),
     );
     renderApp("/posts/1/edit");

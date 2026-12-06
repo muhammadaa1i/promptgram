@@ -9,6 +9,7 @@ import { server } from "@/test/msw-server";
 import { makePage, makePost } from "@/test/post-fixtures";
 import { createQueryWrapper } from "@/test/query-wrapper";
 import { CommentSection } from "./CommentSection";
+import { errorBody } from "@/test/error-body";
 
 const COMMENTS = "/api/v1/posts/5/comments";
 
@@ -136,11 +137,12 @@ describe("CommentSection: add", () => {
   });
 
   it("shows a 422 under the box and keeps the text", async () => {
-    serveAddFailure(422, {
-      code: "validation_error",
-      message: "Comment is too long",
-      field: "body",
-    });
+    serveAddFailure(
+      422,
+      errorBody("validation_error", "Comment is too long", {
+        body: "Comment is too long",
+      }),
+    );
     const { user } = setup();
     await user.type(await box(), "Typed");
     await user.click(send());
@@ -149,11 +151,9 @@ describe("CommentSection: add", () => {
   });
 
   it("waits after a 429 and then lets the member send again", async () => {
-    serveAddFailure(
-      429,
-      { code: "rate_limited", message: "slow down" },
-      { "Retry-After": "1" },
-    );
+    serveAddFailure(429, errorBody("rate_limited", "slow down"), {
+      "Retry-After": "1",
+    });
     const { user } = setup();
     await user.type(await box(), "Typed");
     await user.click(send());
@@ -192,7 +192,7 @@ describe("CommentSection: add", () => {
   });
 
   it("says the post is gone on a 404", async () => {
-    serveAddFailure(404, { code: "not_found", message: "x" });
+    serveAddFailure(404, errorBody("not_found", "x"));
     const { user } = setup();
     await user.type(await box(), "Typed");
     await user.click(send());

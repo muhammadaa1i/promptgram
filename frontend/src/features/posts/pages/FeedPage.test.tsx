@@ -6,6 +6,7 @@ import { useSession } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makePage, makePost } from "@/test/post-fixtures";
 import { renderApp } from "@/test/render";
+import { errorBody } from "@/test/error-body";
 
 const FEED = "/api/v1/posts";
 
@@ -81,10 +82,9 @@ describe("FeedPage", () => {
         const cursor = new URL(request.url).searchParams.get("cursor");
         if (!cursor) return HttpResponse.json(first);
         if (fail) {
-          return HttpResponse.json(
-            { code: "internal_error", message: "boom" },
-            { status: 500 },
-          );
+          return HttpResponse.json(errorBody("internal_error", "boom"), {
+            status: 500,
+          });
         }
         return HttpResponse.json(second);
       }),
@@ -120,10 +120,9 @@ describe("FeedPage", () => {
     server.use(
       http.get(FEED, () =>
         fail
-          ? HttpResponse.json(
-              { code: "internal_error", message: "boom" },
-              { status: 500 },
-            )
+          ? HttpResponse.json(errorBody("internal_error", "boom"), {
+              status: 500,
+            })
           : HttpResponse.json(second),
       ),
     );

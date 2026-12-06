@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { anna, useSession } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { renderApp } from "@/test/render";
+import { errorBody } from "@/test/error-body";
 
 const API = "/api/v1";
 
@@ -27,7 +28,7 @@ const failure =
   (status: number, code: string, field?: string, headers = {}) =>
   () =>
     HttpResponse.json(
-      { code, message: "api text", ...(field ? { field } : {}) },
+      errorBody(code, "api text", field ? { [field]: "api text" } : undefined),
       { status, headers },
     );
 
