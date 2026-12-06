@@ -3,8 +3,9 @@ from pathlib import Path
 import pytest
 from flask import Flask
 
-from app.attachments.service import add_attachment
+from app.attachments.add import add_attachment
 from app.core.extensions import db
+from app.core.storage import file_store
 from tests.support.files import PNG
 from tests.support.posts import Member
 
@@ -22,5 +23,5 @@ def test_failed_commit_removes_the_saved_file(
     with app.app_context():
         monkeypatch.setattr(db.session, "commit", broken_commit)
         with pytest.raises(RuntimeError):
-            add_attachment(post_id, alice.id, "a.png", PNG)
+            add_attachment(file_store(), post_id, alice.id, "a.png", PNG)
     assert set(uploads.iterdir()) == before

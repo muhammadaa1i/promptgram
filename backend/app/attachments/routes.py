@@ -4,11 +4,12 @@ from typing import Any
 
 from flask import Blueprint, g
 
-from app.attachments import service as attachments
+from app.attachments.delete_own_attachment import delete_own_attachment
+from app.attachments.upload_attachment import upload_attachment
 from app.attachments.uploads import read_upload
 from app.auth.guards import csrf_required, login_required
+from app.core.storage import file_store
 from app.posts.presenters import attachment_out
-from app.posts.service import load_own_post
 
 attachments_bp = Blueprint("attachments", __name__, url_prefix="/api/v1")
 
@@ -17,12 +18,7 @@ attachments_bp = Blueprint("attachments", __name__, url_prefix="/api/v1")
 @csrf_required
 @login_required
 def create(post_id: int) -> tuple[dict[str, Any], int]:
-    attachments.enforce_upload_limit(g.user.id)
-    load_own_post(post_id, g.user.id)
-    upload = read_upload()
-    row = attachments.add_attachment(
-        post_id, g.user.id, upload.name, upload.data
-    )
+    row = upload_attachment(post_id, g.user.id, read_upload, file_store())
     return attachment_out(row).model_dump(), 201
 
 
@@ -30,6 +26,5 @@ def create(post_id: int) -> tuple[dict[str, Any], int]:
 @csrf_required
 @login_required
 def delete(attachment_id: int) -> tuple[str, int]:
-    row = attachments.load_own_attachment(attachment_id, g.user.id)
-    attachments.delete_attachment(row)
+    delete_own_attachment(attachment_id, g.user.id, file_store())
     return "", 204

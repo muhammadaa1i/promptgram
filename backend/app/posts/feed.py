@@ -5,7 +5,7 @@ from dataclasses import dataclass, replace
 from sqlalchemy import Select, exists, func, select, tuple_
 
 from app.attachments.models import Attachment
-from app.attachments.service import attachments_by_post
+from app.attachments.queries import attachments_by_post
 from app.auth.models import User
 from app.comments.models import Comment
 from app.core.cursor import Cursor, encode_cursor
