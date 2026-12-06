@@ -40,9 +40,7 @@ describe("header", () => {
     queryClient.setQueryData(["feed"], { pages: [] });
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Log out" }));
-    expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe(
-      "Log in",
-    );
+    await screen.findByRole("heading", { level: 1, name: "Log in" });
     expect(calls()).toBe(1);
     expect(router.state.location.pathname).toBe("/login");
     expect(router.state.location.search).toBe("");
