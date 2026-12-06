@@ -25,7 +25,9 @@ def test_profile_without_posts_counts_zero(alice: Member) -> None:
     assert alice.get(f"{USERS}/alice").get_json()["post_count"] == 0
 
 
-@pytest.mark.parametrize("path", ["nobody", "nobody/posts"])
+@pytest.mark.parametrize(
+    "path", ["nobody", "nobody/posts", "%00", "%00/posts", "ali%00ce"]
+)
 def test_unknown_username_is_404(alice: Member, path: str) -> None:
     assert_error(alice.get(f"{USERS}/{path}"), 404, "not_found")
 

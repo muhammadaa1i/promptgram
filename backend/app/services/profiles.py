@@ -18,7 +18,8 @@ class Profile:
 
 
 def get_member(username: str) -> User:
-    user = find_by_username(username)
+    # Postgres cannot store or compare NUL; such a name cannot exist.
+    user = None if "\x00" in username else find_by_username(username)
     if user is None:
         raise NotFoundError("Member not found")
     return user
