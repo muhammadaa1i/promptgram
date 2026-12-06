@@ -14,7 +14,7 @@ const LIKE = "/api/v1/posts/1/like";
 
 /** Shows the button the way the post page does: from the cached post. */
 function Harness() {
-  const { data } = useQuery({
+  const { data } = useQuery<ReturnType<typeof makePost>>({
     queryKey: postKey(1),
     queryFn: () => Promise.reject(new Error("seeded")),
     staleTime: Infinity,
