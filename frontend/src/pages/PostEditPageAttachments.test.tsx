@@ -228,7 +228,7 @@ describe("PostEditPage attachments", () => {
       const user = await openEditor();
       await user.upload(picker(), png("bad.png"));
       const item = await body().findByRole("listitem", { name: /bad\.png/ });
-      expect(within(item).getByText("server says no")).toBeVisible();
+      expect(await within(item).findByText("server says no")).toBeVisible();
       expect(
         within(item).getByRole("button", { name: "Retry bad.png" }),
       ).toBeEnabled();
