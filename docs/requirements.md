@@ -53,6 +53,9 @@ every AC has a passing test and the e2e journey passes.
 **US-07 Attach files.** As the author, I add images or files.
 - 0-4 attachments per post, each at most 5 MB.
 - The real type is read from the bytes, not the name.
+- Allowed: images JPEG, PNG, GIF, WebP (shown inline); files
+  PDF, and plain text (.txt, .md, .csv, .json) when the bytes
+  are valid UTF-8 with no NUL. Anything else is blocked.
 - A 5th file, a file over 5 MB or a blocked type -> 422.
 - More than 20 uploads in a minute -> 429.
 - Images show inline; other files show as a download link.
