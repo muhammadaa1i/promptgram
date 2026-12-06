@@ -21,3 +21,6 @@ export type QueueAction =
   | { type: "fail"; key: number; message: string; retryAfter: number | null }
   | { type: "retry"; key: number }
   | { type: "remove"; key: number };
+
+/** Why the whole queue stopped: the post is out of reach (403 or 404). */
+export type UploadBlock = "forbidden" | "gone";

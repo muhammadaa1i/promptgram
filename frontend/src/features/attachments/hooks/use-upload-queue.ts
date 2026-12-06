@@ -1,17 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { uploadAttachment } from "../api/attachments";
-import { isAbort } from "@/shared/api/errors";
-import type { Attachment } from "../api/attachment-schema";
-import type { WithAttachments } from "../lib/with-attachments";
 import { splitPicked } from "../lib/pick-files";
-import { toUploadError } from "../lib/to-upload-error";
 import { queueReducer } from "../lib/queue-reducer";
 import { freeSlots, nextQueued } from "../lib/queue-select";
-import type { UploadItem } from "../lib/upload-types";
-import { postKey } from "@/shared/hooks/query-keys";
-
-export type UploadBlock = "forbidden" | "gone";
+import { sendUpload } from "../lib/send-upload";
+import type { UploadBlock, UploadItem } from "../lib/upload-types";
+import { recordUploaded } from "./upload-cache";
+import { useUploadControllers } from "./upload-controllers";
 
 /** The files picked for one post, sent one at a time. `postId` is null while
  *  the post is not made yet: files wait, and go once it is set. `onPost` is
@@ -22,51 +18,24 @@ export function useUploadQueue(postId: number | null, onPost: number) {
   const [items, dispatch] = useReducer(queueReducer, []);
   const [rejected, setRejected] = useState<string[]>([]);
   const [blocked, setBlocked] = useState<UploadBlock | null>(null);
-  const aborts = useRef(new Map<number, AbortController>());
+  const controllers = useUploadControllers();
   const lastKey = useRef(0);
 
-  useEffect(() => {
-    const running = aborts.current;
-    return () => running.forEach((controller) => controller.abort());
-  }, []);
-
-  function onUploaded(id: number, attachment: Attachment) {
-    queryClient.setQueryData<WithAttachments>(postKey(id), (post) =>
-      post && !post.attachments.some((a) => a.id === attachment.id)
-        ? { ...post, attachments: [...post.attachments, attachment] }
-        : post,
-    );
-    void queryClient.invalidateQueries({ queryKey: postKey(id) });
-  }
-
   async function send(item: UploadItem, id: number) {
-    const controller = new AbortController();
-    aborts.current.set(item.key, controller);
+    const signal = controllers.begin(item.key);
     dispatch({ type: "start", key: item.key });
-    try {
-      const attachment = await uploadAttachment(
-        id,
-        item.file,
-        controller.signal,
-      );
-      onUploaded(id, attachment);
-      dispatch({ type: "done", key: item.key, attachment });
-    } catch (err) {
-      if (isAbort(err, controller.signal)) {
-        dispatch({
-          type: "fail",
-          key: item.key,
-          message: "Cancelled.",
-          retryAfter: null,
-        });
-      } else {
-        const failure = toUploadError(err);
-        dispatch({ type: "fail", key: item.key, ...failure });
-        if (failure.fatal) setBlocked(failure.fatal);
-      }
-    } finally {
-      aborts.current.delete(item.key);
+    const { action, block } = await sendUpload(
+      item.key,
+      item.file,
+      (file, abort) => uploadAttachment(id, file, abort),
+      signal,
+    );
+    controllers.finish(item.key);
+    if (action.type === "done") {
+      recordUploaded(queryClient, id, action.attachment);
     }
+    dispatch(action);
+    if (block) setBlocked(block);
   }
 
   const next = blocked || postId === null ? null : nextQueued(items);
@@ -105,7 +74,7 @@ export function useUploadQueue(postId: number | null, onPost: number) {
     blocked,
     free,
     addFiles,
-    cancel: (key: number) => aborts.current.get(key)?.abort(),
+    cancel: controllers.cancel,
     retry: (key: number) => dispatch({ type: "retry", key }),
     remove: (key: number) => {
       setRejected([]);
