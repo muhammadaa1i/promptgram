@@ -32,6 +32,19 @@ def test_commit_defaults_to_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
     assert load_settings().commit_sha == "unknown"
 
 
+def test_placeholder_secret_key_is_refused() -> None:
+    with pytest.raises(ConfigError, match="placeholder"):
+        Settings(
+            database_url=URL,
+            secret_key="change-me-to-at-least-32-random-characters",
+        )
+
+
+def test_flask_config_has_no_removed_keys() -> None:
+    config = Settings(database_url=URL, secret_key=SECRET).flask_config()
+    assert "JSON_SORT_KEYS" not in config
+
+
 @pytest.mark.parametrize(
     ("raw", "secure"),
     [("1", True), ("true", True), (" YES ", True), ("0", False), ("", False)],

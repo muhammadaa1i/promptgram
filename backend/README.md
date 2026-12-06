@@ -8,9 +8,9 @@ Layout and rules: `../docs/architecture.md`.
 ```sh
 python -m venv .venv
 .venv/Scripts/pip install -r requirements-dev.txt   # bin/ on Linux
-cp .env.example .env    # then set real values
+cp .env.example .env    # then set real values (SECRET_KEY too)
 flask --app wsgi db upgrade
-flask --app wsgi run --port 8000 --debug
+flask --app wsgi run --port 8000 --reload
 ```
 
 ## Checks

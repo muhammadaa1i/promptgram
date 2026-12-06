@@ -15,7 +15,7 @@ RUN pip install -r requirements-dev.txt
 COPY . .
 ENV FLASK_APP=wsgi:app
 EXPOSE 8000
-CMD ["flask", "run", "--host=0.0.0.0", "--port=8000", "--debug"]
+CMD ["flask", "run", "--host=0.0.0.0", "--port=8000", "--reload", \n     "--no-debugger"]
 
 FROM base AS prod
 RUN useradd --create-home --uid 10001 app \
