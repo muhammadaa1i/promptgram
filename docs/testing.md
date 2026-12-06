@@ -130,8 +130,8 @@ Named cases that must exist:
   A real PNG named `a.txt` is accepted as PNG.
 - **Edit or delete another user's post**: 403 and the post is unchanged.
 - **Cursor end**: last page returns no cursor; a cursor past the end returns
-  an empty list; a garbage cursor gives the `api.md` error; a post created
-  between two page loads causes no duplicate and no gap.
+  an empty list; a garbage cursor gives 422 `validation_error` on field
+  `cursor`; a post created between two page loads causes no duplicate and no gap.
 - **Like twice**: second PUT is a no-op (count stays 1); DELETE twice is
   safe; like count never goes negative.
 - Delete a post: its attachments, likes and comments are gone from the
