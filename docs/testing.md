@@ -1,7 +1,7 @@
 # Testing
 
-How PromptGram is tested. Status codes and error codes come from `api.md`;
-this file only says what must be proven.
+How PromptGram is tested. Scope, limits and status codes come from `requirements.md` and
+`api.md`; this file only says what must be proven.
 
 ## 1. Rules
 
@@ -105,7 +105,9 @@ for each status that group can return, with the `{code, message}` body:
 - **403** missing or wrong CSRF token on a write; acting on another user's
   post or comment.
 - **404** unknown id, deleted post, unknown username.
-- **422** missing, empty, too long or wrong-type fields.
+- **422** missing, empty, too long or wrong-type fields. Test each limit
+  at the edge and one past it: title 120/121, prompt 10000/10001, model
+  60/61, notes 2000/2001, comment 1000/1001 and empty.
 - **429** over the per-minute limit: 10 posts, 20 uploads, 30 comments;
   the next minute works again; limits are per user.
 
@@ -116,17 +118,18 @@ not 422; other user's post + bad body gives 403, not 422.
 Named cases that must exist:
 
 - Register with a **duplicate username**, and with a duplicate **email**
-  (case-insensitive); each gives 422 or 409 as `api.md` says, and the
-  first account is untouched.
-- Login by username and by email; wrong password; unknown user (same error).
-- **5th attachment** on a post that already has 4: rejected, 4 stay.
-- Attachment over 5 MB; exactly 5 MB passes.
+  (case-insensitive, `Ann` vs `ann`): both 409 with a clear message, and
+  the first account is untouched. Username 3-30 chars of letters, digits
+  and `_`: test 2, 3, 30 and 31 chars and a space; password 7 and 8 chars.
+- Login by username and by email; wrong password and unknown user: 401, same message.
+- **5th attachment** on a post that already has 4: 422, 4 stay.
+- Attachment over 5 MB: 422; exactly 5 MB passes.
 - **Renamed wrong file type**: an `.exe` or text file named `a.png` is
-  refused, because type is read from the bytes, not the name or header.
+  gets 422, because type is read from the bytes, not the name or header.
   A real PNG named `a.txt` is accepted as PNG.
 - **Edit or delete another user's post**: 403 and the post is unchanged.
 - **Cursor end**: last page returns no cursor; a cursor past the end returns
-  an empty list; a garbage cursor gives 422; a post created between two
+  an empty list; a garbage cursor gives the `api.md` error; a post created between two
   page loads causes no duplicate and no gap.
 - **Like twice**: second PUT is a no-op (count stays 1); DELETE twice is
   safe; like count never goes negative.
