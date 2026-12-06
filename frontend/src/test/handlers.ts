@@ -22,3 +22,12 @@ export function useSession(user: typeof anna | null = anna) {
     ),
   );
 }
+
+/** GET /auth/csrf, which the first write of a test asks for. */
+export function allowWrites() {
+  server.use(
+    http.get("/api/v1/auth/csrf", () =>
+      HttpResponse.json({ csrf_token: "test-token" }),
+    ),
+  );
+}
