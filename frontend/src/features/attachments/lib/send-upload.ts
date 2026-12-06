@@ -27,7 +27,7 @@ export async function sendUpload(
     return { action: { type: "done", key, attachment }, block: null };
   } catch (err) {
     if (isAbort(err, signal)) {
-      const action = {
+      const action: QueueAction = {
         type: "fail",
         key,
         message: "Cancelled.",

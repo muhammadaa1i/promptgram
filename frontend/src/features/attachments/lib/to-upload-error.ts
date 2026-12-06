@@ -1,5 +1,5 @@
 import { ApiError } from "@/shared/api/errors";
-import { isRateLimited, waitSeconds } from "@/shared/lib/rate-limit";
+import { waitSeconds } from "@/shared/lib/rate-limit";
 
 // the server starts its words with the field name: "file: <reason>"
 const FILE_LABEL = /^file:\s*/;
@@ -24,7 +24,7 @@ export function toUploadError(err: unknown): UploadError {
     return failure(err.message.replace(FILE_LABEL, ""));
   }
   if (err.status === 413) return failure("File too large (max 5 MB).");
-  if (isRateLimited(err)) {
+  if (err.status === 429) {
     return failure("Too many uploads. Wait a moment, then retry.", {
       retryAfter: waitSeconds(err),
     });
