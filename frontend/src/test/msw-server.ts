@@ -4,8 +4,9 @@ import { makePost } from "@/test/post-fixtures";
 
 // One server for all tests; each test adds its own handlers with
 // `server.use(...)`, written against the shapes of docs/api.md.
-// Defaults: an empty feed and a post titled "Post <id>", so a test that only
-// lands on "/" or "/posts/5" needs no setup.
+// Defaults: an empty feed, a post titled "Post <id>" and a member with no
+// posts, so a test that only lands on "/", "/posts/5" or "/u/anna" needs no
+// setup.
 export const server = setupServer(
   http.get("/api/v1/posts", () =>
     HttpResponse.json({ items: [], next_cursor: null }),
@@ -14,4 +15,14 @@ export const server = setupServer(
     const id = Number(params["id"]);
     return HttpResponse.json(makePost({ id, title: `Post ${id}` }));
   }),
+  http.get("/api/v1/users/:username", ({ params }) =>
+    HttpResponse.json({
+      username: params["username"],
+      created_at: "2026-01-02T10:00:00Z",
+      post_count: 0,
+    }),
+  ),
+  http.get("/api/v1/users/:username/posts", () =>
+    HttpResponse.json({ items: [], next_cursor: null }),
+  ),
 );
