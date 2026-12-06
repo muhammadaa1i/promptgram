@@ -2,9 +2,26 @@
 
 from typing import Any
 
+from app.models.attachment import Attachment
+from app.schemas.attachment import AttachmentOut
 from app.schemas.post import AuthorOut, PostOut, PostPage, ProfileOut
 from app.services.feed import FeedPage, PostView
 from app.services.profiles import Profile
+
+MEDIA_URL = "/api/v1/media/{id}"
+
+
+def attachment_out(row: Attachment) -> AttachmentOut:
+    return AttachmentOut(
+        id=row.id,
+        post_id=row.post_id,
+        kind=row.kind,
+        content_type=row.content_type,
+        original_name=row.original_name,
+        size_bytes=row.size_bytes,
+        url=MEDIA_URL.format(id=row.id),
+        created_at=row.created_at,
+    )
 
 
 def post_out(view: PostView) -> PostOut:
@@ -21,7 +38,7 @@ def post_out(view: PostView) -> PostOut:
         like_count=view.like_count,
         comment_count=view.comment_count,
         liked_by_me=view.liked_by_me,
-        attachments=[],
+        attachments=[attachment_out(row) for row in view.attachments],
     )
 
 
