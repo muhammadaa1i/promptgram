@@ -1,3 +1,4 @@
+import type { Attachment } from "@/api/attachment-schema";
 import type { Post, PostPage } from "@/api/post-schemas";
 
 /** A post as docs/api.md sends it; override what a test cares about. */
@@ -24,4 +25,19 @@ export function makePage(
   next_cursor: string | null = null,
 ): PostPage {
   return { items, next_cursor };
+}
+
+/** An attachment as docs/api.md sends it (an image by default). */
+export function makeAttachment(over: Partial<Attachment> = {}): Attachment {
+  return {
+    id: 1,
+    post_id: 1,
+    kind: "image",
+    content_type: "image/png",
+    original_name: "diagram.png",
+    size_bytes: 2048,
+    url: "/api/v1/media/1",
+    created_at: "2026-12-06T10:05:00Z",
+    ...over,
+  };
 }

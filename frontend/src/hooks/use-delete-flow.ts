@@ -1,11 +1,9 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import type { DeleteStep } from "@/lib/delete-step";
 import { ApiError } from "@/api/errors";
 import { deleteMessage } from "@/hooks/delete-message";
 import { useDeletePost } from "@/hooks/use-delete-post";
-
-export type DeleteStep =
-  { kind: "closed" } | { kind: "asking"; error: string | null };
 
 /** Ask, send, then leave for the feed. The step says what the dialog shows. */
 export function useDeleteFlow(id: number, author: string) {

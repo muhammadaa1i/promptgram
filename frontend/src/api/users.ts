@@ -1,6 +1,8 @@
 import { request } from "@/api/client";
-import { postPageSchema, profileSchema } from "@/api/post-schemas";
-import type { PostPage, Profile } from "@/api/post-schemas";
+import { postPageSchema } from "@/api/post-schemas";
+import { profileSchema } from "@/api/profile-schema";
+import type { PostPage } from "@/api/post-schemas";
+import type { Profile } from "@/api/profile-schema";
 
 const userPath = (username: string) => `/users/${encodeURIComponent(username)}`;
 

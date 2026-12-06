@@ -2,7 +2,8 @@ import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 import { clearCsrfToken, getCsrfToken } from "@/api/csrf";
 import { request, requestVoid } from "@/api/client";
-import { csrfAnswerSchema, userWithCsrfSchema } from "@/api/schemas";
+import { csrfAnswerSchema } from "@/api/csrf-schema";
+import { userWithCsrfSchema } from "@/api/user-schema";
 import { server } from "@/test/msw-server";
 import { z } from "zod";
 

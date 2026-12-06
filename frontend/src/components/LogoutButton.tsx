@@ -1,5 +1,5 @@
 import { useLogout } from "@/hooks/use-logout";
-import styles from "./AppLayout.module.css";
+import styles from "./LogoutButton.module.css";
 
 export function LogoutButton() {
   const { run, isPending, isError } = useLogout();
