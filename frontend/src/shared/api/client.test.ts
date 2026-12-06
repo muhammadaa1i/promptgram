@@ -3,10 +3,13 @@ import { afterEach, describe, expect, it } from "vitest";
 import { clearCsrfToken, getCsrfToken } from "./csrf";
 import { request, requestVoid } from "./client";
 import { csrfAnswerSchema } from "./csrf-schema";
-import { userWithCsrfSchema } from "@/features/auth/api/user-schema";
 import { server } from "@/test/msw-server";
 import { z } from "zod";
 
+const userWithCsrfSchema = z.object({
+  user: z.object({ username: z.string() }),
+  csrf_token: z.string(),
+});
 const user = { id: 1, username: "anna", email: "a@b.co", created_at: "t" };
 const API = "/api/v1";
 

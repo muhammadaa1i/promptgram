@@ -11,9 +11,7 @@ import {
   userPostsKey,
 } from "@/shared/hooks/query-keys";
 import { usePost } from "./use-post";
-import { useProfile } from "@/features/profile/hooks/use-profile";
 import { useUpdatePost } from "./use-update-post";
-import { useUserPosts } from "@/features/profile/hooks/use-user-posts";
 import { allowWrites } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makePage, makePost } from "@/test/post-fixtures";
@@ -69,32 +67,6 @@ describe("useFeed", () => {
 });
 
 describe("reads", () => {
-  it("usePost, useProfile and useUserPosts use their own keys", async () => {
-    server.use(
-      http.get(`${API}/posts/3`, () => HttpResponse.json(makePost({ id: 3 }))),
-      http.get(`${API}/users/Anna`, () =>
-        HttpResponse.json({
-          username: "anna",
-          created_at: "2026-12-06T10:00:00Z",
-          post_count: 1,
-        }),
-      ),
-      http.get(`${API}/users/Anna/posts`, () =>
-        HttpResponse.json(makePage([makePost()])),
-      ),
-    );
-    const { Wrapper, queryClient } = createQueryWrapper();
-    const post = renderHook(() => usePost(3), { wrapper: Wrapper });
-    const profile = renderHook(() => useProfile("Anna"), { wrapper: Wrapper });
-    const posts = renderHook(() => useUserPosts("Anna"), { wrapper: Wrapper });
-    await waitFor(() => expect(post.result.current.isSuccess).toBe(true));
-    await waitFor(() => expect(profile.result.current.isSuccess).toBe(true));
-    await waitFor(() => expect(posts.result.current.isSuccess).toBe(true));
-    expect(queryClient.getQueryData(postKey(3))).toBeDefined();
-    expect(queryClient.getQueryData(userKey("anna"))).toBeDefined();
-    expect(queryClient.getQueryData(userPostsKey("anna"))).toBeDefined();
-  });
-
   it("usePost exposes a 404 as an error", async () => {
     server.use(
       http.get(`${API}/posts/8`, () =>

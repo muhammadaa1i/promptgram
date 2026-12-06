@@ -3,6 +3,7 @@ import jsxA11y from "eslint-plugin-jsx-a11y";
 import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+import { boundaries } from "./eslint.boundaries.js";
 
 export default tseslint.config(
   { ignores: ["dist", "coverage", "node_modules"] },
@@ -36,4 +37,5 @@ export default tseslint.config(
     files: ["*.config.{ts,js}"],
     languageOptions: { globals: { ...globals.node } },
   },
+  ...boundaries,
 );
