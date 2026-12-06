@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 
-/** A countdown in whole seconds. `start(n)` begins it; `left` reaches 0. */
-export function useCooldown() {
-  const [left, setLeft] = useState(0);
+/** A countdown in whole seconds. `start(n)` begins it; `left` reaches 0.
+ *  `initial` is where it begins when the component first appears. */
+export function useCooldown(initial = 0) {
+  const [left, setLeft] = useState(initial);
 
   useEffect(() => {
     if (left <= 0) return;
