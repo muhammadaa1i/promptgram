@@ -104,6 +104,8 @@ fail_release() {
   if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "$IMAGE_TAG" ]; then
     say "rolling back to $PREV_TAG"
     set_env IMAGE_TAG "$PREV_TAG"
+    # Compose prefers the process environment over .env, so change it too.
+    export IMAGE_TAG="$PREV_TAG"
     docker compose up -d --wait --wait-timeout 120 api web || true
     if health_ok "$PREV_TAG"; then say "rolled back to $PREV_TAG"; else say "ROLLBACK ALSO UNHEALTHY"; fi
   else
