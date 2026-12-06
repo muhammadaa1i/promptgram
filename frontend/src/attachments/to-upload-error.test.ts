@@ -15,6 +15,13 @@ describe("toUploadError", () => {
     ).toEqual({ message: "server says no", retryAfter: null, fatal: null });
   });
 
+  it("drops the `file:` label the server puts in front of its words", () => {
+    const err = new ApiError(422, "validation_error", "file: not allowed", {
+      field: "file",
+    });
+    expect(toUploadError(err).message).toBe("not allowed");
+  });
+
   it("does not trust the words of a 422 on another field", () => {
     expect(
       toUploadError(api(422, "validation_error", { field: "title" })).message,

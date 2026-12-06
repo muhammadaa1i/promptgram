@@ -1,6 +1,8 @@
 import { ApiError } from "@/api/errors";
 
 const DEFAULT_WAIT_SECONDS = 60;
+// the server starts its words with the field name: "file: <reason>"
+const FILE_LABEL = /^file:\s*/;
 
 export interface UploadError {
   message: string;
@@ -18,7 +20,9 @@ const failure = (
 /** What a failed upload says on its row (docs/api.md, "Attachments"). */
 export function toUploadError(err: unknown): UploadError {
   if (!(err instanceof ApiError)) return failure("Upload failed. Try again.");
-  if (err.status === 422 && err.field === "file") return failure(err.message);
+  if (err.status === 422 && err.field === "file") {
+    return failure(err.message.replace(FILE_LABEL, ""));
+  }
   if (err.status === 413) return failure("File too large (max 5 MB).");
   if (err.status === 429) {
     return failure("Too many uploads. Wait a moment, then retry.", {
