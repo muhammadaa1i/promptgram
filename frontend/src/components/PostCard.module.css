@@ -10,16 +10,6 @@
   overflow-wrap: anywhere;
 }
 
-.meta,
-.counts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  margin: 0;
-  font-size: 0.875rem;
-  opacity: 0.8;
-}
-
 .preview {
   display: -webkit-box;
   -webkit-box-orient: vertical;
