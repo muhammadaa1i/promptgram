@@ -18,3 +18,16 @@ for path in / /posts/1; do
     *) echo "FAIL: $path did not return the app"; exit 1 ;;
   esac
 done
+
+# A body over nginx's 6 MB limit must come back as the api's JSON error,
+# not nginx's HTML page.
+out=$(mktemp)
+code=$(head -c 7340032 /dev/zero | curl -sS -o "$out" -w '%{http_code}' \
+  -X POST -H 'Content-Type: application/octet-stream' --data-binary @- \
+  "$base/api/v1/posts")
+body=$(cat "$out")
+rm -f "$out"
+case "$code:$body" in
+  413:*'"code":"payload_too_large"'*) echo "ok: 7 MB body gives 413 JSON" ;;
+  *) echo "FAIL: 7 MB body gave $code: $body"; exit 1 ;;
+esac
