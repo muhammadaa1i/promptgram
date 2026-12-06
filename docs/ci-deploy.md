@@ -1,7 +1,7 @@
 # CI and deploy
 
 Status: dev, e2e and CI are planned for P1. **Deploy is BLOCKED** until the
-user has SPM server access (asked in 12833).
+user has SPM server access.
 
 ## Three stacks, one recipe
 
@@ -76,3 +76,6 @@ compatible for one release.
 Needs from the user: server host and user, a deploy SSH key pair, Docker
 and Compose on the server, a free port (default 8100), and a place for
 `.env`. Until then CI and e2e run; the deploy job is not added.
+
+ADRs: [0030](decisions/0030-images-tagged-by-commit-sha.md),
+[0031](decisions/0031-no-down-migrations-on-rollback.md).
