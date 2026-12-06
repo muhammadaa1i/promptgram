@@ -1,6 +1,6 @@
 """Create, change and delete posts; only the author may change one."""
 
-from sqlalchemy import func
+from sqlalchemy import func, select
 
 from app.extensions import db
 from app.models.post import Post
@@ -26,6 +26,15 @@ def create_post(author_id: int, fields: dict[str, str | None]) -> int:
 
 def ensure_post_id(post_id: int) -> None:
     if post_id > MAX_ID:
+        raise NotFoundError("Post not found")
+
+
+def hold_post(post_id: int) -> None:
+    """404 unless the post exists; it is key-share locked until commit,
+    so it can't be deleted between this check and a like or comment."""
+    ensure_post_id(post_id)
+    query = select(Post.id).where(Post.id == post_id)
+    if db.session.scalar(query.with_for_update(key_share=True)) is None:
         raise NotFoundError("Post not found")
 
 

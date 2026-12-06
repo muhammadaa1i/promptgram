@@ -1,6 +1,6 @@
 # 0004 Rate limits counted from real rows
 
-- Status: accepted, 2026-12-06
+- Status: superseded by 0040 (comments now; posts and uploads in P6)
 - Context: 10 posts, 20 uploads, 30 comments per member per minute.
   gunicorn runs several workers; the stack has no Redis.
 - Decision: before inserting, count the member's rows created in the

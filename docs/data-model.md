@@ -1,6 +1,6 @@
 # Data model
 
-Five tables in PostgreSQL 18. Logins need no table (signed cookie,
+Six tables in PostgreSQL 18. Logins need no table (signed cookie,
 see `security.md`). Like and comment counts are never stored: the feed
 query computes them from the real rows.
 
@@ -8,6 +8,7 @@ query computes them from the real rows.
 users 1--n posts 1--n attachments (0-4)
 users 1--n likes n--1 posts        (one per member and post)
 users 1--n comments n--1 posts
+users 1--n write_events               (rate limits, ADR 0040)
 ```
 
 All ids are `bigint generated always as identity`. All times are
@@ -93,8 +94,21 @@ and comments in the same transaction.
 | `body`       | varchar(1000) | 1-1000 chars                         |
 | `created_at` | timestamptz   |                                      |
 
-- Index `(post_id, created_at, id)` for the list and
-  `(author_id, created_at)` for the comment rate limit.
+- Index `(post_id, created_at, id)` for the list.
+
+## write_events
+
+| Column       | Type        | Rules                                 |
+|--------------|-------------|---------------------------------------|
+| `id`         | bigint      | PK                                    |
+| `user_id`    | bigint      | FK `users`                            |
+| `kind`       | varchar(20) | `comment` (P6 adds `post`, `upload`)  |
+| `created_at` | timestamptz |                                       |
+
+- One row per created item, written in the item's transaction; rate
+  limits count these, so deleting the item never refunds (ADR 0040).
+- Index `(user_id, kind, created_at)` for the count and for pruning
+  this member's rows older than a minute on each insert.
 
 ## Feed query (counts computed)
 

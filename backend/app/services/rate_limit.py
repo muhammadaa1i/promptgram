@@ -1,9 +1,9 @@
-"""Per-member write limits counted from the real rows (no extra store)."""
+"""Per-member write limits counted from rows of the last minute."""
 
 import math
 from datetime import timedelta
 
-from sqlalchemy import FromClause, func, select
+from sqlalchemy import ColumnElement, FromClause, func, select
 from sqlalchemy.orm import InstrumentedAttribute
 
 from app.extensions import db
@@ -24,10 +24,12 @@ def enforce_limit(
     member_id: int,
     limit: int,
     source: FromClause | None = None,
+    only: ColumnElement[bool] | None = None,
 ) -> None:
     """429 when the member made `limit` rows in the last minute.
 
-    `source` is the FROM when owner and time live in different tables.
+    `source` is the FROM when owner and time live in different tables;
+    `only` narrows the rows counted (one kind of write event).
     """
     _lock(member_id)
     since = func.now() - WINDOW
@@ -36,6 +38,8 @@ def enforce_limit(
     )
     if source is not None:
         query = query.select_from(source)
+    if only is not None:
+        query = query.where(only)
     count, oldest, now = db.session.execute(query).one()
     if count < limit:
         return
