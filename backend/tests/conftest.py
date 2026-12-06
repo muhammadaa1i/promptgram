@@ -16,11 +16,12 @@ TEST_SECRET = "test-secret-key-that-is-long-enough-32"
 TEST_COMMIT = "abc1234"
 
 
-def make_settings(database_url: str) -> Settings:
+def make_settings(database_url: str, cookie_secure: bool = False) -> Settings:
     return Settings(
         database_url=database_url,
         secret_key=TEST_SECRET,
         commit_sha=TEST_COMMIT,
+        cookie_secure=cookie_secure,
     )
 
 

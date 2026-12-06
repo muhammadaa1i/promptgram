@@ -2,10 +2,12 @@
 
 from flask import Flask
 
+from app.api.auth import auth_bp
 from app.api.errors import register_error_handlers
 from app.api.health import health_bp
 
 
 def register_api(app: Flask) -> None:
     app.register_blueprint(health_bp)
+    app.register_blueprint(auth_bp)
     register_error_handlers(app)

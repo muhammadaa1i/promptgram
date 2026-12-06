@@ -30,3 +30,17 @@ def test_commit_defaults_to_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("SECRET_KEY", SECRET)
     monkeypatch.delenv("COMMIT_SHA", raising=False)
     assert load_settings().commit_sha == "unknown"
+
+
+@pytest.mark.parametrize(
+    ("raw", "secure"),
+    [("1", True), ("true", True), (" YES ", True), ("0", False), ("", False)],
+)
+def test_cookie_secure_env(
+    monkeypatch: pytest.MonkeyPatch, raw: str, secure: bool
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", URL)
+    monkeypatch.setenv("SECRET_KEY", SECRET)
+    monkeypatch.setenv("COOKIE_SECURE", raw)
+    settings = load_settings()
+    assert settings.flask_config()["SESSION_COOKIE_SECURE"] is secure

@@ -16,3 +16,28 @@ class DomainError(Exception):
 class DatabaseUnavailableError(DomainError):
     code = "db_unavailable"
     status = 503
+
+
+class BodyError(DomainError):
+    code = "validation_error"
+    status = 422
+
+
+class UnauthorizedError(DomainError):
+    code = "unauthorized"
+    status = 401
+
+
+class InvalidCredentialsError(DomainError):
+    code = "invalid_credentials"
+    status = 401
+
+
+class CsrfError(DomainError):
+    code = "csrf_failed"
+    status = 403
+
+
+class ConflictError(DomainError):
+    code = "conflict"
+    status = 409
