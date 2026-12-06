@@ -20,7 +20,7 @@ function logoutHandler(respond: () => Response) {
   return () => calls;
 }
 
-const ok = () => HttpResponse.json({ csrf_token: "t1" });
+const ok = () => new HttpResponse(null, { status: 204 });
 
 describe("header", () => {
   it("shows the username from /auth/me, never the email", async () => {
