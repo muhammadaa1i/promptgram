@@ -67,11 +67,14 @@ rows works across all gunicorn workers and needs no extra service
 ## Uploads
 
 - One file per request, read in chunks; stops at 5 MB + 1 byte -> 422.
-  nginx refuses bodies over 6 MB before they reach the api.
+  nginx refuses bodies over 6 MB before they reach the api, with the
+  same 413 `payload_too_large` JSON the api uses.
 - Type from the first bytes (magic numbers), never the name or the
-  client's `Content-Type`: PNG, JPEG, GIF, WebP, PDF; text only if the
-  whole file is valid UTF-8 with no NUL bytes. SVG is refused (it can
-  carry scripts).
+  client's `Content-Type`: PNG, JPEG, GIF, WebP, PDF; text only for
+  `.txt`, `.md`, `.csv`, `.json` names whose whole file is valid UTF-8
+  with no NUL bytes. SVG (it can carry scripts), zip and all else -> 422.
+- Flask's `MAX_CONTENT_LENGTH` (5 MB + 64 KB) and a 1 MB JSON cap
+  answer 413 `payload_too_large` before any parsing.
 - Stored under a random 32-hex name in `UPLOAD_DIR`, outside nginx's web
   root; the original name is kept only in the database.
 - Served only through `GET /api/v1/media/{id}` to logged-in members,

@@ -1,7 +1,8 @@
 # Architecture
 
 PromptGram runs as three containers in one Docker Compose project.
-Every request enters through one door: port 8100 on `web`.
+Every request enters through one door: the `WEB_PORT` of `web`
+(11011 on the SPM server).
 
 ## Containers
 
@@ -17,15 +18,17 @@ Every request enters through one door: port 8100 on `web`.
 | `pgdata`  | `db`                | Database files                        |
 | `uploads` | `api` at `/data/uploads` | Attached files, random names     |
 
-- Only `web` publishes a port (8100). `api` and `db` live on the private
-  Compose network; the database is never reachable from outside.
+- Only `web` publishes a port (`WEB_PORT`, 11011 on the server). `api`
+  and `db` live on the private Compose network; the database is never
+  reachable from outside.
 - nginx sets `client_max_body_size 6m` (5 MB file + form overhead) and
-  answers a bigger body itself with 422 JSON
-  `{"code": "validation_error", "field": "file", ...}`, one shape.
+  turns its own 413 for a bigger body into the api's JSON shape
+  `{"code": "payload_too_large", "message": ...}` (`error_page 413`).
+  The api answers the same 413 for bodies over 5 MB + 64 KB.
 - A deploy replaces containers, never volumes.
 
 ```
-browser --:8100--> web (nginx) --/api/*--> api (gunicorn) --SQL--> db
+browser --:11011--> web (nginx) --/api/*--> api (gunicorn) --SQL--> db
                                              |
                                              +--files--> uploads volume
 ```
