@@ -106,8 +106,15 @@ wrong answer fails in the client, not deep in a component.
   prompt on screen and show "Press Ctrl+C". Success shows "Copied" for 2 s.
 - **Attachments:** 0-4 files, each at most 5 MB, checked in the browser
   before any upload (count, size, and an empty file). The server checks the
-  type by bytes. Create flow: post first, then each file; a failed file
-  leaves the post created and opens its edit page with the error per file.
+  type by bytes. Files go one request at a time, each with its own row
+  (waiting, progress bar, Cancel; on failure the message, Retry, Remove; a
+  429 holds Retry for the Retry-After wait). Edit page: a file is sent as
+  soon as it is picked. Create flow: files picked before Publish wait in the
+  list; Publish makes the post first, then sends them in order. If all
+  succeed the post opens. If one fails, the screen stays on a "Post
+  created" step (the picked files cannot survive a page change) with that
+  row's Retry and links to the post and its edit page; no second post is
+  made. A 403 or 404 on a file shows the matching view.
 - **Forms:** react-hook-form + zod (ADR 0011). Limits mirror
   requirements.md (the server stays the judge); submit is disabled while
   sending, so a double click makes one request:

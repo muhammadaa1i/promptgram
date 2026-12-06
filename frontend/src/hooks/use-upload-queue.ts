@@ -15,10 +15,11 @@ import { postKey } from "@/hooks/query-keys";
 
 export type UploadBlock = "forbidden" | "gone";
 
-/** The files picked for one post, sent one at a time. `onPost` is how many
- *  files the post has already. A 403 or 404 on a file stops everything and
+/** The files picked for one post, sent one at a time. `postId` is null while
+ *  the post is not made yet: files wait, and go once it is set. `onPost` is
+ *  how many files the post has already. A 403 or 404 on a file stops everything and
  *  shows in `blocked`. */
-export function useUploadQueue(postId: number, onPost: number) {
+export function useUploadQueue(postId: number | null, onPost: number) {
   const queryClient = useQueryClient();
   const [items, dispatch] = useReducer(queueReducer, []);
   const [rejected, setRejected] = useState<string[]>([]);
@@ -31,26 +32,26 @@ export function useUploadQueue(postId: number, onPost: number) {
     return () => running.forEach((controller) => controller.abort());
   }, []);
 
-  function onUploaded(attachment: Attachment) {
-    queryClient.setQueryData<Post>(postKey(postId), (post) =>
+  function onUploaded(id: number, attachment: Attachment) {
+    queryClient.setQueryData<Post>(postKey(id), (post) =>
       post && !post.attachments.some((a) => a.id === attachment.id)
         ? { ...post, attachments: [...post.attachments, attachment] }
         : post,
     );
-    void queryClient.invalidateQueries({ queryKey: postKey(postId) });
+    void queryClient.invalidateQueries({ queryKey: postKey(id) });
   }
 
-  async function send(item: UploadItem) {
+  async function send(item: UploadItem, id: number) {
     const controller = new AbortController();
     aborts.current.set(item.key, controller);
     dispatch({ type: "start", key: item.key });
     try {
       const attachment = await uploadAttachment(
-        postId,
+        id,
         item.file,
         controller.signal,
       );
-      onUploaded(attachment);
+      onUploaded(id, attachment);
       dispatch({ type: "done", key: item.key, attachment });
     } catch (err) {
       if (isAbort(err, controller.signal)) {
@@ -70,7 +71,7 @@ export function useUploadQueue(postId: number, onPost: number) {
     }
   }
 
-  const next = blocked ? null : nextQueued(items);
+  const next = blocked || postId === null ? null : nextQueued(items);
   const nextKey = next?.key;
   useEffect(() => {
     if (nextKey === undefined) return;
@@ -78,7 +79,7 @@ export function useUploadQueue(postId: number, onPost: number) {
     // starting a request is the sync with the network: `send` marks the file
     // as uploading at once, so one head of the queue starts one request
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (item) void send(item);
+    if (item && postId !== null) void send(item, postId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nextKey]);
 
