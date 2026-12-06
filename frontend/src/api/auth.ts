@@ -1,8 +1,8 @@
 import { request, requestVoid } from "@/api/client";
 import { clearCsrfToken, setCsrfToken } from "@/api/csrf";
 import { ApiError } from "@/api/errors";
-import { userSchema, userWithCsrfSchema } from "@/api/schemas";
-import type { User } from "@/api/schemas";
+import { userSchema, userWithCsrfSchema } from "@/api/user-schema";
+import type { User } from "@/api/user-schema";
 
 export interface LoginBody {
   login: string;

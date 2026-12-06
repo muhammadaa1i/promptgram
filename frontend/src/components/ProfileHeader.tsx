@@ -1,4 +1,4 @@
-import type { Profile } from "@/api/post-schemas";
+import type { Profile } from "@/api/profile-schema";
 import { formatDate } from "@/lib/format-date";
 import styles from "./ProfileHeader.module.css";
 

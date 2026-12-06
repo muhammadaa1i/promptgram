@@ -5,8 +5,8 @@ import { NotFoundState } from "@/components/NotFoundState";
 import { ProfileSkeleton } from "@/components/ProfileSkeleton";
 import { ProfileView } from "@/components/ProfileView";
 import { useProfile } from "@/hooks/use-profile";
-import { NotFoundPage } from "@/pages/NotFoundPage";
-import { parseUsername } from "@/routes/params";
+import { NotFoundPage } from "@/components/NotFoundPage";
+import { parseUsername } from "@/lib/route-params";
 
 export function ProfilePage() {
   const username = parseUsername(useParams()["username"]);

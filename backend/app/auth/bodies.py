@@ -1,10 +1,19 @@
+<<<<<<<< HEAD:backend/app/auth/bodies.py
 """Request bodies of /api/v1/auth: register and login."""
+========
+"""Request and response bodies of /api/v1/auth, and the public
+author of a post or comment."""
+>>>>>>>> origin/main:backend/app/auth/schemas.py
 
 import re
 
 from pydantic import Field, field_validator
 
 from app.core.schemas.strict import StrictBody
+<<<<<<<< HEAD:backend/app/auth/bodies.py
+========
+from app.core.schemas.time import UtcTime
+>>>>>>>> origin/main:backend/app/auth/schemas.py
 
 USERNAME_RE = re.compile(r"[A-Za-z0-9_]{3,30}")
 EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
@@ -44,3 +53,28 @@ class LoginBody(StrictBody):
         if "\x00" in value:
             raise ValueError("must not contain NUL characters")
         return value
+<<<<<<<< HEAD:backend/app/auth/bodies.py
+========
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+    email: str
+    created_at: UtcTime
+
+
+class AuthOut(BaseModel):
+    user: UserOut
+    csrf_token: str
+
+
+class CsrfOut(BaseModel):
+    csrf_token: str
+
+
+class AuthorOut(BaseModel):
+    username: str
+>>>>>>>> origin/main:backend/app/auth/schemas.py
