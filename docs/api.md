@@ -63,7 +63,7 @@ edited), `like_count`, `comment_count`, `liked_by_me`, `attachments`
 
 | Method + path         | Who    | Body                   | Success         |
 |-----------------------|--------|------------------------|-----------------|
-| GET `/auth/csrf`      | Anyone | -                      | 204             |
+| GET `/auth/csrf`      | Anyone | -                      | 200 csrf        |
 | POST `/auth/register` | Anyone | username, email, pass. | 201 user + csrf |
 | POST `/auth/login`    | Anyone | `login`, `password`    | 200 user + csrf |
 | POST `/auth/logout`   | Anyone | -                      | 204             |
@@ -84,8 +84,11 @@ edited), `like_count`, `comment_count`, `liked_by_me`, `attachments`
 - `register` and `login` start a fresh session and return a new
   `csrf_token`; the old token stops working.
 - `logout` deletes the session cookie (`Max-Age=0`) and answers 204
-  with no body, also without a login. The client then calls
-  `GET /auth/csrf` again, which starts a fresh visitor session.
+  with no body, also without a login. Like every write it still needs
+  a valid `X-CSRF-Token`: without a session cookie there is no token,
+  so it answers 403 `csrf_failed` (call `GET /auth/csrf` first). The
+  client then calls `GET /auth/csrf` again, which starts a fresh
+  visitor session.
 
 ## Posts
 
