@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // Codes from docs/api.md plus three the client itself raises.
-export const API_ERROR_CODES = [
+const API_ERROR_CODES = [
   "unauthorized",
   "invalid_credentials",
   "csrf_failed",

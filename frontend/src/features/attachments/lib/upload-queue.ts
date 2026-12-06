@@ -2,7 +2,7 @@ import { MAX_FILES } from "./attachment-rules";
 import type { Attachment } from "../api/attachment-schema";
 
 /** One file on its way. `status` decides which other fields exist. */
-export type UploadState =
+type UploadState =
   | { status: "queued" }
   | { status: "uploading" }
   | { status: "done"; attachment: Attachment }

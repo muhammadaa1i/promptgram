@@ -3,7 +3,7 @@ import { attachmentSchema } from "@/features/attachments";
 
 // Answer shapes of docs/api.md ("Objects"). Types come from the schemas.
 
-export const authorSchema = z.object({ username: z.string() });
+const authorSchema = z.object({ username: z.string() });
 
 export const postSchema = z.object({
   id: z.number().int(),
