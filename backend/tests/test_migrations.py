@@ -1,6 +1,8 @@
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from flask import Flask
 from flask_migrate import downgrade, upgrade
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 
 from app.extensions import db
 
@@ -10,10 +12,31 @@ def _current_revision() -> str | None:
     return db.session.execute(sql).scalar_one_or_none()
 
 
+def _head(app: Flask) -> str | None:
+    config = Config()
+    location = app.extensions["migrate"].directory
+    config.set_main_option("script_location", location)
+    return ScriptDirectory.from_config(config).get_current_head()
+
+
+def _has(table: str) -> bool:
+    return inspect(db.engine).has_table(table)
+
+
 def test_migrations_run_down_and_up_again(app: Flask) -> None:
     with app.app_context():
-        assert _current_revision() == "0001"
+        assert _current_revision() == _head(app) == "0005"
+        for revision, gone in [
+            ("0004", "comments"),
+            ("0003", "likes"),
+            ("0002", "posts"),
+            ("0001", "users"),
+        ]:
+            downgrade(revision=revision)
+            assert _current_revision() == revision
+            assert not _has(gone)
         downgrade(revision="base")
         assert _current_revision() is None
         upgrade()
-        assert _current_revision() == "0001"
+        assert _current_revision() == _head(app)
+        assert all(_has(t) for t in ("users", "posts", "likes", "comments"))
