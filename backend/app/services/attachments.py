@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 
-from sqlalchemy import func, join, select
+from sqlalchemy import func, select
 
 from app.extensions import db
 from app.models.attachment import Attachment
@@ -11,22 +11,14 @@ from app.services import storage
 from app.services.cursor import MAX_ID
 from app.services.errors import BodyError, ForbiddenError, NotFoundError
 from app.services.media_types import MediaType, sniff
-from app.services.rate_limit import enforce_limit
+from app.services.write_events import enforce_event_limit, record_event
 
 UPLOADS_PER_MINUTE = 20
 MAX_PER_POST = 4
 
 
 def enforce_upload_limit(member_id: int) -> None:
-    """Counts attachments on the member's posts from the last minute."""
-    on_posts = join(Attachment, Post, Attachment.post_id == Post.id)
-    enforce_limit(
-        Post.author_id,
-        Attachment.created_at,
-        member_id,
-        UPLOADS_PER_MINUTE,
-        source=on_posts,
-    )
+    enforce_event_limit(member_id, "upload", UPLOADS_PER_MINUTE)
 
 
 def _media_type(data: bytes, name: str) -> MediaType:
@@ -48,8 +40,9 @@ def _ensure_room(post_id: int) -> None:
         )
 
 
-def _insert(row: Attachment) -> None:
+def _insert(row: Attachment, uploader_id: int) -> None:
     db.session.add(row)
+    record_event(uploader_id, "upload")
     try:
         db.session.commit()
     except Exception:
@@ -58,7 +51,9 @@ def _insert(row: Attachment) -> None:
         raise
 
 
-def add_attachment(post_id: int, name: str, data: bytes) -> Attachment:
+def add_attachment(
+    post_id: int, uploader_id: int, name: str, data: bytes
+) -> Attachment:
     media = _media_type(data, name)
     _ensure_room(post_id)
     row = Attachment(
@@ -69,7 +64,7 @@ def add_attachment(post_id: int, name: str, data: bytes) -> Attachment:
         stored_name=storage.save(data),
         size_bytes=len(data),
     )
-    _insert(row)
+    _insert(row, uploader_id)
     return row
 
 

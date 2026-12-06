@@ -18,10 +18,7 @@ from app.models import Base
 
 class Comment(Base):
     __tablename__ = "comments"
-    __table_args__ = (
-        Index("ix_comments_post", "post_id", "created_at", "id"),
-        Index("ix_comments_author_time", "author_id", "created_at"),
-    )
+    __table_args__ = (Index("ix_comments_post", "post_id", "created_at", "id"),)
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     post_id: Mapped[int] = mapped_column(

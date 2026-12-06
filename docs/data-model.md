@@ -47,7 +47,7 @@ and comments in the same transaction.
 | `edited_at`  | timestamptz    | null until the first real change    |
 
 - Index `(created_at, id)` for the feed and
-  `(author_id, created_at, id)` for profiles and the post rate limit
+  `(author_id, created_at, id)` for profiles
   (Postgres reads them backwards for the newest-first order).
 - `prompt` and `notes` are `text`: the limits apply to the trimmed
   value in the API, and the stored value keeps its whitespace.
@@ -102,7 +102,7 @@ and comments in the same transaction.
 |--------------|-------------|---------------------------------------|
 | `id`         | bigint      | PK                                    |
 | `user_id`    | bigint      | FK `users`                            |
-| `kind`       | varchar(20) | `comment` (P6 adds `post`, `upload`)  |
+| `kind`       | varchar(20) | `comment`, `post` or `upload`         |
 | `created_at` | timestamptz |                                       |
 
 - One row per created item, written in the item's transaction; rate

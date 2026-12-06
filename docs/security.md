@@ -56,14 +56,14 @@ What protects members and their data, and how each rule is tested.
 
 | Action             | Limit | Counted from                       |
 |--------------------|-------|------------------------------------|
-| Create post        | 10    | `posts` rows of the last 60 s      |
-| Upload attachment  | 20    | `attachments` on the member's posts |
+| Create post        | 10    | `write_events` (kind post), 60 s   |
+| Upload attachment  | 20    | `write_events` (kind upload), 60 s |
 | Create comment     | 30    | `write_events` (kind comment), 60 s |
 
 Over the limit -> 429 `rate_limited` with `Retry-After`. Counting rows
 in Postgres works across all gunicorn workers and needs no extra
-service. Comments count write events, so deleting one never refunds
-(ADR 0040); posts and uploads move there in P6 (ADR 0004 until then).
+service. Each create writes an event, so deleting the item never
+refunds; rejected requests record none (ADR 0040).
 
 ## Uploads
 
