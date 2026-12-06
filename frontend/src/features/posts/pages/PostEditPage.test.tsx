@@ -21,18 +21,27 @@ const mine = makePost({
 /** The post to load, and PATCH answers; logs every request made. */
 function serve(
   post: Post,
-  patch: { status: number; code?: string; field?: string } = { status: 200 },
+  patch: {
+    status: number;
+    code?: string;
+    field?: string;
+    clearsModel?: boolean;
+  } = { status: 200 },
 ) {
   const log = { patches: [] as unknown[], gets: 0 };
+  let current = post;
   server.use(
     http.get(POST, () => {
       log.gets += 1;
-      return HttpResponse.json(post);
+      return HttpResponse.json(current);
     }),
     http.patch(POST, async ({ request }) => {
       log.patches.push(await request.json());
       if (patch.status === 200) {
-        return HttpResponse.json({ ...post, title: "Saved" });
+        if (patch.clearsModel) current = { ...post, model: null };
+        return HttpResponse.json(
+          patch.clearsModel ? current : { ...post, title: "Saved" },
+        );
       }
       return HttpResponse.json(
         errorBody(
@@ -50,6 +59,8 @@ function serve(
 const titleBox = () => screen.getByRole("textbox", { name: "Title" });
 const descriptionBox = () =>
   screen.getByRole("textbox", { name: /Description/ });
+const modelBox = () =>
+  screen.getByRole("textbox", { name: "Model (optional)" });
 const promptBox = () => screen.getByRole("textbox", { name: "Prompt" });
 const save = () => screen.getByRole("button", { name: "Save changes" });
 
@@ -132,6 +143,40 @@ describe("PostEditPage", () => {
     await user.click(save());
     await waitFor(() => expect(log.patches).toHaveLength(1));
     expect(log.patches[0]).toEqual({ description: "" });
+  });
+
+  it("clears the model with an empty string; the saved post shows none", async () => {
+    const log = serve(mine, { status: 200, clearsModel: true });
+    const { user, router } = await openEditor();
+    await user.clear(modelBox());
+    await user.click(save());
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/posts/1"),
+    );
+    expect(log.patches).toEqual([{ model: "" }]);
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Old title" }),
+    ).toBeVisible();
+    expect(screen.queryByText("gpt-4o")).not.toBeInTheDocument();
+  });
+
+  it("leaves the model out of the patch when it was not touched", async () => {
+    const log = serve(mine);
+    const { user } = await openEditor();
+    await user.type(titleBox(), "!");
+    await user.click(save());
+    await waitFor(() => expect(log.patches).toHaveLength(1));
+    expect(log.patches[0]).not.toHaveProperty("model");
+  });
+
+  it("does not send a blank model when the post has none", async () => {
+    const log = serve(makePost({ model: null }));
+    const { user } = await openEditor();
+    expect(modelBox()).toHaveValue("");
+    await user.type(modelBox(), "  ");
+    await user.click(save());
+    expect(await screen.findByText("Nothing to save.")).toBeVisible();
+    expect(log.patches).toHaveLength(0);
   });
 
   it("checks the limits before sending", async () => {
