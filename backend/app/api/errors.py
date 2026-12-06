@@ -8,10 +8,16 @@ from app.services.errors import DomainError
 
 HTTP_CODES = {
     400: ("validation_error", "Invalid request"),
+    401: ("unauthorized", "Login required"),
+    403: ("forbidden", "Not allowed"),
     404: ("not_found", "Not found"),
     405: ("method_not_allowed", "Method not allowed"),
+    409: ("conflict", "Conflict"),
     413: ("validation_error", "Request body is too large"),
+    422: ("validation_error", "Invalid request"),
+    429: ("rate_limited", "Too many requests"),
 }
+BODY_HEADERS = {"content-type", "content-length"}
 INTERNAL = ("internal_error", "Something went wrong")
 
 
@@ -24,11 +30,19 @@ def _domain(err: DomainError) -> tuple[Response, int]:
     return _answer(body, err.status)
 
 
+def _kept_headers(err: HTTPException) -> list[tuple[str, str]]:
+    """Headers such as `Allow` or `Retry-After`, minus body headers."""
+    headers = err.get_response().headers
+    return [(k, v) for k, v in headers if k.lower() not in BODY_HEADERS]
+
+
 def _http(err: HTTPException) -> tuple[Response, int]:
     status = err.code or 500
     fallback = ("bad_request", err.name) if status < 500 else INTERNAL
     code, message = HTTP_CODES.get(status, fallback)
-    return _answer(ErrorBody(code=code, message=message), status)
+    res, status = _answer(ErrorBody(code=code, message=message), status)
+    res.headers.extend(_kept_headers(err))
+    return res, status
 
 
 def _unexpected(err: Exception) -> tuple[Response, int]:

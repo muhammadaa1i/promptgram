@@ -1,5 +1,7 @@
 import pytest
+from flask import Flask
 
+from app.extensions import db
 from tests.support.db_guard import (
     UnsafeTestDatabaseError,
     require_test_database,
@@ -21,5 +23,26 @@ def test_accepts_a_test_database() -> None:
     assert require_test_database(url) == url
 
 
+@pytest.mark.parametrize(
+    "query",
+    [
+        "dbname=production",
+        "DBNAME=production",
+        "service=prod",
+        "options=-c%20search_path%3Dprod",
+        "sslmode=disable",
+    ],
+)
+def test_refuses_query_parameters(query: str) -> None:
+    with pytest.raises(UnsafeTestDatabaseError, match="parameters"):
+        require_test_database(BASE + "safe_test?" + query)
+
+
 def test_the_session_database_is_a_test_database(database_url: str) -> None:
     assert database_url.rsplit("/", 1)[-1].endswith("_test")
+
+
+def test_the_connected_database_is_a_test_database(app: Flask) -> None:
+    with app.app_context():
+        name = db.session.execute(db.text("SELECT current_database()"))
+        assert name.scalar_one().endswith("_test")

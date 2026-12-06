@@ -10,7 +10,11 @@ from flask_migrate import upgrade
 
 from app import create_app
 from app.config import Settings
-from tests.support.db_guard import require_test_database
+from app.extensions import db
+from tests.support.db_guard import (
+    require_test_database,
+    require_test_name,
+)
 
 TEST_SECRET = "test-secret-key-that-is-long-enough-32"
 TEST_COMMIT = "abc1234"
@@ -36,6 +40,9 @@ def database_url() -> str:
 def app(database_url: str) -> Iterator[Flask]:
     app = create_app(make_settings(database_url))
     with app.app_context():
+        connected = db.session.execute(db.text("SELECT current_database()"))
+        require_test_name(connected.scalar_one())
+        db.session.remove()
         upgrade()
     yield app
 
