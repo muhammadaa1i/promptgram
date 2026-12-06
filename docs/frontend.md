@@ -28,8 +28,10 @@ One folder per feature, a shared folder under them, the app shell on top.
 app/        App shell: query-client.ts, routes/ (route table), components/
             (AppLayout), styles/. The only place that knows every feature.
 shared/     api/ (client.ts, csrf.ts, errors.ts), components/ (ConfirmDialog,
-            ErrorState, form fields ...), hooks/ (query-keys, use-cooldown),
-            lib/ (route params, error texts, load-more state, post-cache)
+            ErrorState, form fields ...), hooks/ (query-keys, use-cooldown,
+            use-rate-limit-wait, use-form-failure, use-send-guard,
+            use-confirm-flow), lib/ (route params, error texts, rate-limit,
+            delete-message, is-one-of, load-more state, post-cache)
 features/   auth/ attachments/ comments/ likes/ posts/ profile/
 test/       MSW server, handlers, render helpers (tests only)
 main.tsx    providers (Query, Router)
