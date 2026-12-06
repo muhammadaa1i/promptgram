@@ -7,10 +7,10 @@ from sqlalchemy import Select, exists, func, select, tuple_
 from app.attachments.models import Attachment
 from app.attachments.service import attachments_by_post
 from app.auth.models import User
+from app.comments.models import Comment
 from app.core.cursor import Cursor, encode_cursor
 from app.core.extensions import db
 from app.likes.models import Like
-from app.models.comment import Comment
 from app.posts.models import Post
 
 PAGE_SIZE = 20

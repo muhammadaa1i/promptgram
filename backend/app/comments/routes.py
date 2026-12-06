@@ -4,14 +4,14 @@ from typing import Any
 
 from flask import Blueprint, g
 
-from app.api.social_presenters import comment_out, comment_page_out
 from app.auth.guards import csrf_required, login_required
+from app.comments import service as comments
+from app.comments.listing import comment_view, list_comments
+from app.comments.schemas import CommentCreate
+from app.comments.social_presenters import comment_out, comment_page_out
 from app.core.body import parse_body
 from app.core.paging import cursor_arg
 from app.posts.service import hold_post
-from app.schemas.comment import CommentCreate
-from app.services import comments
-from app.services.comment_list import comment_view, list_comments
 
 comments_bp = Blueprint("comments", __name__, url_prefix="/api/v1")
 

@@ -6,10 +6,10 @@ from sqlalchemy import func, select
 
 from app.auth.login_failure import LoginFailure
 from app.auth.models import User
+from app.comments.models import Comment
 from app.core.extensions import db
 from app.core.limits.write_event import WriteEvent
 from app.likes.models import Like
-from app.models.comment import Comment
 from app.posts.models import Post
 
 

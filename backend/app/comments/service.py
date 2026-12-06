@@ -1,10 +1,10 @@
 """Add and delete comments; only the comment's author may delete one."""
 
+from app.comments.models import Comment
 from app.core.cursor import MAX_ID
 from app.core.errors import ForbiddenError, NotFoundError
 from app.core.extensions import db
 from app.core.limits.write_events import enforce_event_limit, record_event
-from app.models.comment import Comment
 
 COMMENTS_PER_MINUTE = 30
 

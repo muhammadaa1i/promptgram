@@ -5,9 +5,9 @@ from dataclasses import dataclass
 from sqlalchemy import Select, select, tuple_
 
 from app.auth.models import User
+from app.comments.models import Comment
 from app.core.cursor import Cursor, encode_cursor
 from app.core.extensions import db
-from app.models.comment import Comment
 
 PAGE_SIZE = 20
 
