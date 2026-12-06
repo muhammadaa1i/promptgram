@@ -35,12 +35,12 @@ class RegisterBody(StrictBody):
 
 
 class LoginBody(StrictBody):
-    login: str = Field(min_length=1, max_length=EMAIL_MAX)
+    identifier: str = Field(min_length=1, max_length=EMAIL_MAX)
     password: str = Field(min_length=1, max_length=128)
 
-    @field_validator("login")
+    @field_validator("identifier")
     @classmethod
-    def _login(cls, value: str) -> str:
+    def _identifier(cls, value: str) -> str:
         if "\x00" in value:
             raise ValueError("must not contain NUL characters")
         return value

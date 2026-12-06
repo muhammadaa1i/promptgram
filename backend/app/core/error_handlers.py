@@ -1,10 +1,10 @@
-"""Turns every error into JSON {code, message[, field]}."""
+"""Turns every error into JSON {"error": {code, message[, fields]}}."""
 
 from flask import Flask, Response, current_app, jsonify
 from werkzeug.exceptions import HTTPException
 
 from app.core.errors import DomainError
-from app.core.schemas.error import ErrorBody
+from app.core.schemas.error import ErrorBody, error_body
 
 HTTP_CODES = {
     400: ("validation_error", "Invalid request"),
@@ -25,8 +25,15 @@ def _answer(body: ErrorBody, status: int) -> tuple[Response, int]:
     return jsonify(body.to_json()), status
 
 
+def _fields(err: DomainError) -> dict[str, str] | None:
+    """`{"title": "must be 1-120 characters"}` from "title: must ..."."""
+    if err.field is None:
+        return None
+    return {err.field: err.message.removeprefix(f"{err.field}: ")}
+
+
 def _domain(err: DomainError) -> tuple[Response, int, dict[str, str]]:
-    body = ErrorBody(code=err.code, message=err.message, field=err.field)
+    body = error_body(err.code, err.message, _fields(err))
     return jsonify(body.to_json()), err.status, err.headers()
 
 
@@ -40,7 +47,7 @@ def _http(err: HTTPException) -> tuple[Response, int]:
     status = err.code or 500
     fallback = ("bad_request", err.name) if status < 500 else INTERNAL
     code, message = HTTP_CODES.get(status, fallback)
-    res, status = _answer(ErrorBody(code=code, message=message), status)
+    res, status = _answer(error_body(code, message), status)
     res.headers.extend(_kept_headers(err))
     return res, status
 
@@ -48,7 +55,7 @@ def _http(err: HTTPException) -> tuple[Response, int]:
 def _unexpected(err: Exception) -> tuple[Response, int]:
     current_app.logger.exception("Unhandled error", exc_info=err)
     code, message = INTERNAL
-    return _answer(ErrorBody(code=code, message=message), 500)
+    return _answer(error_body(code, message), 500)
 
 
 def register_error_handlers(app: Flask) -> None:

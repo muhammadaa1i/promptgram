@@ -5,6 +5,7 @@ from flask_migrate import downgrade, upgrade
 from sqlalchemy import inspect, text
 
 from app.core.extensions import db
+from tests.support.factories import make_user
 
 
 def _current_revision() -> str | None:
@@ -25,7 +26,7 @@ def _has(table: str) -> bool:
 
 def test_migrations_run_down_and_up_again(app: Flask) -> None:
     with app.app_context():
-        assert _current_revision() == _head(app) == "0009"
+        assert _current_revision() == _head(app) == "0010"
         for revision, gone in [
             ("0008", "login_failures"),
             ("0006", "write_events"),
@@ -67,3 +68,44 @@ def test_0008_drops_the_comment_author_index(app: Flask) -> None:
         assert "ix_comments_author_time" in _comment_indexes()
         upgrade()
         assert _comment_indexes() == {"ix_comments_post"}
+
+
+_POST_ROWS = {
+    "notes": text("SELECT title, model, notes FROM posts ORDER BY id"),
+    "description": text(
+        "SELECT title, model, description FROM posts ORDER BY id"
+    ),
+}
+
+
+def _post_rows(column: str) -> list[tuple[object, ...]]:
+    return [tuple(row) for row in db.session.execute(_POST_ROWS[column])]
+
+
+def _insert_post(author: int, model: str | None, description: str) -> None:
+    sql = text(
+        "INSERT INTO posts (author_id, title, prompt, model, description)"
+        " VALUES (:a, :t, 'p', :m, :d)"
+    )
+    params = {"a": author, "t": f"t-{model}", "m": model, "d": description}
+    db.session.execute(sql, params)
+    db.session.commit()
+
+
+def test_0010_keeps_post_rows_down_and_up(app: Flask) -> None:
+    with app.app_context():
+        author = make_user("mig")
+        _insert_post(author, "gpt-5", "kept")
+        _insert_post(author, None, "no model")
+        db.session.close()
+        downgrade(revision="0009")
+        assert _post_rows("notes") == [
+            ("t-gpt-5", "gpt-5", "kept"),
+            ("t-None", "", "no model"),
+        ]
+        db.session.close()
+        upgrade()
+        assert _post_rows("description") == [
+            ("t-gpt-5", "gpt-5", "kept"),
+            ("t-None", "", "no model"),
+        ]

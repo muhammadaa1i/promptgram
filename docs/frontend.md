@@ -49,7 +49,7 @@ wrong answer fails in the client, not deep in a component.
 - CSRF: the token comes from `GET /auth/csrf` on the first write and is kept
   in memory; login and register answers carry a new one, which replaces
   it. Logout answers 204 without a token: the client drops the old one and
-  fetches a new one on its next write. It is sent as `X-CSRF-Token` on every POST, PUT, PATCH,
+  fetches a new one on its next write. It is sent as `X-CSRFToken` on every POST, PUT, PATCH,
   DELETE. On 403 `csrf_failed` the client gets a new token, retries once.
 - Errors: the client throws `ApiError {status, code, message, field,
   retryAfter}` built from the `{code, message, field?}` body (network
@@ -117,9 +117,9 @@ wrong answer fails in the client, not deep in a component.
   | username (register) | 3-30, letters, digits, `_` |
   | email (register) | a valid email |
   | password (register) | 8-128 |
-  | login | username or email (sent as `login`), not empty |
-  | title / prompt / model | 1-120 / 1-10000 / 1-60 |
-  | notes | 0-2000 |
+  | login | username or email (sent as `identifier`), not empty |
+  | title / prompt | 1-120 / 1-10000 |
+  | model / description | 0-60 / 0-2000 |
   | comment | 1-1000 |
 
   Text is trimmed before the length check, as the API does. Edit sends only

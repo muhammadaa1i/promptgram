@@ -36,12 +36,23 @@ def _optional(value: str | None, max_len: int) -> str | None:
 
 
 def optional_text(max_len: int) -> AfterValidator:
-    """Kept as sent; empty, blank or null means none (notes)."""
+    """Kept as sent; empty, blank or null means none (description)."""
     return AfterValidator(lambda value: _optional(value, max_len))
 
 
+def _optional_trimmed(value: str | None, max_len: int) -> str | None:
+    if value is None or not value.strip():
+        return None
+    return _check(value, max_len)
+
+
+def optional_trimmed_text(max_len: int) -> AfterValidator:
+    """Stored trimmed; empty, blank or null means none (model)."""
+    return AfterValidator(lambda value: _optional_trimmed(value, max_len))
+
+
 Title = Annotated[str, trimmed_text(120)]
-Model = Annotated[str, trimmed_text(60)]
+Model = Annotated[str | None, optional_trimmed_text(60)]
 Prompt = Annotated[str, kept_text(10000)]
-Notes = Annotated[str | None, optional_text(2000)]
+Description = Annotated[str | None, optional_text(2000)]
 CommentBody = Annotated[str, trimmed_text(1000)]

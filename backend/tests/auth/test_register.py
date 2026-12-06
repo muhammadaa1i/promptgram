@@ -15,6 +15,7 @@ from tests.support.auth import (
     set_cookie_headers,
     user_payload,
 )
+from tests.support.posts import error_of
 
 
 def _expires_in(cookie: str) -> timedelta:
@@ -25,10 +26,10 @@ def _expires_in(cookie: str) -> timedelta:
 
 def _error(res, status: int, code: str, field: str) -> None:
     assert res.status_code == status, res.get_json()
-    body = res.get_json()
-    assert body["code"] == code
-    assert body["field"] == field
-    assert body["message"].startswith(f"{field}:")
+    error = error_of(res)
+    assert error["code"] == code
+    assert list(error["fields"]) == [field]
+    assert error["message"].startswith(f"{field}:")
 
 
 @pytest.mark.parametrize("name", ["abc", "a" * 30, "a_B_9", "___"])
@@ -101,7 +102,7 @@ def test_email_of_254_chars_is_accepted(client: FlaskClient) -> None:
 
 def test_email_is_trimmed_and_lower_cased(client: FlaskClient) -> None:
     res = register(client, email="  Bob@X.io ")
-    assert res.get_json()["user"]["email"] == "bob@x.io"
+    assert res.get_json()["email"] == "bob@x.io"
 
 
 @pytest.mark.parametrize("length", [8, 128])
@@ -159,10 +160,9 @@ def test_success_logs_in_with_a_7_day_httponly_cookie(
     res = register(client, username="Alice")
     assert res.status_code == 201
     body = res.get_json()
-    assert set(body) == {"user", "csrf_token"}
-    assert set(body["user"]) == {"id", "username", "email", "created_at"}
-    assert body["user"]["username"] == "Alice"
-    assert body["user"]["created_at"].endswith("Z")
+    assert set(body) == {"id", "username", "email", "created_at"}
+    assert body["username"] == "Alice"
+    assert body["created_at"].endswith("Z")
     cookie = set_cookie_headers(res)[-1]
     assert cookie.startswith("pg_session=")
     assert "HttpOnly" in cookie

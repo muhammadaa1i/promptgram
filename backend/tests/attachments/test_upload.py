@@ -44,7 +44,7 @@ def test_missing_file_field_is_422(alice: Member) -> None:
     res = alice.client.post(
         f"{BASE}/{post_id}/attachments",
         data={"other": (io.BytesIO(PNG), "a.png")},
-        headers={"X-CSRF-Token": alice.token},
+        headers={"X-CSRFToken": alice.token},
     )
     assert_field(res, "file")
 
@@ -59,7 +59,7 @@ def test_two_files_in_one_request_are_422(alice: Member) -> None:
     res = alice.client.post(
         f"{BASE}/{_post(alice)}/attachments",
         data={"file": files},
-        headers={"X-CSRF-Token": alice.token},
+        headers={"X-CSRFToken": alice.token},
     )
     assert_field(res, "file")
 
@@ -104,7 +104,7 @@ def test_logged_out_is_401(app: Flask, alice: Member) -> None:
     res = client.post(
         f"{BASE}/{_post(alice)}/attachments",
         data={"file": (io.BytesIO(PNG), "a.png")},
-        headers={"X-CSRF-Token": csrf(client)},
+        headers={"X-CSRFToken": csrf(client)},
     )
     assert_error(res, 401, "unauthorized")
 

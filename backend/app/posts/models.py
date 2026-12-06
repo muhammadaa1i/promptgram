@@ -30,9 +30,11 @@ class Post(Base):
     )
     title: Mapped[str] = mapped_column(String(120))
     prompt: Mapped[str] = mapped_column(Text)
-    model: Mapped[str] = mapped_column(String(60))
-    notes: Mapped[str | None] = mapped_column(Text)
+    model: Mapped[str | None] = mapped_column(String(60))
+    description: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    # Null until a value really changes; the API shows it as `edited`
+    # and `updated_at` (= created_at while unedited).
     edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

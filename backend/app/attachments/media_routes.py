@@ -20,5 +20,5 @@ def read(attachment_id: int) -> Response:
         download_name=media.row.original_name,
     )
     res.headers["X-Content-Type-Options"] = "nosniff"
-    res.headers["Cache-Control"] = "private"
+    res.headers["Cache-Control"] = "private, max-age=86400"
     return res

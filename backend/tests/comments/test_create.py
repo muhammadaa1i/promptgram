@@ -15,7 +15,7 @@ def test_comment_is_201_with_the_comment(alice: Member, bob: Member) -> None:
     body = res.get_json()
     assert set(body) == {"id", "post_id", "author", "body", "created_at"}
     assert body["post_id"] == post_id
-    assert body["author"] == {"username": "bob"}
+    assert body["author"] == {"id": bob.id, "username": "bob"}
     assert body["body"] == "nice prompt"
     assert body["created_at"].endswith("Z")
 
@@ -72,7 +72,7 @@ def test_logged_out_is_401(app: Flask, alice: Member) -> None:
     res = client.post(
         f"{BASE}/{new_post(alice)}/comments",
         json={"body": "hi"},
-        headers={"X-CSRF-Token": csrf(client)},
+        headers={"X-CSRFToken": csrf(client)},
     )
     assert_error(res, 401, "unauthorized")
 

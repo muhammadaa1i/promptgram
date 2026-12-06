@@ -12,10 +12,11 @@ class PostOut(BaseModel):
     author: AuthorOut
     title: str
     prompt: str
-    model: str
-    notes: str | None
+    description: str | None
+    model: str | None
+    edited: bool
     created_at: UtcTime
-    edited_at: UtcTime | None
+    updated_at: UtcTime
     like_count: int
     comment_count: int
     liked_by_me: bool

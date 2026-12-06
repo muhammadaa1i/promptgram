@@ -38,7 +38,7 @@ What protects members and their data, and how each rule is tested.
 
 - `GET /api/v1/auth/csrf` returns a random token
   (`secrets.token_urlsafe(32)`) kept in the session.
-- Every POST, PUT, PATCH and DELETE must send it in `X-CSRF-Token`;
+- Every POST, PUT, PATCH and DELETE must send it in `X-CSRFToken`;
   compared with `hmac.compare_digest`. Missing or wrong -> 403
   `csrf_failed`, checked before anything else (login too).
 - GET requests never change data, so they need no token.

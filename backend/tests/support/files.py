@@ -29,5 +29,5 @@ def upload(
         f"{BASE}/{post_id}/attachments",
         data=form,
         content_type="multipart/form-data",
-        headers={"X-CSRF-Token": member.token},
+        headers={"X-CSRFToken": member.token},
     )
