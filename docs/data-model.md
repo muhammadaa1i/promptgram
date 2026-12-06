@@ -39,15 +39,17 @@ and comments in the same transaction.
 | `id`         | bigint         | PK                                  |
 | `author_id`  | bigint         | FK `users`                          |
 | `title`      | varchar(120)   | 1-120 chars                         |
-| `prompt`     | varchar(10000) | 1-10000 chars                       |
+| `prompt`     | text           | 1-10000 chars trimmed, kept as sent |
 | `model`      | varchar(60)    | 1-60 chars                          |
-| `notes`      | varchar(2000)  | null = no notes                     |
+| `notes`      | text           | 0-2000 trimmed, kept; null = none   |
 | `created_at` | timestamptz    |                                     |
 | `edited_at`  | timestamptz    | null until the first real change    |
 
-- Index `(created_at DESC, id DESC)` for the feed and
-  `(author_id, created_at DESC, id DESC)` for profiles and the post
-  rate limit.
+- Index `(created_at, id)` for the feed and
+  `(author_id, created_at, id)` for profiles and the post rate limit
+  (Postgres reads them backwards for the newest-first order).
+- `prompt` and `notes` are `text`: the limits apply to the trimmed
+  value in the API, and the stored value keeps its whitespace.
 
 ## attachments
 

@@ -98,8 +98,10 @@ edited), `like_count`, `comment_count`, `liked_by_me`, `attachments`
 | DELETE `/posts/{id}` | Author | -      | 204                |
 
 - Body fields: `title` 1-120, `prompt` 1-10000, `model` 1-60 (all
-  required on create), `notes` 0-2000 (optional; `""` or null = none).
-  Text is trimmed before length checks.
+  required on create), `notes` 0-2000 (optional; `""`, blank or null =
+  none). Limits count characters of the trimmed value. `title` and
+  `model` are stored trimmed; `prompt` and `notes` are stored exactly as
+  sent (indentation matters). A NUL character in any field -> 422.
 - `GET /posts` is the feed: all members' posts, newest first.
 - `PATCH`: any subset of the fields, at least one. `edited_at` is set
   only when a value really changes. Not the author -> 403, even when
@@ -145,7 +147,8 @@ answers 200 with the current state. Members may like their own posts.
 | POST `/posts/{id}/comments` | Member | 30/min | 201 comment         |
 | DELETE `/comments/{id}`     | Author | -      | 204                 |
 
-- `body` 1-1000 chars after trimming. Listed oldest first.
+- `body` 1-1000 chars after trimming, stored trimmed. Listed oldest
+  first.
 - Comments cannot be edited. Only the comment's author may delete it;
   the post's author cannot delete other members' comments.
 
