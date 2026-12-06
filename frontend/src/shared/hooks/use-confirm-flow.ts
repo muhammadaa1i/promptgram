@@ -3,7 +3,9 @@ import type { DeleteStep } from "@/shared/lib/delete-step";
 
 /** Ask, do the work once, close when it worked. `run` does the work and
  *  throws when it fails; `messageFor` turns that into the dialog's text.
- *  The step says what the dialog shows (ConfirmDialog). */
+ *  The step says what the dialog shows (ConfirmDialog). After a success it
+ *  stays locked (the thing is gone, a late click sends nothing) until the
+ *  next `ask`; after a failure it unlocks so the member can try again. */
 export function useConfirmFlow(
   run: () => Promise<void>,
   messageFor: (error: unknown) => string,
@@ -19,19 +21,20 @@ export function useConfirmFlow(
     setBusy(true);
     run()
       .then(() => setStep({ kind: "closed" }))
-      .catch((error: unknown) =>
-        setStep({ kind: "asking", error: messageFor(error) }),
-      )
-      .finally(() => {
+      .catch((error: unknown) => {
         sending.current = false;
-        setBusy(false);
-      });
+        setStep({ kind: "asking", error: messageFor(error) });
+      })
+      .finally(() => setBusy(false));
   };
 
   return {
     step,
     busy,
-    ask: () => setStep({ kind: "asking", error: null }),
+    ask: () => {
+      sending.current = false;
+      setStep({ kind: "asking", error: null });
+    },
     cancel: () => setStep({ kind: "closed" }),
     confirm,
   };

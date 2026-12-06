@@ -1,4 +1,3 @@
-import { useRef } from "react";
 import { useNavigate } from "react-router";
 import { ApiError } from "@/shared/api/errors";
 import { useConfirmFlow } from "@/shared/hooks/use-confirm-flow";
@@ -10,18 +9,13 @@ import { useDeletePost } from "./use-delete-post";
 export function useDeleteFlow(id: number, author: string) {
   const navigate = useNavigate();
   const remove = useDeletePost(id, author);
-  // once the post is gone the screen is being left: a late second click
-  // must not send again
-  const leaving = useRef(false);
   return useConfirmFlow(
     async () => {
-      if (leaving.current) return;
       try {
         await remove.mutateAsync();
       } catch (err) {
         if (!(err instanceof ApiError && err.status === 404)) throw err;
       }
-      leaving.current = true;
       await navigate("/", { replace: true });
     },
     (err) => deleteMessage(err, "post", "posts"),

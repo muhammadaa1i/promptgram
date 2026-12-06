@@ -164,4 +164,19 @@ describe("CommentSection: delete", () => {
       comment_count: 0,
     });
   });
+
+  it("makes one request for a double click on Delete", async () => {
+    let deletes = 0;
+    server.use(
+      http.delete(ONE, () => {
+        deletes += 1;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const { user } = setup();
+    await openDialog(user);
+    await user.dblClick(confirm());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(deletes).toBe(1);
+  });
 });
