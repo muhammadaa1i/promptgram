@@ -65,7 +65,15 @@ GitHub Actions, one workflow per concern in `.github/workflows/`.
 
 Previous release SHA is saved in `deploy/.release` on the server.
 Down-migrations are not run on rollback; migrations must be backward
-compatible for one release.
+compatible for one release. Rollback restores the old images only; the
+database stays migrated. To restore data too, in `DEPLOY_PATH` on the server
+(stop api first; clear the schema before a full restore):
+`gunzip -c backups/<file>.sql.gz | docker compose --env-file .env -f deploy/compose.yaml exec -T db psql -U promptgram promptgram`
+`<file>` is the backup taken just before that deploy.
+
+The server's SSH host key is pinned: the environment variable
+`DEPLOY_KNOWN_HOSTS` holds its public key line; the job uses
+StrictHostKeyChecking=yes.
 
 ## Secrets
 
