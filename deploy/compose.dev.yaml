@@ -1,0 +1,37 @@
+# Hot-reload dev stack. `make dev`. Postgres is bound to 127.0.0.1 only.
+name: promptgram-dev
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: promptgram
+      POSTGRES_PASSWORD: dev
+      POSTGRES_DB: promptgram
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U promptgram"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: {context: ../backend, target: dev}
+    environment:
+      DATABASE_URL: postgresql+psycopg://promptgram:dev@db:5432/promptgram
+      TEST_DATABASE_URL: postgresql+psycopg://promptgram:dev@db:5432/promptgram_test
+      SECRET_KEY: dev-secret-key-at-least-32-characters-long
+      COMMIT_SHA: dev
+    ports: ["8000:8000"]
+    volumes: [../backend:/app]
+    depends_on:
+      db: {condition: service_healthy}
+  web:
+    build: {context: ../frontend, target: dev}
+    environment:
+      API_PROXY: http://api:8000
+      CHOKIDAR_USEPOLLING: "true"
+    ports: ["5173:5173"]
+    volumes: [../frontend:/app, /app/node_modules]
+    depends_on: [api]
+volumes:
+  pgdata: {}
