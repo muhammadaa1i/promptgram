@@ -1,26 +1,23 @@
 """/api/v1/posts: feed, create, read, edit, delete."""
 
+from functools import partial
 from typing import Any
 
 from flask import Blueprint, g
 
 from app.auth.guards import csrf_required, login_required
 from app.core.body import parse_body
-from app.core.errors import NotFoundError
 from app.core.paging import cursor_arg
-from app.posts import service as posts
-from app.posts.feed import get_post_view, list_posts
-from app.posts.presenters import page_out, post_out
+from app.core.storage import file_store
+from app.feed.presenters import page_out, post_out
+from app.feed.queries import list_posts
+from app.http.posts.delete_own_post import delete_own_post
+from app.http.posts.edit_own_post import edit_own_post
+from app.http.posts.publish_post import publish_post
+from app.http.posts.show_post import show_post
 from app.posts.schemas import PostCreate, PostPatch
 
 posts_bp = Blueprint("posts", __name__, url_prefix="/api/v1/posts")
-
-
-def _post_body(post_id: int) -> dict[str, Any]:
-    view = get_post_view(post_id, g.user.id)
-    if view is None:
-        raise NotFoundError("Post not found")
-    return post_out(view).model_dump()
 
 
 @posts_bp.get("")
@@ -33,31 +30,27 @@ def feed() -> dict[str, Any]:
 @csrf_required
 @login_required
 def create() -> tuple[dict[str, Any], int]:
-    posts.enforce_post_limit(g.user.id)
-    body = parse_body(PostCreate)
-    post_id = posts.create_post(g.user.id, body.model_dump())
-    return _post_body(post_id), 201
+    view = publish_post(g.user.id, partial(parse_body, PostCreate))
+    return post_out(view).model_dump(), 201
 
 
 @posts_bp.get("/<int:post_id>")
 @login_required
 def read(post_id: int) -> dict[str, Any]:
-    posts.ensure_post_id(post_id)
-    return _post_body(post_id)
+    return post_out(show_post(post_id, g.user.id)).model_dump()
 
 
 @posts_bp.patch("/<int:post_id>")
 @csrf_required
 @login_required
 def edit(post_id: int) -> dict[str, Any]:
-    post = posts.load_own_post(post_id, g.user.id)
-    posts.update_post(post, parse_body(PostPatch).changes())
-    return _post_body(post_id)
+    body = partial(parse_body, PostPatch)
+    return post_out(edit_own_post(post_id, g.user.id, body)).model_dump()
 
 
 @posts_bp.delete("/<int:post_id>")
 @csrf_required
 @login_required
 def delete(post_id: int) -> tuple[str, int]:
-    posts.delete_post(posts.load_own_post(post_id, g.user.id))
+    delete_own_post(post_id, g.user.id, file_store())
     return "", 204

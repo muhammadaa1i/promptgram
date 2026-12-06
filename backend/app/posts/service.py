@@ -2,12 +2,10 @@
 
 from sqlalchemy import func, select
 
-from app.attachments.queries import stored_names_of
 from app.core.cursor import MAX_ID
 from app.core.errors import ForbiddenError, NotFoundError
 from app.core.extensions import db
 from app.core.limits.write_events import enforce_event_limit, record_event
-from app.core.storage import file_store
 from app.posts.models import Post
 
 POSTS_PER_MINUTE = 10
@@ -63,8 +61,6 @@ def update_post(post: Post, changes: dict[str, str | None]) -> None:
 
 def delete_post(post: Post) -> None:
     """Likes, comments and attachment rows go with it (ON DELETE
-    CASCADE); the attachment files are removed after the commit."""
-    stored_names = stored_names_of(post.id)
+    CASCADE)."""
     db.session.delete(post)
     db.session.commit()
-    file_store().remove(stored_names)

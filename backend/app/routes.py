@@ -8,8 +8,8 @@ from app.auth.routes import auth_bp
 from app.comments.routes import comments_bp
 from app.core.error_handlers import register_error_handlers
 from app.health.routes import health_bp
+from app.http.posts.routes import posts_bp
 from app.likes.routes import likes_bp
-from app.posts.routes import posts_bp
 from app.users.routes import users_bp
 
 

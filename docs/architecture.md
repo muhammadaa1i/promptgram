@@ -44,12 +44,15 @@ backend/
                      their handler, body, paging, cursor, storage,
                      limits/ (write events), schemas/ (strict, text, time)
     auth/            register, login (+ throttle), session, guards, User
-    posts/           posts, feed, presenters, Post
+    posts/           post rules (create, edit, delete), Post
     attachments/     uploads, media files, type sniffing, Attachment
     likes/           likes, Like
     comments/        comments, comment list, Comment
+    feed/            read side: post views with counts, pages
     users/           public profiles
     health/          /api/health
+    http/            HTTP composition layer: post routes and their
+                     use cases (imports any feature, imported by none)
   migrations/        Alembic versions, one change per migration
   tests/             pytest, same folders as app/; refuses any db
                      not ending in _test
@@ -58,21 +61,34 @@ backend/
 Each feature folder holds its `routes.py` (HTTP only), `service.py`
 (rules), `schemas.py` (pydantic) and `models.py` (tables), split
 further when a job grows. Import rule (ADR 0042): features may import
-`app.core` and other features; `app.core` imports no feature; no
-module import cycle. `tests/core/test_imports.py` checks both.
+`app.core` and other features but form a DAG; `app.core` imports no
+feature; only `app/routes.py` imports `app/http/`; no module import
+cycle. `tests/core/test_imports.py` checks all four.
 
 ## Layer rules
 
-| Layer       | May call             | Never                                  |
-|-------------|----------------------|----------------------------------------|
-| `routes`    | services, schemas    | queries, business rules                |
-| `service`   | models, other svc    | `request`, `session`, HTTP status      |
-| `models`    | SQLAlchemy           | Flask, schemas                         |
-| `schemas`   | pydantic             | models, db                             |
+| Layer        | May call              | Never                               |
+|--------------|-----------------------|-------------------------------------|
+| `routes`     | one use case, presen- | queries, business rules             |
+|              | ters, schemas         |                                     |
+| use case     | services, in the      | `request`, HTTP status              |
+|              | guard order below     |                                     |
+| `service`    | models, other svc     | `request`, `session`, HTTP status   |
+| `presenters` | schemas               | queries, `request`                  |
+| `models`     | SQLAlchemy            | Flask, schemas                      |
+| `schemas`    | pydantic              | models, db                          |
 
-- Services raise domain errors (`NotFound`, `Forbidden`, `Conflict`,
-  `LimitReached`); one handler in `core/error_handlers.py` maps them to
-  `{code, message}` and a status (see `api.md`).
+A use case is a module named for what the member does
+(`attachments/upload_attachment.py`, `http/posts/publish_post.py`).
+Likes, comments, auth and users routes still call their services
+directly; they get use cases in later SOLID PRs. File bytes go
+through the `FileStore` port (`core/file_store.py`; `core/storage.py`
+returns the one `create_app` installed).
+
+- Services raise domain errors (`NotFoundError`, `ForbiddenError`,
+  `ConflictError`, `RateLimitedError`, ...; `core/errors.py`); one
+  handler in `core/error_handlers.py` maps them to `{code, message}`
+  and a status (see `api.md`).
 - One request = one database transaction, committed by the service.
 - Files are written after validation and deleted after the row
   delete commits (orphans are cleaned, never dangling rows).
@@ -88,8 +104,11 @@ Every route that changes data runs its checks in one fixed order:
 5. Caller owns it (403 `forbidden`)
 6. Body valid (422 `validation_error`, or a rule code)
 
-Steps 1-2 are decorators in `auth/guards.py`; steps 3-6 run in the
-route and its service calls in that order. Read-only routes skip step 1 and 3.
+Steps 1-2 are decorators in `auth/guards.py`; steps 3-6 run in that
+order inside the route's use case (posts, attachments; e.g.
+`http/posts/edit_own_post.py`), where a unit test per use case pins
+the order. Likes and comments still run them in the route itself, in
+the same order. Read-only routes skip step 1 and 3.
 
 ## One request end to end: publishing a post
 
@@ -99,8 +118,10 @@ route and its service calls in that order. Read-only routes skip step 1 and 3.
    else is the app's own files.
 3. **API guards first.** CSRF valid? Logged in? Under 10 posts this
    minute? Body passes its schema? Else 403 / 401 / 429 / 422.
-4. **Saved.** `posts/service.py` applies the rules; `posts/models.py` writes
-   one row. The answer is `201` with the new post.
+4. **Saved.** The route calls `http/posts/publish_post.py`, which runs
+   `posts/service.py` (`posts/models.py` writes one row) and reads the
+   post back through `feed/queries.py`. The answer is `201` with the
+   new post.
 5. **Files, one by one.** Each file is its own
    `POST /api/v1/posts/{id}/attachments`. The server reads the real
    type from the bytes, then stores it on the `uploads` volume.

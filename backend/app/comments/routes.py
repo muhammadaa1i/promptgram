@@ -7,8 +7,8 @@ from flask import Blueprint, g
 from app.auth.guards import csrf_required, login_required
 from app.comments import service as comments
 from app.comments.listing import comment_view, list_comments
+from app.comments.presenters import comment_out, comment_page_out
 from app.comments.schemas import CommentCreate
-from app.comments.social_presenters import comment_out, comment_page_out
 from app.core.body import parse_body
 from app.core.paging import cursor_arg
 from app.posts.service import hold_post
