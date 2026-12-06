@@ -1,10 +1,10 @@
 """Rows made straight in the db, for setups the API can't make fast."""
 
 from datetime import UTC, datetime, timedelta
-from secrets import token_hex
+
+from sqlalchemy import func, select
 
 from app.extensions import db
-from app.models.attachment import Attachment
 from app.models.comment import Comment
 from app.models.like import Like
 from app.models.post import Post
@@ -57,17 +57,8 @@ def make_event(user_id: int, kind: str, seconds_ago: int = 0) -> None:
     db.session.commit()
 
 
-def make_attachment(post_id: int, seconds_ago: int = 0) -> None:
-    """A row only (no file on disk), for counting tests."""
-    created = datetime.now(UTC) - timedelta(seconds=seconds_ago)
-    row = Attachment(
-        post_id=post_id,
-        kind="image",
-        content_type="image/png",
-        original_name="a.png",
-        stored_name=token_hex(16),
-        size_bytes=1,
-        created_at=created,
+def count_events(user_id: int, kind: str) -> int:
+    query = select(func.count()).where(
+        WriteEvent.user_id == user_id, WriteEvent.kind == kind
     )
-    db.session.add(row)
-    db.session.commit()
+    return db.session.scalar(query) or 0

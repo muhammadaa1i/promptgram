@@ -25,7 +25,7 @@ def _has(table: str) -> bool:
 
 def test_migrations_run_down_and_up_again(app: Flask) -> None:
     with app.app_context():
-        assert _current_revision() == _head(app) == "0007"
+        assert _current_revision() == _head(app) == "0008"
         for revision, gone in [
             ("0006", "write_events"),
             ("0005", "attachments"),
@@ -52,3 +52,16 @@ def test_migrations_run_down_and_up_again(app: Flask) -> None:
                 "write_events",
             )
         )
+
+
+def _comment_indexes() -> set[str]:
+    return {ix["name"] for ix in inspect(db.engine).get_indexes("comments")}
+
+
+def test_0008_drops_the_comment_author_index(app: Flask) -> None:
+    with app.app_context():
+        assert _comment_indexes() == {"ix_comments_post"}
+        downgrade(revision="0007")
+        assert "ix_comments_author_time" in _comment_indexes()
+        upgrade()
+        assert _comment_indexes() == {"ix_comments_post"}
