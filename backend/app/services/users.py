@@ -19,7 +19,7 @@ def _taken(field: str) -> ConflictError:
     return ConflictError(f"{field}: is already taken", field=field)
 
 
-def _by_username(username: str) -> User | None:
+def find_by_username(username: str) -> User | None:
     query = select(User).where(func.lower(User.username) == username.lower())
     return db.session.scalars(query).first()
 
@@ -30,7 +30,7 @@ def _by_email(email: str) -> User | None:
 
 
 def _ensure_free(username: str, email: str) -> None:
-    if _by_username(username):
+    if find_by_username(username):
         raise _taken("username")
     if _by_email(email):
         raise _taken("email")
@@ -61,7 +61,7 @@ def register_user(username: str, email: str, password: str) -> User:
 
 def authenticate(login: str, password: str) -> User:
     """Login is an email when it holds @, else a username (any case)."""
-    user = _by_email(login) if "@" in login else _by_username(login)
+    user = _by_email(login) if "@" in login else find_by_username(login)
     if user is None:
         verify_dummy(password)
         raise InvalidCredentialsError(BAD_LOGIN)
