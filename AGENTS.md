@@ -46,6 +46,9 @@ Changes asked in review go back to step 4.
 - Backend: routes in api/, rules in services/, tables in
   models/, request checks in schemas/. No SQL in routes.
 - Frontend: one component per file; all HTTP through the one
-  typed client in src/api/; no fetch in components.
+  typed client in src/shared/api/; no fetch in components. Code
+  lives in src/features/<name>/ (api, components, hooks, lib,
+  pages, index.ts); other features import only its index.ts.
+  Allowed edges: docs/frontend.md section 2.
 - Commit messages: Conventional Commits (`feat:`, `fix:`,
   `docs:`, `test:`, `chore:`, `ci:`).
