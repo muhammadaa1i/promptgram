@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 
-from app.extensions import db
+from app.core.extensions import db
 from app.models.like import Like
 from app.services.posts import hold_post
 

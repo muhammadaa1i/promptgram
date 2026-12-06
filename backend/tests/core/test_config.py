@@ -1,6 +1,6 @@
 import pytest
 
-from app.config import ConfigError, Settings, load_settings
+from app.core.config import ConfigError, Settings, load_settings
 
 URL = "postgresql+psycopg://u:p@localhost/promptgram_test"
 SECRET = "s" * 32

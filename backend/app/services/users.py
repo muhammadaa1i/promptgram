@@ -3,9 +3,9 @@
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.extensions import db
+from app.core.errors import ConflictError, InvalidCredentialsError
+from app.core.extensions import db
 from app.models.user import User
-from app.services.errors import ConflictError, InvalidCredentialsError
 from app.services.passwords import hash_password, verify_dummy, verify_password
 
 BAD_LOGIN = "Wrong username, email or password"

@@ -4,10 +4,10 @@ from dataclasses import dataclass
 
 from sqlalchemy import Select, select, tuple_
 
-from app.extensions import db
+from app.core.cursor import Cursor, encode_cursor
+from app.core.extensions import db
 from app.models.comment import Comment
 from app.models.user import User
-from app.services.cursor import Cursor, encode_cursor
 
 PAGE_SIZE = 20
 

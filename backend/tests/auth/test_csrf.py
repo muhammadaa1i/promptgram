@@ -4,8 +4,8 @@ from flask.testing import FlaskClient
 from pydantic import BaseModel
 
 from app import create_app
-from app.api.body import parse_body
 from app.api.guards import csrf_required, login_required
+from app.core.body import parse_body
 from tests.conftest import make_settings
 from tests.support.auth import csrf, post, register, user_payload
 

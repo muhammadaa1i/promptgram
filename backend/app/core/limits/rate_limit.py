@@ -6,8 +6,8 @@ from datetime import timedelta
 from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import InstrumentedAttribute
 
-from app.extensions import db
-from app.services.errors import RateLimitedError
+from app.core.errors import RateLimitedError
+from app.core.extensions import db
 
 WINDOW = timedelta(minutes=1)
 # First key of the two-key advisory lock; never meets one-key locks.

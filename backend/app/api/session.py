@@ -5,7 +5,7 @@ import time
 
 from flask import session
 
-from app.config import SESSION_LIFETIME
+from app.core.config import SESSION_LIFETIME
 from app.models.user import User
 from app.services.users import get_user
 

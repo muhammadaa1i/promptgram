@@ -15,7 +15,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models import Base
+from app.core.models import Base
 
 USERNAME_PATTERN = r"^[A-Za-z0-9_]{3,30}$"
 

@@ -15,7 +15,7 @@ UPLOAD_DIR = "/data/uploads"
 # One 5 MB file plus room for the multipart framing.
 MAX_UPLOAD_BODY = 5 * 1024 * 1024 + 64 * 1024
 MAX_PROXY_HOPS = 3
-MIGRATIONS_DIR = str(Path(__file__).resolve().parent.parent / "migrations")
+MIGRATIONS_DIR = str(Path(__file__).resolve().parents[2] / "migrations")
 
 
 class ConfigError(RuntimeError):

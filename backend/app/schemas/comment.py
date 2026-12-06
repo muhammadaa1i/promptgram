@@ -2,10 +2,10 @@
 
 from pydantic import BaseModel
 
+from app.core.schemas.strict import StrictBody
+from app.core.schemas.text import CommentBody
+from app.core.schemas.time import UtcTime
 from app.schemas.post import AuthorOut
-from app.schemas.strict import StrictBody
-from app.schemas.text import CommentBody
-from app.schemas.time import UtcTime
 
 
 class CommentCreate(StrictBody):

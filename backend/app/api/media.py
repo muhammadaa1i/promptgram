@@ -3,10 +3,10 @@
 from flask import Blueprint, Response, send_file
 
 from app.api.guards import login_required
+from app.core import storage
+from app.core.errors import NotFoundError
 from app.models.attachment import Attachment
-from app.services import storage
 from app.services.attachments import get_attachment
-from app.services.errors import NotFoundError
 
 media_bp = Blueprint("media", __name__, url_prefix="/api/v1/media")
 

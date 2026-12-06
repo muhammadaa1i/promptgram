@@ -3,7 +3,7 @@
 from flask import request
 from pydantic import BaseModel, ValidationError
 
-from app.services.errors import BodyError, PayloadTooLargeError
+from app.core.errors import BodyError, PayloadTooLargeError
 
 VALUE_ERROR = "Value error, "
 MAX_JSON_BODY = 1024 * 1024

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from app.services.errors import BodyError
+from app.core.errors import BodyError
 
 MAX_ID = 2**63 - 1
 CURSOR_RE = re.compile(r"[A-Za-z0-9_-]+")

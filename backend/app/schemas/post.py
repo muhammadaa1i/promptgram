@@ -4,10 +4,10 @@ from typing import Any, Self
 
 from pydantic import BaseModel, field_validator, model_validator
 
+from app.core.schemas.strict import StrictBody
+from app.core.schemas.text import Model, Notes, Prompt, Title
+from app.core.schemas.time import UtcTime
 from app.schemas.attachment import AttachmentOut
-from app.schemas.strict import StrictBody
-from app.schemas.text import Model, Notes, Prompt, Title
-from app.schemas.time import UtcTime
 
 REQUIRED_ON_PATCH = ("title", "prompt", "model")
 

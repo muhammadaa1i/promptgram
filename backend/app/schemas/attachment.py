@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from app.schemas.time import UtcTime
+from app.core.schemas.time import UtcTime
 
 
 class AttachmentOut(BaseModel):

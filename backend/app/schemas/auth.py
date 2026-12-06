@@ -9,8 +9,8 @@ from pydantic import (
     field_validator,
 )
 
-from app.schemas.strict import StrictBody
-from app.schemas.time import UtcTime
+from app.core.schemas.strict import StrictBody
+from app.core.schemas.time import UtcTime
 
 USERNAME_RE = re.compile(r"[A-Za-z0-9_]{3,30}")
 EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")

@@ -8,9 +8,9 @@ from typing import Literal
 
 from sqlalchemy import delete, func
 
-from app.extensions import db
-from app.models.write_event import WriteEvent
-from app.services.rate_limit import WINDOW, enforce_limit
+from app.core.extensions import db
+from app.core.limits.rate_limit import WINDOW, enforce_limit
+from app.core.limits.write_event import WriteEvent
 
 Kind = Literal["comment", "post", "upload"]
 

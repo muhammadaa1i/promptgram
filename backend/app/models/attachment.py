@@ -16,7 +16,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models import Base
+from app.core.models import Base
 
 MAX_SIZE = 5 * 1024 * 1024
 

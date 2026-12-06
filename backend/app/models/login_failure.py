@@ -6,7 +6,7 @@ from sqlalchemy import BigInteger, DateTime, Identity, Index, func
 from sqlalchemy.dialects.postgresql import INET
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models import Base
+from app.core.models import Base
 
 
 class LoginFailure(Base):

@@ -7,7 +7,7 @@ from functools import wraps
 from flask import g, request, session
 
 from app.api.session import current_user
-from app.services.errors import CsrfError, UnauthorizedError
+from app.core.errors import CsrfError, UnauthorizedError
 
 CSRF_HEADER = "X-CSRF-Token"
 

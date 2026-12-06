@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from flask import Flask
 
-from app.extensions import db
+from app.core.extensions import db
 from app.services.attachments import add_attachment
 from tests.support.files import PNG
 from tests.support.posts import Member

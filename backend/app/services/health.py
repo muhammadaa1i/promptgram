@@ -3,8 +3,8 @@
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.extensions import db
-from app.services.errors import DatabaseUnavailableError
+from app.core.errors import DatabaseUnavailableError
+from app.core.extensions import db
 
 
 def check_database() -> None:

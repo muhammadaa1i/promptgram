@@ -4,14 +4,14 @@ from dataclasses import dataclass, replace
 
 from sqlalchemy import Select, exists, func, select, tuple_
 
-from app.extensions import db
+from app.core.cursor import Cursor, encode_cursor
+from app.core.extensions import db
 from app.models.attachment import Attachment
 from app.models.comment import Comment
 from app.models.like import Like
 from app.models.post import Post
 from app.models.user import User
 from app.services.attachments import attachments_by_post
-from app.services.cursor import Cursor, encode_cursor
 
 PAGE_SIZE = 20
 

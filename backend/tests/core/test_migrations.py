@@ -4,7 +4,7 @@ from flask import Flask
 from flask_migrate import downgrade, upgrade
 from sqlalchemy import inspect, text
 
-from app.extensions import db
+from app.core.extensions import db
 
 
 def _current_revision() -> str | None:

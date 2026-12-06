@@ -2,7 +2,7 @@
 
 from flask import request
 
-from app.services.cursor import Cursor, decode_cursor
+from app.core.cursor import Cursor, decode_cursor
 
 
 def cursor_arg() -> Cursor | None:

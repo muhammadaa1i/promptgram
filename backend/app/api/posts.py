@@ -4,13 +4,13 @@ from typing import Any
 
 from flask import Blueprint, g
 
-from app.api.body import parse_body
 from app.api.guards import csrf_required, login_required
-from app.api.paging import cursor_arg
 from app.api.presenters import page_out, post_out
+from app.core.body import parse_body
+from app.core.errors import NotFoundError
+from app.core.paging import cursor_arg
 from app.schemas.post import PostCreate, PostPatch
 from app.services import posts
-from app.services.errors import NotFoundError
 from app.services.feed import get_post_view, list_posts
 
 posts_bp = Blueprint("posts", __name__, url_prefix="/api/v1/posts")

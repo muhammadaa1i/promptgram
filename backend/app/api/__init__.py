@@ -5,12 +5,12 @@ from flask import Flask
 from app.api.attachments import attachments_bp
 from app.api.auth import auth_bp
 from app.api.comments import comments_bp
-from app.api.errors import register_error_handlers
 from app.api.health import health_bp
 from app.api.likes import likes_bp
 from app.api.media import media_bp
 from app.api.posts import posts_bp
 from app.api.users import users_bp
+from app.core.error_handlers import register_error_handlers
 
 
 def register_api(app: Flask) -> None:

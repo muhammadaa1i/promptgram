@@ -4,10 +4,10 @@ from typing import Any
 
 from flask import Blueprint, g
 
-from app.api.body import parse_body
 from app.api.guards import csrf_required, login_required
-from app.api.paging import cursor_arg
 from app.api.social_presenters import comment_out, comment_page_out
+from app.core.body import parse_body
+from app.core.paging import cursor_arg
 from app.schemas.comment import CommentCreate
 from app.services import comments
 from app.services.comment_list import comment_view, list_comments

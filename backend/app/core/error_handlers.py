@@ -3,8 +3,8 @@
 from flask import Flask, Response, current_app, jsonify
 from werkzeug.exceptions import HTTPException
 
-from app.schemas.error import ErrorBody
-from app.services.errors import DomainError
+from app.core.errors import DomainError
+from app.core.schemas.error import ErrorBody
 
 HTTP_CODES = {
     400: ("validation_error", "Invalid request"),
