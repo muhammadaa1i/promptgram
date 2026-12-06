@@ -67,16 +67,28 @@ cycle. `tests/core/test_imports.py` checks all four.
 
 ## Layer rules
 
-| Layer       | May call             | Never                                  |
-|-------------|----------------------|----------------------------------------|
-| `routes`    | services, schemas    | queries, business rules                |
-| `service`   | models, other svc    | `request`, `session`, HTTP status      |
-| `models`    | SQLAlchemy           | Flask, schemas                         |
-| `schemas`   | pydantic             | models, db                             |
+| Layer        | May call              | Never                               |
+|--------------|-----------------------|-------------------------------------|
+| `routes`     | one use case, presen- | queries, business rules             |
+|              | ters, schemas         |                                     |
+| use case     | services, in the      | `request`, HTTP status              |
+|              | guard order below     |                                     |
+| `service`    | models, other svc     | `request`, `session`, HTTP status   |
+| `presenters` | schemas               | queries, `request`                  |
+| `models`     | SQLAlchemy            | Flask, schemas                      |
+| `schemas`    | pydantic              | models, db                          |
 
-- Services raise domain errors (`NotFound`, `Forbidden`, `Conflict`,
-  `LimitReached`); one handler in `core/error_handlers.py` maps them to
-  `{code, message}` and a status (see `api.md`).
+A use case is a module named for what the member does
+(`attachments/upload_attachment.py`, `http/posts/publish_post.py`).
+Likes, comments, auth and users routes still call their services
+directly; they get use cases in later SOLID PRs. File bytes go
+through the `FileStore` port (`core/file_store.py`; `core/storage.py`
+returns the one `create_app` installed).
+
+- Services raise domain errors (`NotFoundError`, `ForbiddenError`,
+  `ConflictError`, `RateLimitedError`, ...; `core/errors.py`); one
+  handler in `core/error_handlers.py` maps them to `{code, message}`
+  and a status (see `api.md`).
 - One request = one database transaction, committed by the service.
 - Files are written after validation and deleted after the row
   delete commits (orphans are cleaned, never dangling rows).
@@ -93,9 +105,10 @@ Every route that changes data runs its checks in one fixed order:
 6. Body valid (422 `validation_error`, or a rule code)
 
 Steps 1-2 are decorators in `auth/guards.py`; steps 3-6 run in that
-order inside the route's one use case (e.g. `http/posts/edit_own_post.py`),
-and a unit test per use case pins the order. Read-only routes skip
-step 1 and 3.
+order inside the route's use case (posts, attachments; e.g.
+`http/posts/edit_own_post.py`), where a unit test per use case pins
+the order. Likes and comments still run them in the route itself, in
+the same order. Read-only routes skip step 1 and 3.
 
 ## One request end to end: publishing a post
 
@@ -105,8 +118,10 @@ step 1 and 3.
    else is the app's own files.
 3. **API guards first.** CSRF valid? Logged in? Under 10 posts this
    minute? Body passes its schema? Else 403 / 401 / 429 / 422.
-4. **Saved.** `posts/service.py` applies the rules; `posts/models.py` writes
-   one row. The answer is `201` with the new post.
+4. **Saved.** The route calls `http/posts/publish_post.py`, which runs
+   `posts/service.py` (`posts/models.py` writes one row) and reads the
+   post back through `feed/queries.py`. The answer is `201` with the
+   new post.
 5. **Files, one by one.** Each file is its own
    `POST /api/v1/posts/{id}/attachments`. The server reads the real
    type from the bytes, then stores it on the `uploads` volume.
