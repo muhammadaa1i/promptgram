@@ -47,8 +47,9 @@ wrong answer fails in the client, not deep in a component.
   for 204. JSON in and out; uploads send `FormData` (one field `file`, no
   hand-set content type).
 - CSRF: the token comes from `GET /auth/csrf` on the first write and is kept
-  in memory; login, register and logout answers carry a new one, which
-  replaces it. It is sent as `X-CSRF-Token` on every POST, PUT, PATCH,
+  in memory; login and register answers carry a new one, which replaces
+  it. Logout answers 204 without a token: the client drops the old one and
+  fetches a new one on its next write. It is sent as `X-CSRF-Token` on every POST, PUT, PATCH,
   DELETE. On 403 `csrf_failed` the client gets a new token, retries once.
 - Errors: the client throws `ApiError {status, code, message, field,
   retryAfter}` built from the `{code, message, field?}` body (network
