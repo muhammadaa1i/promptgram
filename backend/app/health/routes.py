@@ -2,8 +2,8 @@
 
 from flask import Blueprint, current_app
 
-from app.schemas.health import HealthBody
-from app.services.health import check_database
+from app.health.schemas import HealthBody
+from app.health.service import check_database
 
 health_bp = Blueprint("health", __name__)
 
