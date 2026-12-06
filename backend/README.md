@@ -21,6 +21,8 @@ TEST_DATABASE_URL=postgresql+psycopg://.../promptgram_test pytest
 ```
 
 Tests refuse any database whose name does not end in `_test`.
+The use-case order tests need no database:
+`TEST_DATABASE_URL= pytest tests/use_cases --no-cov`.
 Coverage must stay at or above 80%.
 
 ## Docker

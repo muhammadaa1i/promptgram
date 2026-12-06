@@ -42,31 +42,38 @@ backend/
     routes.py        registers every feature's blueprint + error handler
     core/            shared: settings (+ env reader, Flask keys),
                      extensions (db), Base, errors and their
-                     handler, body, paging, cursor, storage,
-                     limits/ (write events), schemas/ (strict, text, time)
-    auth/            register, login (+ throttle), session, guards, User
-    posts/           post rules (create, edit, delete), lookup, limit,
-                     Post
-    attachments/     uploads, media files, type sniffing, Attachment
-    likes/           likes, Like
-    comments/        comments, comment list, Comment
+                     handler, body, paging, cursor, FileStore port
+                     (+ local disk store, storage), limits/ (rate
+                     counting, write events), schemas/ (strict, text,
+                     time)
+    auth/            register, authenticate (+ throttle), lookup,
+                     session, csrf_token, bodies, guards, User
+    posts/           post writes (service), lookup, limit, Post
+    attachments/     upload/delete use cases, media files, type
+                     sniffing, lookup, limit, Attachment
+    likes/           like/unlike use cases, Like
+    comments/        add/delete/list use cases, listing, lookup,
+                     Comment
     feed/            read side: post views with counts (views), pages
-    users/           public profiles
+    users/           public profiles, a member's posts
     health/          /api/health
     http/            HTTP composition layer: post routes and their
                      use cases (imports any feature, imported by none)
   migrations/        Alembic versions, one change per migration
   tests/             pytest, same folders as app/; refuses any db
-                     not ending in _test
+                     not ending in _test; use_cases/ = db-free
+                     order tests, support/ = shared helpers
 ```
 
-Each feature folder holds its `routes.py` (HTTP only), `service.py`
-(rules), `schemas.py` (pydantic) and `models.py` (tables), split
-further when a job grows (auth: `register`, `authenticate`, `lookup`,
-`bodies`, `csrf_token`). Import rule (ADR 0042): features may import
-`app.core` and other features but form a DAG; `app.core` imports no
-feature; only `app/routes.py` imports `app/http/`; no module import
-cycle. `tests/core/test_imports.py` checks all four.
+Each feature folder holds its `routes.py` (HTTP only), one module per
+use case (e.g. `comments/add_post_comment.py`), `service.py` (writes),
+`lookup.py` (find, owner check), `limit.py` (write rate), read
+queries, `presenters.py`, `schemas.py` (pydantic) and `models.py`
+(tables); a file splits further when a job grows. Import rule (ADR
+0042): features may import `app.core` and other features but form a
+DAG; `app.core` imports no feature; only `app/routes.py` imports
+`app/http/`; no module import cycle. `tests/core/test_imports.py`
+checks all four.
 
 ## Layer rules
 
