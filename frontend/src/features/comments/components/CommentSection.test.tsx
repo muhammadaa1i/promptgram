@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
+import { useSession as signIn } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { createQueryWrapper } from "@/test/query-wrapper";
 import { CommentSection } from "./CommentSection";
@@ -26,6 +27,7 @@ function serve(...items: ReturnType<typeof comment>[]) {
 }
 
 function renderSection() {
+  signIn();
   const { Wrapper } = createQueryWrapper();
   render(
     <MemoryRouter>
@@ -118,9 +120,9 @@ describe("CommentSection", () => {
     renderSection();
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Load more" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Could not load more comments",
-    );
+    expect(
+      await screen.findByText(/Could not load more comments/),
+    ).toBeVisible();
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     await user.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() =>
@@ -139,9 +141,7 @@ describe("CommentSection", () => {
     );
     renderSection();
     const user = userEvent.setup();
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Could not load comments",
-    );
+    expect(await screen.findByText(/Could not load comments/)).toBeVisible();
     serve(comment(1, "Back"));
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Back")).toBeVisible();
@@ -154,9 +154,7 @@ describe("CommentSection", () => {
       ),
     );
     renderSection();
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "This post no longer exists",
-    );
+    expect(await screen.findByText(/This post no longer exists/)).toBeVisible();
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
 });

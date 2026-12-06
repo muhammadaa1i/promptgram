@@ -55,7 +55,7 @@ Allowed edges (checked by `eslint.boundaries.js`, no cycles):
 | auth        | shared                            |
 | attachments | shared                            |
 | likes       | shared                            |
-| comments    | shared                            |
+| comments    | shared, auth                      |
 | posts       | shared, auth, attachments, likes, comments |
 | profile     | shared, auth, posts               |
 | app         | shared and every feature          |
@@ -118,7 +118,7 @@ a fake instead of a network.
 | delete post | remove `["post", id]`, invalidate feed and posts, go `/` |
 | upload or delete attachment | invalidate `["post", id]` |
 | like, unlike | optimistic (section 6): patch the counts in the post page, feed and profile lists (`shared/lib/post-cache.ts`); no refetch |
-| add or delete comment | invalidate comments, `["post", id]`, `["feed"]` |
+| add or delete comment | patch `comment_count` (+1, -1, never below 0) in the post page, feed and profile lists, mark those lists stale (no refetch now), invalidate `["post", id]`; the comment itself is added to or removed from the cached `["comments", id]` pages |
 
 ## 5. Guards
 
@@ -144,6 +144,18 @@ a fake instead of a network.
   next click. A 404 says "This post no longer exists" and marks the post
   stale. One request in flight per button (a second click is ignored).
   The button is on the post page only; cards show the count.
+- **Comments:** 20 per page, oldest first, "Load more" like the feed.
+  Add: text trimmed, 1-1000 characters, nothing is sent when it is blank,
+  too long or has a NUL; one request at a time. On 201 the box empties and
+  the count goes up. If the last page is loaded the comment is appended
+  to it; if more pages exist it is not inserted (it belongs at the end)
+  and a line says "Comment added. Load more to see it." On failure the
+  typed text stays: 422 shows under the box, 429 turns the button into
+  "Wait N s", network or server errors show above the form, 404 says
+  "This post no longer exists". Delete (own comments, with a confirm
+  dialog): the comment leaves the list and the count goes down; a 404
+  means it is already gone and counts as done; 403 or another failure
+  shows the text in the dialog and the list stays as it was.
 - **Copy prompt:** in a secure context use `navigator.clipboard.writeText`.
   On plain HTTP (or if it throws): select the text in a hidden textarea
   and call `document.execCommand("copy")`. If that fails too, select the

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // Answer shapes of docs/api.md ("Objects" and "Comments").
 
-const commentSchema = z.object({
+export const commentSchema = z.object({
   id: z.number().int(),
   post_id: z.number().int(),
   author: z.object({ username: z.string() }),
