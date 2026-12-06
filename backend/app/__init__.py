@@ -3,9 +3,9 @@
 from flask import Flask
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from app.api import register_api
 from app.core.config import Settings, load_settings
 from app.core.extensions import db, migrate
+from app.routes import register_api
 
 
 def create_app(settings: Settings | None = None) -> Flask:
