@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef } from "react";
-import type { SyntheticEvent } from "react";
+import { useId } from "react";
+import { useModalDialog } from "../hooks/use-modal-dialog";
 import styles from "./ConfirmDialog.module.css";
 
 interface ConfirmDialogProps {
@@ -24,22 +24,8 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  const ref = useRef<HTMLDialogElement>(null);
+  const { ref, handleCancel } = useModalDialog(open, busy, onCancel);
   const titleId = useId();
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-
-  // Escape: let the state decide, not the browser, so it cannot close
-  // while a request is on its way
-  const handleCancel = (event: SyntheticEvent) => {
-    event.preventDefault();
-    if (!busy) onCancel();
-  };
 
   return (
     <dialog
