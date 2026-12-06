@@ -1,23 +1,20 @@
 """Request and response bodies of /api/v1/auth."""
 
 import re
-from datetime import UTC, datetime
 
 from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
-    field_serializer,
     field_validator,
 )
+
+from app.schemas.strict import StrictBody
+from app.schemas.time import UtcTime
 
 USERNAME_RE = re.compile(r"[A-Za-z0-9_]{3,30}")
 EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 EMAIL_MAX = 254
-
-
-class StrictBody(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
 
 
 class RegisterBody(StrictBody):
@@ -52,12 +49,7 @@ class UserOut(BaseModel):
     id: int
     username: str
     email: str
-    created_at: datetime
-
-    @field_serializer("created_at")
-    def _utc(self, value: datetime) -> str:
-        utc = value.astimezone(UTC).isoformat(timespec="seconds")
-        return utc.replace("+00:00", "Z")
+    created_at: UtcTime
 
 
 class AuthOut(BaseModel):

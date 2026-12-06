@@ -1,0 +1,77 @@
+"""Post reads with counts computed from the real like/comment rows."""
+
+from dataclasses import dataclass
+
+from sqlalchemy import Select, exists, func, select, tuple_
+
+from app.extensions import db
+from app.models.comment import Comment
+from app.models.like import Like
+from app.models.post import Post
+from app.models.user import User
+from app.services.cursor import Cursor, encode_cursor
+
+PAGE_SIZE = 20
+
+
+@dataclass(frozen=True)
+class PostView:
+    post: Post
+    username: str
+    like_count: int
+    comment_count: int
+    liked_by_me: bool
+
+
+@dataclass(frozen=True)
+class FeedPage:
+    items: list[PostView]
+    next_cursor: str | None
+
+
+def _count(model: type[Like] | type[Comment]) -> object:
+    query = select(func.count()).where(model.post_id == Post.id)
+    return query.scalar_subquery()
+
+
+def _views(me: int) -> Select:
+    liked = exists().where(Like.post_id == Post.id, Like.user_id == me)
+    return select(
+        Post, User.username, _count(Like), _count(Comment), liked
+    ).join(User, User.id == Post.author_id)
+
+
+def _to_view(row: tuple) -> PostView:
+    return PostView(*row)
+
+
+def get_post_view(post_id: int, me: int) -> PostView | None:
+    row = db.session.execute(_views(me).where(Post.id == post_id)).first()
+    return None if row is None else _to_view(tuple(row))
+
+
+def _after(query: Select, cursor: Cursor | None) -> Select:
+    if cursor is None:
+        return query
+    key = tuple_(Post.created_at, Post.id)
+    return query.where(key < tuple_(cursor.created_at, cursor.id))
+
+
+def _page(views: list[PostView]) -> FeedPage:
+    if len(views) <= PAGE_SIZE:
+        return FeedPage(views, None)
+    last = views[PAGE_SIZE - 1].post
+    cursor = encode_cursor(Cursor(last.created_at, last.id))
+    return FeedPage(views[:PAGE_SIZE], cursor)
+
+
+def list_posts(
+    me: int, cursor: Cursor | None, author_id: int | None = None
+) -> FeedPage:
+    """Newest first; one page plus one row to know if more exist."""
+    query = _after(_views(me), cursor)
+    if author_id is not None:
+        query = query.where(Post.author_id == author_id)
+    query = query.order_by(Post.created_at.desc(), Post.id.desc())
+    rows = db.session.execute(query.limit(PAGE_SIZE + 1)).all()
+    return _page([_to_view(tuple(row)) for row in rows])

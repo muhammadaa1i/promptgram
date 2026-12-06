@@ -12,6 +12,9 @@ class DomainError(Exception):
         self.message = message
         self.field = field
 
+    def headers(self) -> dict[str, str]:
+        return {}
+
 
 class DatabaseUnavailableError(DomainError):
     code = "db_unavailable"
@@ -41,3 +44,25 @@ class CsrfError(DomainError):
 class ConflictError(DomainError):
     code = "conflict"
     status = 409
+
+
+class ForbiddenError(DomainError):
+    code = "forbidden"
+    status = 403
+
+
+class NotFoundError(DomainError):
+    code = "not_found"
+    status = 404
+
+
+class RateLimitedError(DomainError):
+    code = "rate_limited"
+    status = 429
+
+    def __init__(self, message: str, retry_after: int) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
+
+    def headers(self) -> dict[str, str]:
+        return {"Retry-After": str(self.retry_after)}

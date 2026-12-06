@@ -1,0 +1,55 @@
+"""Create, change and delete posts; only the author may change one."""
+
+from sqlalchemy import func
+
+from app.extensions import db
+from app.models.post import Post
+from app.services.cursor import MAX_ID
+from app.services.errors import ForbiddenError, NotFoundError
+from app.services.rate_limit import enforce_limit
+
+POSTS_PER_MINUTE = 10
+
+
+def enforce_post_limit(author_id: int) -> None:
+    enforce_limit(Post.author_id, Post.created_at, author_id, POSTS_PER_MINUTE)
+
+
+def create_post(author_id: int, fields: dict[str, str | None]) -> int:
+    post = Post(author_id=author_id, **fields)
+    db.session.add(post)
+    db.session.commit()
+    return post.id
+
+
+def ensure_post_id(post_id: int) -> None:
+    if post_id > MAX_ID:
+        raise NotFoundError("Post not found")
+
+
+def load_own_post(post_id: int, user_id: int) -> Post:
+    """404 when missing, then 403 when the caller is not the author."""
+    ensure_post_id(post_id)
+    post = db.session.get(Post, post_id)
+    if post is None:
+        raise NotFoundError("Post not found")
+    if post.author_id != user_id:
+        raise ForbiddenError("Only the author may change this post")
+    return post
+
+
+def update_post(post: Post, changes: dict[str, str | None]) -> None:
+    """edited_at moves only when a value really changes."""
+    changed = {k: v for k, v in changes.items() if getattr(post, k) != v}
+    if not changed:
+        return
+    for name, value in changed.items():
+        setattr(post, name, value)
+    post.edited_at = func.now()
+    db.session.commit()
+
+
+def delete_post(post: Post) -> None:
+    """Likes and comments go with it (ON DELETE CASCADE)."""
+    db.session.delete(post)
+    db.session.commit()

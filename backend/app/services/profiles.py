@@ -1,0 +1,30 @@
+"""Public member profiles; never expose the email."""
+
+from dataclasses import dataclass
+
+from sqlalchemy import func, select
+
+from app.extensions import db
+from app.models.post import Post
+from app.models.user import User
+from app.services.errors import NotFoundError
+from app.services.users import find_by_username
+
+
+@dataclass(frozen=True)
+class Profile:
+    user: User
+    post_count: int
+
+
+def get_member(username: str) -> User:
+    user = find_by_username(username)
+    if user is None:
+        raise NotFoundError("Member not found")
+    return user
+
+
+def get_profile(username: str) -> Profile:
+    user = get_member(username)
+    query = select(func.count()).where(Post.author_id == user.id)
+    return Profile(user, db.session.scalar(query) or 0)

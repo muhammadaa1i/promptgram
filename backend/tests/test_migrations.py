@@ -19,18 +19,24 @@ def _head(app: Flask) -> str | None:
     return ScriptDirectory.from_config(config).get_current_head()
 
 
-def _has_users() -> bool:
-    return inspect(db.engine).has_table("users")
+def _has(table: str) -> bool:
+    return inspect(db.engine).has_table(table)
 
 
 def test_migrations_run_down_and_up_again(app: Flask) -> None:
     with app.app_context():
-        assert _current_revision() == _head(app) == "0002"
-        downgrade(revision="0001")
-        assert _current_revision() == "0001"
-        assert not _has_users()
+        assert _current_revision() == _head(app) == "0005"
+        for revision, gone in [
+            ("0004", "comments"),
+            ("0003", "likes"),
+            ("0002", "posts"),
+            ("0001", "users"),
+        ]:
+            downgrade(revision=revision)
+            assert _current_revision() == revision
+            assert not _has(gone)
         downgrade(revision="base")
         assert _current_revision() is None
         upgrade()
         assert _current_revision() == _head(app)
-        assert _has_users()
+        assert all(_has(t) for t in ("users", "posts", "likes", "comments"))
