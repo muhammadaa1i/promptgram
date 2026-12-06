@@ -1,7 +1,7 @@
 """One post as the feed shows it, or 404."""
 
 from app.core.errors import NotFoundError
-from app.feed.queries import PostView, get_post_view
+from app.feed.views import PostView, get_post_view
 
 
 def post_view(post_id: int, member_id: int) -> PostView:

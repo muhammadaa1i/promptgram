@@ -5,7 +5,7 @@ from collections.abc import Callable
 from app.comments.listing import CommentView, comment_view
 from app.comments.schemas import CommentCreate
 from app.comments.service import add_comment, enforce_comment_limit
-from app.posts.service import hold_post
+from app.posts.lookup import hold_post
 
 
 def add_post_comment(
