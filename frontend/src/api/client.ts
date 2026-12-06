@@ -2,10 +2,11 @@ import type { z } from "zod";
 import {
   CSRF_HEADER,
   clearCsrfToken,
+  csrfGeneration,
   getCsrfToken,
   setCsrfToken,
 } from "@/api/csrf";
-import { ApiError, networkError, toApiError } from "@/api/errors";
+import { ApiError, isAbort, networkError, toApiError } from "@/api/errors";
 import { csrfAnswerSchema } from "@/api/schemas";
 
 // The one HTTP client (docs/frontend.md section 3). The only place in the
@@ -47,12 +48,6 @@ function buildUrl(path: string, query: RequestOptions["query"]): string {
   return `${API_PREFIX}${path}${qs ? `?${qs}` : ""}`;
 }
 
-// By name, not instanceof: the DOMException class differs between realms.
-function isAbort(err: unknown, signal?: AbortSignal): boolean {
-  if (signal?.aborted) return true;
-  return err instanceof Error && err.name === "AbortError";
-}
-
 async function send(
   method: Method,
   path: string,
@@ -85,11 +80,13 @@ async function send(
 async function parseBody<S extends z.ZodType>(
   res: Response,
   schema: S,
+  signal?: AbortSignal,
 ): Promise<z.infer<S>> {
   let data: unknown;
   try {
     data = await res.json();
-  } catch {
+  } catch (err) {
+    if (isAbort(err, signal)) throw err;
     throw new ApiError(res.status, "invalid_response", "Unreadable answer");
   }
   const parsed = schema.safeParse(data);
@@ -101,18 +98,24 @@ async function parseBody<S extends z.ZodType>(
 
 let pendingToken: Promise<string> | null = null;
 
+async function fetchToken(): Promise<string> {
+  const before = csrfGeneration();
+  const res = await send("GET", "/auth/csrf", {}, null);
+  if (!res.ok) throw await toApiError(res);
+  const { csrf_token } = await parseBody(res, csrfAnswerSchema);
+  // A login, register or logout answer landed while this fetch was on its
+  // way: that token is newer, so this one must not replace it.
+  if (csrfGeneration() !== before) return getCsrfToken() ?? csrf_token;
+  setCsrfToken(csrf_token);
+  return csrf_token;
+}
+
 /** The token in memory, or one fetched now. Parallel writes share one fetch
  *  (and no caller's abort can cancel it for the others). */
 async function csrfToken(): Promise<string> {
   const known = getCsrfToken();
   if (known !== null) return known;
-  pendingToken ??= (async () => {
-    const res = await send("GET", "/auth/csrf", {}, null);
-    if (!res.ok) throw await toApiError(res);
-    const { csrf_token } = await parseBody(res, csrfAnswerSchema);
-    setCsrfToken(csrf_token);
-    return csrf_token;
-  })().finally(() => {
+  pendingToken ??= fetchToken().finally(() => {
     pendingToken = null;
   });
   return pendingToken;
@@ -124,6 +127,16 @@ function notifyIfSessionLost(path: string, error: ApiError): void {
   if (error.code === "unauthorized" && path !== "/auth/me") onUnauthorized?.();
 }
 
+/** The token for a write; a 401 on the way is a lost session like any. */
+async function tokenFor(path: string): Promise<string> {
+  try {
+    return await csrfToken();
+  } catch (err) {
+    if (err instanceof ApiError) notifyIfSessionLost(path, err);
+    throw err;
+  }
+}
+
 async function execute(
   method: Method,
   path: string,
@@ -131,17 +144,17 @@ async function execute(
 ): Promise<Response> {
   const write = WRITE_METHODS.has(method);
   const attempt = async () =>
-    send(method, path, options, write ? await csrfToken() : null);
+    send(method, path, options, write ? await tokenFor(path) : null);
 
   let res = await attempt();
   if (res.ok) return res;
-  let error = await toApiError(res);
+  let error = await toApiError(res, options.signal);
   if (write && error.code === "csrf_failed") {
     // The token is stale (new session elsewhere): get a new one, once.
     clearCsrfToken();
     res = await attempt();
     if (res.ok) return res;
-    error = await toApiError(res);
+    error = await toApiError(res, options.signal);
   }
   notifyIfSessionLost(path, error);
   throw error;
@@ -154,7 +167,8 @@ export async function request<S extends z.ZodType>(
   schema: S,
   options: RequestOptions = {},
 ): Promise<z.infer<S>> {
-  return parseBody(await execute(method, path, options), schema);
+  const res = await execute(method, path, options);
+  return parseBody(res, schema, options.signal);
 }
 
 /** Call the API where success has no body (204). */
@@ -163,5 +177,8 @@ export async function requestVoid(
   path: string,
   options: RequestOptions = {},
 ): Promise<void> {
-  await execute(method, path, options);
+  const res = await execute(method, path, options);
+  if (res.status !== 204) {
+    throw new ApiError(res.status, "invalid_response", "Unexpected answer");
+  }
 }

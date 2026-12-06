@@ -64,15 +64,26 @@ function parseRetryAfter(value: string | null): number | null {
   return Number(value);
 }
 
+// By name, not instanceof: the DOMException class differs between realms.
+export function isAbort(err: unknown, signal?: AbortSignal): boolean {
+  if (signal?.aborted) return true;
+  return err instanceof Error && err.name === "AbortError";
+}
+
 /** Build the error for a non-2xx answer; a body that is not ours (a proxy
  *  page, say) still gives a usable error from the status alone. */
-export async function toApiError(res: Response): Promise<ApiError> {
+export async function toApiError(
+  res: Response,
+  signal?: AbortSignal,
+): Promise<ApiError> {
   const retryAfter = parseRetryAfter(res.headers.get("Retry-After"));
   let body: unknown = null;
   try {
     body = await res.json();
-  } catch {
-    // not JSON: fall through to the status-based error
+  } catch (err) {
+    // a cancelled call stays cancelled; anything else that is not JSON
+    // falls through to the status-based error
+    if (isAbort(err, signal)) throw err;
   }
   const parsed = errorBodySchema.safeParse(body);
   if (!parsed.success) {
