@@ -36,6 +36,8 @@ class RegisterBody(StrictBody):
     @classmethod
     def _email(cls, value: str) -> str:
         email = value.strip().lower()
+        if "\x00" in email:
+            raise ValueError("must not contain NUL characters")
         if len(email) > EMAIL_MAX or not EMAIL_RE.fullmatch(email):
             raise ValueError("must be a valid email address")
         return email
@@ -44,6 +46,13 @@ class RegisterBody(StrictBody):
 class LoginBody(StrictBody):
     login: str = Field(min_length=1, max_length=EMAIL_MAX)
     password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("login")
+    @classmethod
+    def _login(cls, value: str) -> str:
+        if "\x00" in value:
+            raise ValueError("must not contain NUL characters")
+        return value
 
 
 class UserOut(BaseModel):
