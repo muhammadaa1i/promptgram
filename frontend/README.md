@@ -1,7 +1,8 @@
 # PromptGram frontend
 
 React 19 + Vite + TypeScript, TanStack Query. Spec: `docs/frontend.md`.
-Needs Node 22 (`nvm use`, or the Docker image).
+Needs Node 22.22.2 or newer on 22, 24.15 or newer on 24, or 26+ (jsdom 31
+sets the floor; `npm ci` refuses older ones). The Docker image has it.
 
 | Command             | Does                                                                         |
 | ------------------- | ---------------------------------------------------------------------------- |
