@@ -97,14 +97,15 @@ describe("login, register, logout", () => {
     });
   });
 
-  it("logout keeps the new token", async () => {
+  it("logout takes a 204 and drops the dead token", async () => {
     setCsrfToken("old");
     server.use(
-      http.post(`${API}/auth/logout`, () =>
-        HttpResponse.json({ csrf_token: "after-logout" }),
-      ),
+      http.post(`${API}/auth/logout`, ({ request }) => {
+        expect(request.headers.get("X-CSRF-Token")).toBe("old");
+        return new HttpResponse(null, { status: 204 });
+      }),
     );
     await logout();
-    expect(getCsrfToken()).toBe("after-logout");
+    expect(getCsrfToken()).toBeNull();
   });
 });

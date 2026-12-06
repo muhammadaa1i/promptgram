@@ -1,11 +1,7 @@
-import { request } from "@/api/client";
-import { setCsrfToken } from "@/api/csrf";
+import { request, requestVoid } from "@/api/client";
+import { clearCsrfToken, setCsrfToken } from "@/api/csrf";
 import { ApiError } from "@/api/errors";
-import {
-  csrfAnswerSchema,
-  userSchema,
-  userWithCsrfSchema,
-} from "@/api/schemas";
+import { userSchema, userWithCsrfSchema } from "@/api/schemas";
 import type { User } from "@/api/schemas";
 
 export interface LoginBody {
@@ -29,8 +25,10 @@ export async function fetchMe(): Promise<User | null> {
   }
 }
 
-// login, register and logout start a new session: the old token is dead,
-// so each stores the new one (docs/api.md, "Auth").
+// login and register start a new session: the old token is dead, so each
+// stores the new one (docs/api.md, "Auth"). Logout answers 204 with no
+// token: the old one is dropped and the client fetches a new one on its
+// next write.
 
 export async function login(body: LoginBody): Promise<User> {
   const out = await request("POST", "/auth/login", userWithCsrfSchema, {
@@ -49,6 +47,6 @@ export async function register(body: RegisterBody): Promise<User> {
 }
 
 export async function logout(): Promise<void> {
-  const out = await request("POST", "/auth/logout", csrfAnswerSchema);
-  setCsrfToken(out.csrf_token);
+  await requestVoid("POST", "/auth/logout");
+  clearCsrfToken();
 }
