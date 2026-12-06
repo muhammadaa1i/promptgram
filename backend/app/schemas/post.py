@@ -4,6 +4,7 @@ from typing import Any, Self
 
 from pydantic import BaseModel, field_validator, model_validator
 
+from app.schemas.attachment import AttachmentOut
 from app.schemas.strict import StrictBody
 from app.schemas.text import Model, Notes, Prompt, Title
 from app.schemas.time import UtcTime
@@ -57,7 +58,7 @@ class PostOut(BaseModel):
     like_count: int
     comment_count: int
     liked_by_me: bool
-    attachments: list[Any]
+    attachments: list[AttachmentOut]
 
 
 class PostPage(BaseModel):

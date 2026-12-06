@@ -1,0 +1,91 @@
+import pytest
+from flask import Flask
+from sqlalchemy import func, select
+
+from app.extensions import db
+from app.models.write_event import WriteEvent
+from tests.support.factories import make_event, make_user
+from tests.support.posts import Member, assert_error
+from tests.support.social import comment, delete_comment, new_post
+
+KIND = "comment"
+
+
+def _fill(member_id: int, seconds_ago: int, count: int = 30) -> None:
+    for _ in range(count):
+        make_event(member_id, KIND, seconds_ago=seconds_ago)
+
+
+@pytest.mark.usefixtures("ctx")
+def test_31st_comment_in_a_minute_is_429(alice: Member) -> None:
+    _fill(alice.id, seconds_ago=58)
+    res = comment(alice, new_post(alice))
+    assert_error(res, 429, "rate_limited")
+    assert 1 <= int(res.headers["Retry-After"]) <= 3
+
+
+def test_30_real_comments_then_the_31st_is_429(alice: Member) -> None:
+    post_id = new_post(alice)
+    for _ in range(30):
+        assert comment(alice, post_id).status_code == 201
+    assert_error(comment(alice, post_id), 429, "rate_limited")
+
+
+def test_deleting_comments_does_not_refund(alice: Member) -> None:
+    post_id = new_post(alice)
+    ids = [comment(alice, post_id).get_json()["id"] for _ in range(30)]
+    for comment_id in ids:
+        assert delete_comment(alice, comment_id).status_code == 204
+    assert_error(comment(alice, post_id), 429, "rate_limited")
+
+
+@pytest.mark.usefixtures("ctx")
+def test_events_older_than_a_minute_do_not_count(alice: Member) -> None:
+    _fill(alice.id, seconds_ago=61)
+    assert comment(alice, new_post(alice)).status_code == 201
+
+
+@pytest.mark.usefixtures("ctx")
+def test_other_kinds_do_not_count(alice: Member) -> None:
+    for _ in range(30):
+        make_event(alice.id, "post", seconds_ago=1)
+    assert comment(alice, new_post(alice)).status_code == 201
+
+
+@pytest.mark.usefixtures("ctx")
+def test_other_members_do_not_count(alice: Member) -> None:
+    _fill(make_user("carol"), seconds_ago=1)
+    assert comment(alice, new_post(alice)).status_code == 201
+
+
+@pytest.mark.usefixtures("ctx")
+def test_limit_comes_before_404_and_body(alice: Member) -> None:
+    _fill(alice.id, seconds_ago=1)
+    assert_error(comment(alice, 999999, ""), 429, "rate_limited")
+
+
+@pytest.mark.usefixtures("ctx")
+def test_old_events_are_pruned_on_write(app: Flask, alice: Member) -> None:
+    carol = make_user("carol")
+    _fill(alice.id, seconds_ago=120, count=3)
+    _fill(carol, seconds_ago=120, count=2)
+    make_event(alice.id, "post", seconds_ago=120)
+    comment(alice, new_post(alice))
+    rows = db.session.execute(
+        select(WriteEvent.user_id, WriteEvent.kind, func.count())
+        .group_by(WriteEvent.user_id, WriteEvent.kind)
+        .order_by(WriteEvent.user_id, WriteEvent.kind)
+    ).all()
+    assert [tuple(r) for r in rows] == [
+        (alice.id, "comment", 1),
+        (alice.id, "post", 1),
+        (carol, "comment", 2),
+    ]
+
+
+def test_failed_comment_records_no_event(app: Flask, alice: Member) -> None:
+    comment(alice, new_post(alice), "")
+    comment(alice, 999999)
+    with app.app_context():
+        count = select(func.count()).select_from(WriteEvent)
+        assert db.session.scalar(count) == 0
