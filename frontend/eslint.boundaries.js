@@ -1,5 +1,6 @@
 // Folder boundaries (docs/frontend.md section 2). The allowed edges:
-//   shared -> nothing; auth, attachments, likes, comments -> shared;
+//   shared -> nothing; auth, attachments, likes -> shared;
+//   comments -> shared, auth (who am I, for Delete on my own);
 //   posts -> shared, auth, attachments, likes, comments;
 //   profile -> shared, auth, posts;
 //   app -> every feature, through its index.ts.
@@ -18,7 +19,7 @@ const ALLOWED = {
   auth: [],
   attachments: [],
   likes: [],
-  comments: [],
+  comments: ["auth"],
   posts: ["auth", "attachments", "likes", "comments"],
   profile: ["auth", "posts"],
 };
