@@ -1,0 +1,27 @@
+import type { Post, PostPage } from "@/api/post-schemas";
+
+/** A post as docs/api.md sends it; override what a test cares about. */
+export function makePost(over: Partial<Post> = {}): Post {
+  return {
+    id: 1,
+    author: { username: "anna" },
+    title: "Summarise a paper",
+    prompt: "Summarise the text below in 3 bullets.\n\n  Keep names.",
+    model: "gpt-4o",
+    notes: null,
+    created_at: "2026-12-06T10:00:00Z",
+    edited_at: null,
+    like_count: 0,
+    comment_count: 0,
+    liked_by_me: false,
+    attachments: [],
+    ...over,
+  };
+}
+
+export function makePage(
+  items: Post[],
+  next_cursor: string | null = null,
+): PostPage {
+  return { items, next_cursor };
+}
