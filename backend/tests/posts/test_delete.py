@@ -2,8 +2,8 @@ import pytest
 from sqlalchemy import func, select
 
 from app.core.extensions import db
+from app.likes.models import Like
 from app.models.comment import Comment
-from app.models.like import Like
 from tests.support.factories import make_comment, make_like
 from tests.support.posts import BASE, Member, assert_error
 

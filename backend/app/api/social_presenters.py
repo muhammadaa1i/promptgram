@@ -2,11 +2,11 @@
 
 from typing import Any
 
+from app.likes.schemas import LikeOut
+from app.likes.service import LikeState
 from app.posts.schemas import AuthorOut
 from app.schemas.comment import CommentOut, CommentPageOut
-from app.schemas.like import LikeOut
 from app.services.comment_list import CommentPage, CommentView
-from app.services.likes import LikeState
 
 
 def like_out(state: LikeState) -> dict[str, Any]:

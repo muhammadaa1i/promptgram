@@ -3,8 +3,8 @@ from flask import Flask
 from sqlalchemy import func, select
 
 from app.core.extensions import db
+from app.likes.models import Like
 from app.models.comment import Comment
-from app.models.like import Like
 from tests.support.auth import csrf
 from tests.support.posts import BASE, Member, assert_error
 from tests.support.social import (

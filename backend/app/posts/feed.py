@@ -9,8 +9,8 @@ from app.attachments.service import attachments_by_post
 from app.auth.models import User
 from app.core.cursor import Cursor, encode_cursor
 from app.core.extensions import db
+from app.likes.models import Like
 from app.models.comment import Comment
-from app.models.like import Like
 from app.posts.models import Post
 
 PAGE_SIZE = 20
