@@ -11,9 +11,12 @@
   never refunds. The same insert removes this member's expired events
   of that kind through the `(user_id, kind, created_at)` index, so the
   table stays small without a cleanup job.
-- Scope: P5 moves comments (30/min). Posts (10/min) and uploads
-  (20/min, where deleting an attachment refunds) still count rows and
-  move to write events in P6.
+- Scope: comments (30/min, P5), posts (10/min) and uploads (20/min,
+  P6). All three count write events of their kind; the upload event
+  belongs to the uploader (always the post's author). A rejected
+  request (422, 404, or the 429 itself) records no event, so a blocked
+  member does not extend their own block. Migration 0008 dropped the
+  comments `(author_id, created_at)` index the old count used.
 - Why not soft delete: every list and count would need a filter, and
   deleted text and files would stay stored.
 - Consequences: one extra small insert per create. Still no Redis and

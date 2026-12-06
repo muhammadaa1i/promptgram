@@ -5,8 +5,8 @@ from flask.testing import FlaskClient
 from sqlalchemy import delete
 
 from app import create_app
-from app.extensions import db
-from app.models.user import User
+from app.auth.models import User
+from app.core.extensions import db
 from tests.conftest import make_settings
 from tests.support.auth import register, set_cookie_headers
 

@@ -10,3 +10,11 @@
   gap: 0.75rem;
   margin-top: 1rem;
 }
+
+@media (max-width: 40rem), (pointer: coarse) {
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
