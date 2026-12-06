@@ -25,9 +25,9 @@ def _answer(body: ErrorBody, status: int) -> tuple[Response, int]:
     return jsonify(body.to_json()), status
 
 
-def _domain(err: DomainError) -> tuple[Response, int]:
+def _domain(err: DomainError) -> tuple[Response, int, dict[str, str]]:
     body = ErrorBody(code=err.code, message=err.message, field=err.field)
-    return _answer(body, err.status)
+    return jsonify(body.to_json()), err.status, err.headers()
 
 
 def _kept_headers(err: HTTPException) -> list[tuple[str, str]]:
