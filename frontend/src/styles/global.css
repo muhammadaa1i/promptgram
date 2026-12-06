@@ -34,3 +34,24 @@ main {
   margin: 4rem auto;
   padding: 0 1rem;
 }
+
+/* phones and touch screens: buttons, text fields and the links that work
+   like buttons are at least 44 px high, so a thumb hits them */
+@media (max-width: 40rem), (pointer: coarse) {
+  button,
+  header a,
+  form a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="file"]) {
+    min-height: 2.75rem;
+  }
+
+  button {
+    justify-content: center;
+    padding-inline: 1rem;
+  }
+}

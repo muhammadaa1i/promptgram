@@ -1,0 +1,29 @@
+.picker {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 1rem;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.rejected,
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  overflow-wrap: anywhere;
+}

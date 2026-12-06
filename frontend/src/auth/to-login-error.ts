@@ -1,7 +1,6 @@
 import { ApiError } from "@/api/errors";
+import { GENERIC_MESSAGE, NETWORK_MESSAGE } from "@/lib/error-messages";
 
-export const NETWORK_MESSAGE = "Cannot reach the server. Try again.";
-export const GENERIC_MESSAGE = "Something went wrong. Try again.";
 export const BAD_LOGIN_MESSAGE = "Wrong username, email or password.";
 
 /** The one message above the login form. A wrong name and a wrong password

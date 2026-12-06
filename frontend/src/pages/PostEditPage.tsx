@@ -4,8 +4,8 @@ import { EditPostForm } from "@/components/EditPostForm";
 import { ForbiddenState } from "@/components/ForbiddenState";
 import { PostLoader } from "@/components/PostLoader";
 import { useIsAuthor } from "@/hooks/use-is-author";
-import { NotFoundPage } from "@/pages/NotFoundPage";
-import { parsePostId } from "@/routes/params";
+import { NotFoundPage } from "@/components/NotFoundPage";
+import { parsePostId } from "@/lib/route-params";
 
 export function PostEditPage() {
   const id = parsePostId(useParams()["id"]);
