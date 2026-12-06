@@ -26,7 +26,9 @@ function serveDelete(status: number, code = "internal_error") {
   server.use(
     http.get(POST, () => {
       if (log.deletes > 0) log.getsAfterDelete += 1;
-      return HttpResponse.json(makePost({ author: { username: "anna" } }));
+      return HttpResponse.json(
+        makePost({ author: { id: 1, username: "anna" } }),
+      );
     }),
     http.delete(POST, () => {
       log.deletes += 1;
@@ -48,7 +50,7 @@ describe("PostPage", () => {
     servePost(
       makePost({
         title: "Summarise a paper",
-        notes: "Works best with short papers.",
+        description: "Works best with short papers.",
         like_count: 3,
         comment_count: 1,
       }),
@@ -83,13 +85,19 @@ describe("PostPage", () => {
     expect(shown.querySelector("b, img")).toBeNull();
   });
 
-  it("marks an edited post and leaves empty notes out", async () => {
+  it("marks an edited post and leaves empty description out", async () => {
     useSession();
-    servePost(makePost({ edited_at: "2026-12-07T10:00:00Z", notes: "  " }));
+    servePost(
+      makePost({
+        edited: true,
+        updated_at: "2026-12-07T10:00:00Z",
+        description: "  ",
+      }),
+    );
     renderApp("/posts/1");
     await loaded();
     expect(body().getByText("(edited)")).toBeVisible();
-    expect(body().queryByText("Notes")).not.toBeInTheDocument();
+    expect(body().queryByText("Description")).not.toBeInTheDocument();
   });
 
   it("says the post does not exist on a 404, and keeps the URL", async () => {
@@ -134,7 +142,7 @@ describe("PostPage", () => {
             {
               id: 1,
               post_id: 1,
-              author: { username: "bo" },
+              author: { id: 2, username: "bo" },
               body: "Works well",
               created_at: "2026-12-06T10:00:00Z",
             },
@@ -183,7 +191,7 @@ describe("PostPage", () => {
 
     it("compares names without caring about case", async () => {
       useSession();
-      servePost(makePost({ author: { username: "ANNA" } }));
+      servePost(makePost({ author: { id: 1, username: "ANNA" } }));
       renderApp("/posts/1");
       await loaded();
       expect(body().getByRole("link", { name: "Edit" })).toBeVisible();
@@ -191,7 +199,7 @@ describe("PostPage", () => {
 
     it("shows neither to another member", async () => {
       useSession();
-      servePost(makePost({ author: { username: "boris" } }));
+      servePost(makePost({ author: { id: 2, username: "boris" } }));
       renderApp("/posts/1");
       await screen.findByRole("heading", { level: 1 });
       expect(body().queryByRole("link", { name: "Edit" })).toBeNull();

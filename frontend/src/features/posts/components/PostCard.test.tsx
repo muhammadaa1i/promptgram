@@ -42,12 +42,12 @@ describe("PostCard", () => {
   });
 
   it("marks an edited post", () => {
-    show({ edited_at: "2026-12-07T10:00:00Z" });
+    show({ edited: true, updated_at: "2026-12-07T10:00:00Z" });
     expect(screen.getByText("(edited)")).toBeInTheDocument();
   });
 
   it("has no edited mark for a post never edited", () => {
-    show({ edited_at: null });
+    show({ edited: false });
     expect(screen.queryByText("(edited)")).not.toBeInTheDocument();
   });
 

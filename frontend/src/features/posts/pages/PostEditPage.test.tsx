@@ -15,7 +15,7 @@ const mine = makePost({
   title: "Old title",
   prompt: "Old prompt\n  indented",
   model: "gpt-4o",
-  notes: "old notes",
+  description: "old description",
 });
 
 /** The post to load, and PATCH answers; logs every request made. */
@@ -48,7 +48,8 @@ function serve(
 }
 
 const titleBox = () => screen.getByRole("textbox", { name: "Title" });
-const notesBox = () => screen.getByRole("textbox", { name: /Notes/ });
+const descriptionBox = () =>
+  screen.getByRole("textbox", { name: /Description/ });
 const promptBox = () => screen.getByRole("textbox", { name: "Prompt" });
 const save = () => screen.getByRole("button", { name: "Save changes" });
 
@@ -70,20 +71,20 @@ describe("PostEditPage", () => {
       "Old title",
     );
     expect(promptBox()).toHaveValue("Old prompt\n  indented");
-    expect(screen.getByRole("textbox", { name: "Model" })).toHaveValue(
-      "gpt-4o",
-    );
-    expect(notesBox()).toHaveValue("old notes");
+    expect(
+      screen.getByRole("textbox", { name: "Model (optional)" }),
+    ).toHaveValue("gpt-4o");
+    expect(descriptionBox()).toHaveValue("old description");
     expect(screen.getByRole("link", { name: "Cancel" })).toHaveAttribute(
       "href",
       "/posts/1",
     );
   });
 
-  it("starts with empty notes when the post has none", async () => {
-    serve(makePost({ notes: null }));
+  it("starts with empty description when the post has none", async () => {
+    serve(makePost({ description: null }));
     await openEditor();
-    expect(notesBox()).toHaveValue("");
+    expect(descriptionBox()).toHaveValue("");
   });
 
   it("sends only the changed field and opens the post", async () => {
@@ -124,13 +125,13 @@ describe("PostEditPage", () => {
     expect(log.patches[0]).toEqual({ prompt: "Old prompt\n  indented  " });
   });
 
-  it("clears the notes with an empty string", async () => {
+  it("clears the description with an empty string", async () => {
     const log = serve(mine);
     const { user } = await openEditor();
-    await user.clear(notesBox());
+    await user.clear(descriptionBox());
     await user.click(save());
     await waitFor(() => expect(log.patches).toHaveLength(1));
-    expect(log.patches[0]).toEqual({ notes: "" });
+    expect(log.patches[0]).toEqual({ description: "" });
   });
 
   it("checks the limits before sending", async () => {
@@ -175,7 +176,7 @@ describe("PostEditPage", () => {
   });
 
   describe("somebody else's post", () => {
-    const theirs = makePost({ author: { username: "boris" } });
+    const theirs = makePost({ author: { id: 2, username: "boris" } });
 
     it("shows no form, only the 403 view with a link to the post", async () => {
       signIn();

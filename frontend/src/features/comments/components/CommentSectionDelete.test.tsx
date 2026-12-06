@@ -18,7 +18,7 @@ function stored(id: number, author: string, body: string) {
   return {
     id,
     post_id: 5,
-    author: { username: author },
+    author: { id: 2, username: author },
     body,
     created_at: "2026-12-06T10:00:00Z",
   };

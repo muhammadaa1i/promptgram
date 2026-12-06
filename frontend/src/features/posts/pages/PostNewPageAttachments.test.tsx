@@ -56,7 +56,10 @@ async function openForm() {
 
 async function fillAndPublish(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByRole("textbox", { name: "Title" }), "T");
-  await user.type(screen.getByRole("textbox", { name: "Model" }), "gpt-4o");
+  await user.type(
+    screen.getByRole("textbox", { name: "Model (optional)" }),
+    "gpt-4o",
+  );
   await user.click(screen.getByRole("textbox", { name: "Prompt" }));
   await user.paste("Do it");
   await user.click(screen.getByRole("button", { name: "Publish" }));

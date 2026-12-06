@@ -5,13 +5,14 @@ import type { Post, PostPage } from "@/features/posts/api/post-schemas";
 export function makePost(over: Partial<Post> = {}): Post {
   return {
     id: 1,
-    author: { username: "anna" },
+    author: { id: 1, username: "anna" },
     title: "Summarise a paper",
     prompt: "Summarise the text below in 3 bullets.\n\n  Keep names.",
     model: "gpt-4o",
-    notes: null,
+    description: null,
     created_at: "2026-12-06T10:00:00Z",
-    edited_at: null,
+    edited: false,
+    updated_at: "2026-12-06T10:00:00Z",
     like_count: 0,
     comment_count: 0,
     liked_by_me: false,

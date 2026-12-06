@@ -8,9 +8,9 @@ export function PostMeta({ post }: { post: Post }) {
   return (
     <p className={styles.meta}>
       <Link to={`/u/${post.author.username}`}>{post.author.username}</Link>
-      <span>{post.model}</span>
+      {post.model !== null ? <span>{post.model}</span> : null}
       <time dateTime={post.created_at}>{formatDate(post.created_at)}</time>
-      {post.edited_at !== null ? <span>(edited)</span> : null}
+      {post.edited ? <span>(edited)</span> : null}
     </p>
   );
 }

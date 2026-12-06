@@ -216,7 +216,7 @@ describe("ProfilePage", () => {
     server.use(
       http.get("/api/v1/posts", () =>
         HttpResponse.json(
-          makePage([makePost({ author: { username: "bob" } })]) as never,
+          makePage([makePost({ author: { id: 2, username: "bob" } })]) as never,
         ),
       ),
       http.get(`${USERS}/bob`, () =>

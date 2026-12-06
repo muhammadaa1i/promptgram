@@ -3,17 +3,21 @@ import { attachmentSchema } from "@/features/attachments";
 
 // Answer shapes of docs/api.md ("Objects"). Types come from the schemas.
 
-const authorSchema = z.object({ username: z.string() });
+const authorSchema = z.object({
+  id: z.number().int(),
+  username: z.string(),
+});
 
 export const postSchema = z.object({
   id: z.number().int(),
   author: authorSchema,
   title: z.string(),
   prompt: z.string(),
-  model: z.string(),
-  notes: z.string().nullable(),
+  model: z.string().nullable(),
+  description: z.string().nullable(),
+  edited: z.boolean(),
   created_at: z.string(),
-  edited_at: z.string().nullable(),
+  updated_at: z.string(),
   like_count: z.number().int(),
   comment_count: z.number().int(),
   liked_by_me: z.boolean(),

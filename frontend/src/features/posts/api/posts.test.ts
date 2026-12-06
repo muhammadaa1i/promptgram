@@ -80,7 +80,7 @@ describe("writes", () => {
         return HttpResponse.json(makePost({ id: 2 }), { status: 201 });
       }),
     );
-    const body = { title: " t ", prompt: "  p\n", model: "m", notes: "" };
+    const body = { title: " t ", prompt: "  p\n", model: "m", description: "" };
     expect((await createPost(body)).id).toBe(2);
     expect(sent).toEqual(body);
   });

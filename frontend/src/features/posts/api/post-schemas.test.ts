@@ -3,14 +3,15 @@ import { postPageSchema, postSchema } from "./post-schemas";
 import { makePage, makePost } from "@/test/post-fixtures";
 
 describe("post schemas", () => {
-  it("parses a post, with null notes and edited_at", () => {
+  it("parses a post, with no description and not edited", () => {
     expect(postSchema.parse(makePost())).toEqual(makePost());
   });
 
-  it("parses a post with notes, an edit time and an attachment", () => {
+  it("parses a post with a description, an edit and an attachment", () => {
     const post = makePost({
-      notes: "temp 0.2",
-      edited_at: "2026-12-07T08:00:00Z",
+      description: "temp 0.2",
+      edited: true,
+      updated_at: "2026-12-07T08:00:00Z",
       attachments: [
         {
           id: 3,
@@ -25,6 +26,11 @@ describe("post schemas", () => {
       ],
     });
     expect(postSchema.parse(post)).toEqual(post);
+  });
+
+  it("parses a post without a model", () => {
+    const post = makePost({ model: null });
+    expect(postSchema.parse(post).model).toBeNull();
   });
 
   it("rejects a wrong shape", () => {

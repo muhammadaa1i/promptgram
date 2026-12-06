@@ -7,7 +7,7 @@ import { PostAttachments } from "@/features/attachments";
 import { CommentSection } from "@/features/comments";
 import { LikeButton } from "@/features/likes";
 import { PostMeta } from "./PostMeta";
-import { PostNotes } from "./PostNotes";
+import { PostDescription } from "./PostDescription";
 import { PostPrompt } from "./PostPrompt";
 import styles from "./PostView.module.css";
 
@@ -25,7 +25,7 @@ export function PostView({ post, isAuthor }: PostViewProps) {
         <h1 className={styles.title}>{post.title}</h1>
         <PostMeta post={post} />
         <PostPrompt text={post.prompt} target={prompt} />
-        <PostNotes notes={post.notes} />
+        <PostDescription description={post.description} />
         <PostAttachments attachments={post.attachments} canDelete={isAuthor} />
         <PostCounts likes={post.like_count} comments={post.comment_count} />
         <div className={styles.actions}>

@@ -6,13 +6,13 @@ const post = makePost({
   title: "Title",
   prompt: "  keep\n  spaces",
   model: "gpt-4o",
-  notes: "n",
+  description: "n",
 });
 const same = {
   title: "Title",
   prompt: "  keep\n  spaces",
   model: "gpt-4o",
-  notes: "n",
+  description: "n",
 };
 
 describe("editPatch", () => {
@@ -24,9 +24,11 @@ describe("editPatch", () => {
     expect(editPatch(post, { ...same, title: "New" })).toEqual({
       title: "New",
     });
-    expect(editPatch(post, { ...same, model: "claude", notes: "m" })).toEqual({
+    expect(
+      editPatch(post, { ...same, model: "claude", description: "m" }),
+    ).toEqual({
       model: "claude",
-      notes: "m",
+      description: "m",
     });
   });
 
@@ -41,49 +43,74 @@ describe("editPatch", () => {
     expect(patch).toEqual({ prompt: "keep\n  spaces" });
   });
 
-  it("sends an empty string to clear notes", () => {
-    expect(editPatch(post, { ...same, notes: "" })).toEqual({ notes: "" });
-    expect(editPatch(post, { ...same, notes: "  \n" })).toEqual({ notes: "" });
+  it("sends an empty string to clear description", () => {
+    expect(editPatch(post, { ...same, description: "" })).toEqual({
+      description: "",
+    });
+    expect(editPatch(post, { ...same, description: "  \n" })).toEqual({
+      description: "",
+    });
   });
 
-  it("treats blank notes on a post without notes as no change", () => {
-    const bare = makePost({ ...post, notes: null });
-    expect(editPatch(bare, { ...same, notes: "" })).toEqual({});
-    expect(editPatch(bare, { ...same, notes: "   " })).toEqual({});
+  it("treats blank description on a post without description as no change", () => {
+    const bare = makePost({ ...post, description: null });
+    expect(editPatch(bare, { ...same, description: "" })).toEqual({});
+    expect(editPatch(bare, { ...same, description: "   " })).toEqual({});
   });
 
-  it("sends notes as typed when it has text", () => {
-    const bare = makePost({ ...post, notes: null });
-    expect(editPatch(bare, { ...same, notes: " hi " })).toEqual({
-      notes: " hi ",
+  it("sends description as typed when it has text", () => {
+    const bare = makePost({ ...post, description: null });
+    expect(editPatch(bare, { ...same, description: " hi " })).toEqual({
+      description: " hi ",
     });
   });
 });
 
+describe("editPatch model", () => {
+  it("sends an empty string to clear the model", () => {
+    expect(editPatch(post, { ...same, model: "" })).toEqual({ model: "" });
+  });
+
+  it("treats a blank model on a post without one as no change", () => {
+    const bare = makePost({ ...post, model: null });
+    expect(editPatch(bare, { ...same, model: " " })).toEqual({});
+  });
+});
+
 describe("createBody", () => {
-  it("leaves notes out when none were typed", () => {
-    const body = createBody({ title: "T", prompt: "P", model: "M", notes: "" });
+  it("leaves a blank model out", () => {
+    const body = createBody({ ...same, model: " " });
+    expect("model" in body).toBe(false);
+  });
+
+  it("leaves description out when none were typed", () => {
+    const body = createBody({
+      title: "T",
+      prompt: "P",
+      model: "M",
+      description: "",
+    });
     expect(body).toEqual({ title: "T", prompt: "P", model: "M" });
-    expect("notes" in body).toBe(false);
+    expect("description" in body).toBe(false);
   });
 
-  it("leaves blank notes out too", () => {
+  it("leaves blank description out too", () => {
     const body = createBody({
       title: "T",
       prompt: "P",
       model: "M",
-      notes: " \n",
+      description: " \n",
     });
-    expect("notes" in body).toBe(false);
+    expect("description" in body).toBe(false);
   });
 
-  it("sends notes as typed", () => {
+  it("sends description as typed", () => {
     const body = createBody({
       title: "T",
       prompt: "P",
       model: "M",
-      notes: " n",
+      description: " n",
     });
-    expect(body.notes).toBe(" n");
+    expect(body.description).toBe(" n");
   });
 });
