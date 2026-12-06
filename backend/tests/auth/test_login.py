@@ -62,3 +62,13 @@ def test_login_starts_a_new_session(client: FlaskClient) -> None:
     stale = post(client, "logout", token=before)
     assert stale.status_code == 403
     assert post(client, "logout", token=after).status_code == 204
+
+
+@pytest.mark.parametrize("login_as", ["a\x00b", "alice\x00@x.io"])
+def test_nul_in_login_is_422_not_500(
+    client: FlaskClient, login_as: str
+) -> None:
+    res = login(client, login_as, PASSWORD)
+    assert res.status_code == 422
+    assert res.get_json()["code"] == "validation_error"
+    assert res.get_json()["field"] == "login"

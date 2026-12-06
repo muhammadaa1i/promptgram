@@ -1,3 +1,4 @@
+import pytest
 from flask import Flask, abort
 from flask.testing import FlaskClient
 
@@ -16,6 +17,8 @@ def test_wrong_method_is_405_json(client: FlaskClient) -> None:
     res = client.post("/api/health")
     assert res.status_code == 405
     assert res.get_json()["code"] == "method_not_allowed"
+    assert "GET" in res.headers["Allow"]
+    assert res.mimetype == "application/json"
 
 
 def _app_with_broken_routes(database_url: str) -> Flask:
@@ -29,7 +32,30 @@ def _app_with_broken_routes(database_url: str) -> Flask:
     def teapot() -> str:
         abort(418)
 
+    @app.get("/abort/<int:status>")
+    def aborts(status: int) -> str:
+        abort(status)
+
     return app
+
+
+@pytest.mark.parametrize(
+    ("status", "code"),
+    [
+        (401, "unauthorized"),
+        (403, "forbidden"),
+        (409, "conflict"),
+        (422, "validation_error"),
+        (429, "rate_limited"),
+    ],
+)
+def test_abort_uses_the_documented_code(
+    database_url: str, status: int, code: str
+) -> None:
+    app = _app_with_broken_routes(database_url)
+    res = app.test_client().get(f"/abort/{status}")
+    assert res.status_code == status
+    assert res.get_json()["code"] == code
 
 
 def test_unexpected_error_is_500_without_details(database_url: str) -> None:

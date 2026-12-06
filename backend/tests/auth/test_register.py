@@ -88,6 +88,11 @@ def test_bad_email_is_422(client: FlaskClient, email: str) -> None:
     _error(register(client, email=email), 422, "validation_error", "email")
 
 
+def test_nul_in_email_is_422_not_500(client: FlaskClient) -> None:
+    res = register(client, email="a\x00b@x.io")
+    _error(res, 422, "validation_error", "email")
+
+
 def test_email_of_254_chars_is_accepted(client: FlaskClient) -> None:
     email = "a" * 245 + "@x.io.uzb"
     assert len(email) == 254

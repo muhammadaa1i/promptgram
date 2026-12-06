@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 MIN_SECRET_LENGTH = 32
+PLACEHOLDER_MARK = "change-me"
 SESSION_LIFETIME = timedelta(days=7)
 SESSION_COOKIE = "pg_session"
 TRUE_WORDS = {"1", "true", "yes"}
@@ -32,6 +33,8 @@ class Settings:
             raise ConfigError(
                 f"SECRET_KEY must be at least {MIN_SECRET_LENGTH} chars"
             )
+        if PLACEHOLDER_MARK in self.secret_key:
+            raise ConfigError("SECRET_KEY is the .env.example placeholder")
 
     def flask_config(self) -> dict[str, Any]:
         return {
@@ -42,7 +45,6 @@ class Settings:
                 "connect_args": {"connect_timeout": 3},
             },
             "COMMIT_SHA": self.commit_sha,
-            "JSON_SORT_KEYS": False,
             **self._session_config(),
         }
 
