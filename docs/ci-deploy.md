@@ -1,7 +1,7 @@
 # CI and deploy
 
-Status: dev, e2e and CI are planned for P1. **Deploy is BLOCKED** until the
-user has SPM server access.
+Status: dev, e2e and CI are planned for P1. The user has server access;
+the deploy job needs the secrets listed under "Secrets set by the user".
 
 ## Three stacks, one recipe
 
@@ -17,7 +17,7 @@ Prod rules (`deploy/compose.yaml`):
 - Images from GHCR, tagged by commit SHA (never `latest`).
 - Services web (nginx), api (gunicorn), db (Postgres 18).
 - Named volumes `pgdata` and `uploads`.
-- Only web is published, on the port given in `.env` (default 8100).
+- Only web is published, on the port given in `.env` (default 11011).
 - Health checks on all three; `restart: unless-stopped`; memory/cpu limits.
 - `.env` is read from the server, never from the image.
 
@@ -66,16 +66,16 @@ compatible for one release.
 
 - The real `.env` lives only on the server. The repo has `.env.example`
   with names and no values.
-- The SSH private key is a secret of the GitHub environment `production`,
-  set by the USER. Environment protection can require approval.
-- Also set by the user: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`.
 - No secret is ever committed or printed in logs.
 
-## BLOCKED until server access
+## Secrets set by the user
 
-Needs from the user: server host and user, a deploy SSH key pair, Docker
-and Compose on the server, a free port (default 8100), and a place for
-`.env`. Until then CI and e2e run; the deploy job is not added.
+In the GitHub environment `production` (it can require approval):
+- `SSH_PRIVATE_KEY`: deploy key, its public half is on the server.
+- `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`: where `deploy.sh` runs.
+
+On the server: Docker and Compose, port 11011 free (`WEB_PORT`), and the
+real `.env` in `DEPLOY_PATH`. The deploy job is added once these are set.
 
 ADRs: [0030](decisions/0030-images-tagged-by-commit-sha.md),
 [0031](decisions/0031-no-down-migrations-on-rollback.md).
