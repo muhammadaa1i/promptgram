@@ -1,4 +1,4 @@
-import styles from "./PostSkeleton.module.css";
+import styles from "@/features/posts/components/PostSkeleton.module.css";
 
 /** Grey shapes while a profile loads (the posts have their own skeleton). */
 export function ProfileSkeleton() {

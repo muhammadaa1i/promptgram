@@ -1,6 +1,6 @@
 import { LoadMoreButton } from "@/shared/components/LoadMoreButton";
-import { PostCardList } from "@/components/PostCardList";
-import { PostSkeleton } from "@/components/PostSkeleton";
+import { PostCardList } from "@/features/posts";
+import { PostSkeleton } from "@/features/posts";
 import { ProfilePostsError } from "@/components/ProfilePostsError";
 import { loadMoreState } from "@/shared/lib/load-more-state";
 import { useUserPosts } from "@/hooks/use-user-posts";

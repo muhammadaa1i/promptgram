@@ -1,7 +1,7 @@
 import { request } from "@/shared/api/client";
-import { postPageSchema } from "@/api/post-schemas";
+import { postPageSchema } from "@/features/posts";
 import { profileSchema } from "@/api/profile-schema";
-import type { PostPage } from "@/api/post-schemas";
+import type { PostListPage } from "@/features/posts";
 import type { Profile } from "@/api/profile-schema";
 
 const userPath = (username: string) => `/users/${encodeURIComponent(username)}`;
@@ -20,7 +20,7 @@ export function listUserPosts(
   username: string,
   cursor?: string,
   signal?: AbortSignal,
-): Promise<PostPage> {
+): Promise<PostListPage> {
   return request("GET", `${userPath(username)}/posts`, postPageSchema, {
     query: { cursor },
     ...(signal ? { signal } : {}),

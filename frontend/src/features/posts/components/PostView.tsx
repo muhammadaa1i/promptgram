@@ -1,0 +1,38 @@
+import { useRef } from "react";
+import type { Post } from "../api/post-schemas";
+import { AuthorActions } from "./AuthorActions";
+import { CopyButton } from "./CopyButton";
+import { PostCounts } from "./PostCounts";
+import { PostAttachments } from "@/features/attachments";
+import { PostMeta } from "./PostMeta";
+import { PostNotes } from "./PostNotes";
+import { PostPrompt } from "./PostPrompt";
+import styles from "./PostView.module.css";
+
+interface PostViewProps {
+  post: Post;
+  isAuthor: boolean;
+}
+
+/** One whole post: text only, never markup. */
+export function PostView({ post, isAuthor }: PostViewProps) {
+  const prompt = useRef<HTMLDivElement>(null);
+  return (
+    <main>
+      <article>
+        <h1 className={styles.title}>{post.title}</h1>
+        <PostMeta post={post} />
+        <PostPrompt text={post.prompt} target={prompt} />
+        <PostNotes notes={post.notes} />
+        <PostAttachments attachments={post.attachments} canDelete={isAuthor} />
+        <PostCounts likes={post.like_count} comments={post.comment_count} />
+        <div className={styles.actions}>
+          <CopyButton text={post.prompt} target={prompt} />
+          {isAuthor ? (
+            <AuthorActions id={post.id} author={post.author.username} />
+          ) : null}
+        </div>
+      </article>
+    </main>
+  );
+}

@@ -1,5 +1,5 @@
 import type { Attachment } from "@/features/attachments/api/attachment-schema";
-import type { Post, PostPage } from "@/api/post-schemas";
+import type { Post, PostPage } from "@/features/posts/api/post-schemas";
 
 /** A post as docs/api.md sends it; override what a test cares about. */
 export function makePost(over: Partial<Post> = {}): Post {

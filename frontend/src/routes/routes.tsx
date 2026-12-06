@@ -3,12 +3,12 @@ import { RequireMember } from "@/features/auth";
 import { SessionWatcher } from "@/features/auth";
 import { VisitorsOnly } from "@/features/auth";
 import { AppLayout } from "@/components/AppLayout";
-import { FeedPage } from "@/pages/FeedPage";
+import { FeedPage } from "@/features/posts";
 import { LoginPage } from "@/features/auth";
 import { NotFoundPage } from "@/shared/components/NotFoundPage";
-import { PostEditPage } from "@/pages/PostEditPage";
-import { PostNewPage } from "@/pages/PostNewPage";
-import { PostPage } from "@/pages/PostPage";
+import { PostEditPage } from "@/features/posts";
+import { PostNewPage } from "@/features/posts";
+import { PostPage } from "@/features/posts";
 import { ProfilePage } from "@/pages/ProfilePage";
 import { RegisterPage } from "@/features/auth";
 
