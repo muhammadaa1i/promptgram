@@ -2,10 +2,10 @@ import pytest
 from flask import Flask
 from sqlalchemy import func, select
 
-from app.extensions import db
-from app.models.write_event import WriteEvent
-from tests.support.factories import make_event, make_user
-from tests.support.posts import Member, assert_error
+from app.core.extensions import db
+from app.core.limits.write_event import WriteEvent
+from tests.support.factories import count_events, make_event, make_user
+from tests.support.posts import Member, assert_error, assert_field
 from tests.support.social import comment, delete_comment, new_post
 
 KIND = "comment"
@@ -47,9 +47,11 @@ def test_events_older_than_a_minute_do_not_count(alice: Member) -> None:
 
 @pytest.mark.usefixtures("ctx")
 def test_other_kinds_do_not_count(alice: Member) -> None:
-    for _ in range(30):
-        make_event(alice.id, "post", seconds_ago=1)
-    assert comment(alice, new_post(alice)).status_code == 201
+    post_id = new_post(alice)
+    for kind in ("post", "upload"):
+        for _ in range(30):
+            make_event(alice.id, kind, seconds_ago=1)
+    assert comment(alice, post_id).status_code == 201
 
 
 @pytest.mark.usefixtures("ctx")
@@ -83,9 +85,17 @@ def test_old_events_are_pruned_on_write(app: Flask, alice: Member) -> None:
     ]
 
 
-def test_failed_comment_records_no_event(app: Flask, alice: Member) -> None:
-    comment(alice, new_post(alice), "")
-    comment(alice, 999999)
-    with app.app_context():
-        count = select(func.count()).select_from(WriteEvent)
-        assert db.session.scalar(count) == 0
+@pytest.mark.usefixtures("ctx")
+def test_rejected_comments_record_no_event(alice: Member) -> None:
+    assert_field(comment(alice, new_post(alice), ""), "body")
+    assert_error(comment(alice, 999999), 404, "not_found")
+    assert count_events(alice.id, KIND) == 0
+
+
+@pytest.mark.usefixtures("ctx")
+def test_a_429_records_no_event(alice: Member) -> None:
+    _fill(alice.id, seconds_ago=58)
+    post_id = new_post(alice)
+    for _ in range(3):
+        assert_error(comment(alice, post_id), 429, "rate_limited")
+    assert count_events(alice.id, KIND) == 30

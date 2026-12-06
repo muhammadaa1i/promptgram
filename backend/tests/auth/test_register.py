@@ -6,8 +6,8 @@ from flask import Flask
 from flask.testing import FlaskClient
 from sqlalchemy import select
 
-from app.extensions import db
-from app.models.user import User
+from app.auth.models import User
+from app.core.extensions import db
 from tests.support.auth import (
     PASSWORD,
     post,
@@ -66,7 +66,7 @@ def test_race_past_the_precheck_is_still_409(
     client: FlaskClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     register(client)
-    monkeypatch.setattr("app.services.users._ensure_free", lambda *_: None)
+    monkeypatch.setattr("app.auth.service._ensure_free", lambda *_: None)
     _error(register(client, email="new@x.io"), 409, "conflict", "username")
     res = register(client, username="bob")
     _error(res, 409, "conflict", "email")
