@@ -1,14 +1,20 @@
 import { useParams } from "react-router";
-import { parsePostId } from "@/routes/params";
+import type { Post } from "@/api/post-schemas";
+import { PostLoader } from "@/components/PostLoader";
+import { PostView } from "@/components/PostView";
+import { useIsAuthor } from "@/hooks/use-is-author";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { parsePostId } from "@/routes/params";
 
-// Placeholder: the real screen arrives with its feature task.
 export function PostPage() {
   const id = parsePostId(useParams()["id"]);
   if (id === null) return <NotFoundPage />;
   return (
-    <main>
-      <h1>Post {id}</h1>
-    </main>
+    <PostLoader id={id}>{(post) => <OwnedPostView post={post} />}</PostLoader>
   );
+}
+
+function OwnedPostView({ post }: { post: Post }) {
+  const isAuthor = useIsAuthor(post.author.username);
+  return <PostView post={post} isAuthor={isAuthor} />;
 }
