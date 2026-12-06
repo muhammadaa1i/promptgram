@@ -161,6 +161,19 @@ describe("PostEditPage attachments", () => {
       expect(body().queryByText("empty.png is empty")).toBeNull();
     });
 
+    it("forgets an old refusal when a file is removed", async () => {
+      signIn();
+      allowWrites();
+      serve([], () => failWith(500, "internal_error"));
+      const user = await openEditor();
+      await user.upload(picker(), [png("a.png"), png("empty.png", 0)]);
+      await body().findByText("empty.png is empty");
+      await user.click(
+        await body().findByRole("button", { name: "Remove a.png" }),
+      );
+      expect(body().queryByText("empty.png is empty")).toBeNull();
+    });
+
     it("takes only the files that fit under the limit of 4", async () => {
       signIn();
       allowWrites();

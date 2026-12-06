@@ -109,6 +109,9 @@ export function useUploadQueue(postId: number | null, onPost: number) {
     addFiles,
     cancel: (key: number) => aborts.current.get(key)?.abort(),
     retry: (key: number) => dispatch({ type: "retry", key }),
-    remove: (key: number) => dispatch({ type: "remove", key }),
+    remove: (key: number) => {
+      setRejected([]);
+      dispatch({ type: "remove", key });
+    },
   };
 }
