@@ -19,13 +19,13 @@ class Upload:
 
 
 def _bad(message: str) -> BodyError:
-    return BodyError(f"file: {message}", field="file")
+    return BodyError(message, field="file")
 
 
 def _one_file() -> FileStorage:
     files = request.files.getlist("file")
     if len(files) != 1:
-        raise _bad("send exactly one file in the field `file`")
+        raise _bad("Send exactly one file in the field `file`.")
     return files[0]
 
 
@@ -34,9 +34,9 @@ def clean_name(raw: str) -> str:
     printable = "".join(ch for ch in raw if ch.isprintable())
     name = printable.replace("\\", "/").rsplit("/", 1)[-1].strip()
     if not name:
-        raise _bad("needs a file name")
+        raise _bad("Needs a file name.")
     if len(name) > MAX_NAME:
-        raise _bad(f"name must be at most {MAX_NAME} characters")
+        raise _bad(f"Name must be at most {MAX_NAME} characters.")
     return name
 
 
@@ -50,9 +50,9 @@ def _read_capped(file: FileStorage) -> bytes:
             break
         data += chunk
     if len(data) > limit:
-        raise _bad(f"must be at most {limit // MIB} MB")
+        raise _bad(f"Must be at most {limit // MIB} MB.")
     if not data:
-        raise _bad("must not be empty")
+        raise _bad("Must not be empty.")
     return bytes(data)
 
 

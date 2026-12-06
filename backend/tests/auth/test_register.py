@@ -29,7 +29,10 @@ def _error(res, status: int, code: str, field: str) -> None:
     error = error_of(res)
     assert error["code"] == code
     assert list(error["fields"]) == [field]
-    assert error["message"].startswith(f"{field}:")
+    text = error["fields"][field]
+    assert text[:1].isupper() and text.endswith("."), text
+    summary = "Some fields are not valid." if status == 422 else text
+    assert error["message"] == summary
 
 
 @pytest.mark.parametrize("name", ["abc", "a" * 30, "a_B_9", "___"])
@@ -50,6 +53,11 @@ def test_same_username_other_case_is_409(client: FlaskClient) -> None:
     register(client, username="alice")
     res = register(client, username="ALICE", email="other@x.io")
     _error(res, 409, "conflict", "username")
+    assert error_of(res) == {
+        "code": "conflict",
+        "message": "Username is already taken.",
+        "fields": {"username": "Username is already taken."},
+    }
 
 
 def test_same_email_other_case_is_409(client: FlaskClient) -> None:

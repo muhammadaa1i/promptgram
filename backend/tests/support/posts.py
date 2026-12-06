@@ -55,4 +55,6 @@ def error_of(res: TestResponse) -> dict[str, Any]:
 
 def assert_field(res: TestResponse, field: str) -> None:
     assert_error(res, 422, "validation_error")
-    assert list(error_of(res)["fields"]) == [field]
+    error = error_of(res)
+    assert error["message"] == "Some fields are not valid."
+    assert list(error["fields"]) == [field]

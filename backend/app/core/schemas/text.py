@@ -7,10 +7,10 @@ from pydantic import AfterValidator
 
 def _check(value: str, max_len: int) -> str:
     if "\x00" in value:
-        raise ValueError("must not contain NUL characters")
+        raise ValueError("Must not contain NUL characters.")
     trimmed = value.strip()
     if not 1 <= len(trimmed) <= max_len:
-        raise ValueError(f"must be 1-{max_len} characters")
+        raise ValueError(f"Must be 1 to {max_len} characters.")
     return trimmed
 
 

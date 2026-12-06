@@ -20,7 +20,7 @@ class RegisterBody(StrictBody):
     @classmethod
     def _username(cls, value: str) -> str:
         if not USERNAME_RE.fullmatch(value):
-            raise ValueError("must be 3-30 letters, digits or _")
+            raise ValueError("Must be 3 to 30 letters, digits or _.")
         return value
 
     @field_validator("email")
@@ -28,9 +28,9 @@ class RegisterBody(StrictBody):
     def _email(cls, value: str) -> str:
         email = value.strip().lower()
         if "\x00" in email:
-            raise ValueError("must not contain NUL characters")
+            raise ValueError("Must not contain NUL characters.")
         if len(email) > EMAIL_MAX or not EMAIL_RE.fullmatch(email):
-            raise ValueError("must be a valid email address")
+            raise ValueError("Must be a valid email address.")
         return email
 
 
@@ -42,5 +42,5 @@ class LoginBody(StrictBody):
     @classmethod
     def _identifier(cls, value: str) -> str:
         if "\x00" in value:
-            raise ValueError("must not contain NUL characters")
+            raise ValueError("Must not contain NUL characters.")
         return value

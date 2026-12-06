@@ -26,14 +26,15 @@ def _answer(body: ErrorBody, status: int) -> tuple[Response, int]:
 
 
 def _fields(err: DomainError) -> dict[str, str] | None:
-    """`{"title": "must be 1-120 characters"}` from "title: must ..."."""
+    """`{"title": "Must be 1 to 120 characters."}` for a field error."""
     if err.field is None:
         return None
-    return {err.field: err.message.removeprefix(f"{err.field}: ")}
+    return {err.field: err.message}
 
 
 def _domain(err: DomainError) -> tuple[Response, int, dict[str, str]]:
-    body = error_body(err.code, err.message, _fields(err))
+    message = err.summary or err.message
+    body = error_body(err.code, message, _fields(err))
     return jsonify(body.to_json()), err.status, err.headers()
 
 

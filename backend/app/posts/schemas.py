@@ -27,13 +27,13 @@ class PostPatch(StrictBody):
     @classmethod
     def _not_null(cls, value: Any) -> Any:
         if value is None:
-            raise ValueError("must not be null")
+            raise ValueError("Must not be empty.")
         return value
 
     @model_validator(mode="after")
     def _not_empty(self) -> Self:
         if not self.model_fields_set:
-            raise ValueError("give at least one field")
+            raise ValueError("Give at least one field.")
         return self
 
     def changes(self) -> dict[str, str | None]:

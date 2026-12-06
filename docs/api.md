@@ -10,9 +10,19 @@ The React app is the only client. Field limits come from
   (`2026-12-06T10:00:00Z`), ids are integers.
 - Errors always look like
   `{"error": {"code": "...", "message": "...", "fields": {...}}}`.
-  `fields` maps the input name to its message
-  (`{"username": "is already taken"}`) and is only present on 409 and
-  422, so the form can mark the input.
+  `fields` maps the input name to one sentence
+  (`{"title": "Must be 1 to 120 characters."}`) and is only present on
+  409 and 422, so the form can mark the input. On 422 `message` is
+  always `Some fields are not valid.`; on 409 it is the same sentence
+  as in `fields` (`Username is already taken.`).
+- Field texts: `This field is required.`, `This field is not
+  allowed.`, `Must be text.`, `Must be 1 to N characters.`,
+  `Must be at least N characters.`, `Must be at most N characters.`,
+  `Must not contain NUL characters.`, `Must not be empty.`,
+  `Must be a valid email address.`,
+  `Must be 3 to 30 letters, digits or _.`,
+  `Give at least one field.` (`body`), `Must be a JSON object.`
+  (`body`), `Not a valid page cursor.` (`cursor`).
 - Unknown keys in a body are rejected (422). A body that is not a JSON
   object (bad JSON, an array) -> 422 with `fields.body`. A NUL
   character in any text field -> 422.
@@ -45,7 +55,7 @@ The React app is the only client. Field limits come from
 
 422 `fields` keys for files: `file` (missing, empty, two files, no
 name or a name over 255 chars, over `MAX_UPLOAD_MB` (default 5 MB),
-blocked type, 5th attachment); for paging: `cursor`. The message says
+blocked type, 5th attachment); for paging: `cursor`. The text says
 which case. The 413 cap is the file limit + 64 KiB (5.06 MB default).
 A JSON body over 1 MB, or an upload body over 5 MB + 64 KB (the file
 plus form overhead), is cut off before parsing with 413. In front of
