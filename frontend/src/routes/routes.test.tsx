@@ -1,29 +1,35 @@
-import { render, screen } from "@testing-library/react";
-import { createMemoryRouter, RouterProvider } from "react-router";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { routes } from "@/routes/routes";
+import { useSession } from "@/test/handlers";
+import { renderApp } from "@/test/render";
 
-function open(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
-}
-
-function heading() {
-  return screen.getByRole("heading", { level: 1 }).textContent;
+async function heading() {
+  return (await screen.findByRole("heading", { level: 1 })).textContent;
 }
 
 describe("routes", () => {
+  it("/login and /register are for visitors", async () => {
+    useSession(null);
+    renderApp("/login");
+    expect(await heading()).toBe("Log in");
+  });
+
+  it("/register shows its screen to a visitor", async () => {
+    useSession(null);
+    renderApp("/register");
+    expect(await heading()).toBe("Register");
+  });
+
   it.each([
-    ["/login", "Log in"],
-    ["/register", "Register"],
     ["/", "Feed"],
     ["/posts/new", "New post"],
     ["/posts/7", "Post 7"],
     ["/posts/7/edit", "Edit post 7"],
     ["/u/anna_1", "anna_1"],
-  ])("%s shows its screen", (path, title) => {
-    open(path);
-    expect(heading()).toBe(title);
+  ])("%s shows its screen to a member", async (path, title) => {
+    useSession();
+    renderApp(path);
+    expect(await heading()).toBe(title);
   });
 
   it.each([
@@ -36,9 +42,10 @@ describe("routes", () => {
     "/posts/abc/edit",
     "/u/ab",
     "/u/bad-name",
-  ])("%s shows the not found screen", (path) => {
-    open(path);
-    expect(heading()).toBe("Page not found");
+  ])("%s shows the not found screen", async (path) => {
+    useSession();
+    renderApp(path);
+    expect(await heading()).toBe("Page not found");
     expect(screen.getByRole("link", { name: /feed/i })).toHaveAttribute(
       "href",
       "/",
