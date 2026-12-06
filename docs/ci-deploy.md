@@ -78,4 +78,5 @@ On the server: Docker and Compose, port 11011 free (`WEB_PORT`), and the
 real `.env` in `DEPLOY_PATH`. The deploy job is added once these are set.
 
 ADRs: [0030](decisions/0030-images-tagged-by-commit-sha.md),
-[0031](decisions/0031-no-down-migrations-on-rollback.md).
+[0031](decisions/0031-no-down-migrations-on-rollback.md),
+[0032](decisions/0032-deploy-by-ssh-push.md).
