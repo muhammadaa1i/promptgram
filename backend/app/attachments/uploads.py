@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from flask import request
 from werkzeug.datastructures import FileStorage
 
+from app.attachments.models import MAX_SIZE
 from app.core.errors import BodyError
-from app.models.attachment import MAX_SIZE
 
 CHUNK = 64 * 1024
 MAX_NAME = 255

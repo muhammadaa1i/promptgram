@@ -3,7 +3,7 @@ so the name cleaner is checked directly."""
 
 import pytest
 
-from app.api.uploads import clean_name
+from app.attachments.uploads import clean_name
 from app.core.errors import BodyError
 
 

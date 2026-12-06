@@ -2,13 +2,13 @@
 
 from sqlalchemy import func, select
 
+from app.attachments.service import stored_names_of
 from app.core import storage
 from app.core.cursor import MAX_ID
 from app.core.errors import ForbiddenError, NotFoundError
 from app.core.extensions import db
 from app.core.limits.write_events import enforce_event_limit, record_event
 from app.posts.models import Post
-from app.services.attachments import stored_names_of
 
 POSTS_PER_MINUTE = 10
 

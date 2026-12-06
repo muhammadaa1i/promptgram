@@ -4,14 +4,14 @@ from collections import defaultdict
 
 from sqlalchemy import func, select
 
+from app.attachments.media_types import MediaType, sniff
+from app.attachments.models import Attachment
 from app.core import storage
 from app.core.cursor import MAX_ID
 from app.core.errors import BodyError, ForbiddenError, NotFoundError
 from app.core.extensions import db
 from app.core.limits.write_events import enforce_event_limit, record_event
-from app.models.attachment import Attachment
 from app.posts.models import Post
-from app.services.media_types import MediaType, sniff
 
 UPLOADS_PER_MINUTE = 20
 MAX_PER_POST = 4

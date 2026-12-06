@@ -4,11 +4,11 @@ from typing import Any
 
 from flask import Blueprint, g
 
-from app.api.uploads import read_upload
+from app.attachments import service as attachments
+from app.attachments.uploads import read_upload
 from app.auth.guards import csrf_required, login_required
 from app.posts.presenters import attachment_out
 from app.posts.service import load_own_post
-from app.services import attachments
 
 attachments_bp = Blueprint("attachments", __name__, url_prefix="/api/v1")
 

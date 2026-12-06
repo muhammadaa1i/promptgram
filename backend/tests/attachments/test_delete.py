@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 from flask import Flask
 
+from app.attachments.models import Attachment
 from app.core.extensions import db
-from app.models.attachment import Attachment
 from tests.support.files import PNG, TEXT, upload
 from tests.support.posts import BASE, Member, assert_error
 
