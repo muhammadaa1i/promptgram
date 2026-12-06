@@ -14,8 +14,9 @@ def test_member_found_then_page(monkeypatch: pytest.MonkeyPatch) -> None:
     member = SimpleNamespace(id=5)
     monkeypatch.setattr(posts_case, "get_member", step(calls, "found", member))
     monkeypatch.setattr(posts_case, "list_posts", step(calls, "page", "p"))
-    assert posts_case.member_posts("bob", 1, None) == "p"
-    assert calls == ["found", "page"]
+    page = posts_case.member_posts("bob", 1, step(calls, "cursor"))
+    assert page == "p"
+    assert calls == ["found", "cursor", "page"]
 
 
 def test_missing_member_reads_no_page(
@@ -25,5 +26,5 @@ def test_missing_member_reads_no_page(
     monkeypatch.setattr(posts_case, "get_member", failing(calls, "found"))
     monkeypatch.setattr(posts_case, "list_posts", step(calls, "page"))
     with pytest.raises(NotFoundError):
-        posts_case.member_posts("bob", 1, None)
+        posts_case.member_posts("bob", 1, step(calls, "cursor"))
     assert calls == ["found"]

@@ -54,8 +54,9 @@ def test_list_finds_the_post_first(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: Calls = []
     monkeypatch.setattr(list_case, "hold_post", step(calls, "found"))
     monkeypatch.setattr(list_case, "list_comments", step(calls, "page", "p"))
-    assert list_case.list_post_comments(7, None) == "p"
-    assert calls == ["found", "page"]
+    page = list_case.list_post_comments(7, step(calls, "cursor"))
+    assert page == "p"
+    assert calls == ["found", "cursor", "page"]
 
 
 def test_delete_order(monkeypatch: pytest.MonkeyPatch) -> None:

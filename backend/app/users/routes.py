@@ -23,5 +23,5 @@ def profile(username: str) -> dict[str, Any]:
 @users_bp.get("/<username>/posts")
 @login_required
 def member_posts(username: str) -> dict[str, Any]:
-    page = posts_case.member_posts(username, g.user.id, cursor_arg())
+    page = posts_case.member_posts(username, g.user.id, cursor_arg)
     return page_out(page)

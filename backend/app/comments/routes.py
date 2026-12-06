@@ -20,7 +20,7 @@ comments_bp = Blueprint("comments", __name__, url_prefix="/api/v1")
 @comments_bp.get("/posts/<int:post_id>/comments")
 @login_required
 def read(post_id: int) -> dict[str, Any]:
-    return comment_page_out(list_post_comments(post_id, cursor_arg()))
+    return comment_page_out(list_post_comments(post_id, cursor_arg))
 
 
 @comments_bp.post("/posts/<int:post_id>/comments")
