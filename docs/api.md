@@ -84,6 +84,10 @@ edited), `like_count`, `comment_count`, `liked_by_me`, `attachments`
   matched as email, otherwise as username, both ignoring case. Unknown
   user and wrong password both give 401 `invalid_credentials` with the
   same message and similar timing.
+- `login` limit: 5 failed logins per client IP per minute. The 6th try
+  answers 429 `rate_limited` with `Retry-After`, even with the right
+  password; it is checked after CSRF and before the body. Successful
+  logins don't count.
 - `register` and `login` start a fresh session and return a new
   `csrf_token`; the old token stops working.
 - `logout` deletes the session cookie (`Max-Age=0`) and answers 204
@@ -196,4 +200,5 @@ Unknown username -> 404 on both.
 | Unlike a post twice                  | 200 `liked: false` both times  |
 | Like a deleted post                  | 404 `not_found`                |
 | 11th post in one minute              | 429 `rate_limited`             |
+| 6th failed login from one IP in 60 s | 429 `rate_limited`             |
 | Session of a deleted user            | 401, cookie cleared            |

@@ -104,5 +104,6 @@ service call in that order. Read-only routes skip step 1 and 3.
 | `UPLOAD_DIR`      | no       | Default `/data/uploads`                 |
 | `COOKIE_SECURE`   | no       | `true` when served over HTTPS           |
 | `COMMIT_SHA`      | no       | Commit sha, shown by `/api/health`      |
+| `PROXY_HOPS`      | no       | `1` behind nginx (client IP), default 0 |
 
 The app refuses to start when a required variable is missing.

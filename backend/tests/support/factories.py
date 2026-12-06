@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from app.extensions import db
 from app.models.comment import Comment
 from app.models.like import Like
+from app.models.login_failure import LoginFailure
 from app.models.post import Post
 from app.models.user import User
 from app.models.write_event import WriteEvent
@@ -61,4 +62,15 @@ def count_events(user_id: int, kind: str) -> int:
     query = select(func.count()).where(
         WriteEvent.user_id == user_id, WriteEvent.kind == kind
     )
+    return db.session.scalar(query) or 0
+
+
+def make_failure(ip: str, seconds_ago: int = 0) -> None:
+    created = datetime.now(UTC) - timedelta(seconds=seconds_ago)
+    db.session.add(LoginFailure(ip=ip, created_at=created))
+    db.session.commit()
+
+
+def count_failures(ip: str) -> int:
+    query = select(func.count()).where(LoginFailure.ip == ip)
     return db.session.scalar(query) or 0
