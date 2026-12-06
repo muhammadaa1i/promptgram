@@ -7,7 +7,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from app.core.extensions import db
 from app.models.like import Like
-from app.services.posts import hold_post
+from app.posts.service import hold_post
 
 
 @dataclass(frozen=True)

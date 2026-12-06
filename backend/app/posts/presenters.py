@@ -3,9 +3,9 @@
 from typing import Any
 
 from app.models.attachment import Attachment
+from app.posts.feed import FeedPage, PostView
+from app.posts.schemas import AuthorOut, PostOut, PostPage, ProfileOut
 from app.schemas.attachment import AttachmentOut
-from app.schemas.post import AuthorOut, PostOut, PostPage, ProfileOut
-from app.services.feed import FeedPage, PostView
 from app.services.profiles import Profile
 
 MEDIA_URL = "/api/v1/media/{id}"

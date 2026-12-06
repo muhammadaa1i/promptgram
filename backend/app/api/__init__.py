@@ -7,10 +7,10 @@ from app.api.comments import comments_bp
 from app.api.health import health_bp
 from app.api.likes import likes_bp
 from app.api.media import media_bp
-from app.api.posts import posts_bp
 from app.api.users import users_bp
 from app.auth.routes import auth_bp
 from app.core.error_handlers import register_error_handlers
+from app.posts.routes import posts_bp
 
 
 def register_api(app: Flask) -> None:

@@ -2,9 +2,9 @@
 
 from typing import Any
 
+from app.posts.schemas import AuthorOut
 from app.schemas.comment import CommentOut, CommentPageOut
 from app.schemas.like import LikeOut
-from app.schemas.post import AuthorOut
 from app.services.comment_list import CommentPage, CommentView
 from app.services.likes import LikeState
 

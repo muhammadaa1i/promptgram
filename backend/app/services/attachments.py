@@ -10,7 +10,7 @@ from app.core.errors import BodyError, ForbiddenError, NotFoundError
 from app.core.extensions import db
 from app.core.limits.write_events import enforce_event_limit, record_event
 from app.models.attachment import Attachment
-from app.models.post import Post
+from app.posts.models import Post
 from app.services.media_types import MediaType, sniff
 
 UPLOADS_PER_MINUTE = 20

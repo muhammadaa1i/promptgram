@@ -10,7 +10,7 @@ from app.core.extensions import db
 from app.models.attachment import Attachment
 from app.models.comment import Comment
 from app.models.like import Like
-from app.models.post import Post
+from app.posts.models import Post
 from app.services.attachments import attachments_by_post
 
 PAGE_SIZE = 20
