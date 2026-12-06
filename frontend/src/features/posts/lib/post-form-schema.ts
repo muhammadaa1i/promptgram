@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isOneOf } from "@/shared/lib/is-one-of";
 import { textRule } from "@/shared/lib/text-rule";
 
 export const postFormSchema = z.object({
@@ -11,11 +12,9 @@ export const postFormSchema = z.object({
 export type PostFormValues = z.infer<typeof postFormSchema>;
 export type PostField = keyof PostFormValues;
 
-export function isPostField(name: string | null): name is PostField {
-  return (
-    name === "title" ||
-    name === "prompt" ||
-    name === "model" ||
-    name === "notes"
-  );
-}
+export const isPostField = isOneOf<PostField>([
+  "title",
+  "prompt",
+  "model",
+  "notes",
+]);
