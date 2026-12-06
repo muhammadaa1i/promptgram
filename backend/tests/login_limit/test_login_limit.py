@@ -149,3 +149,15 @@ def test_proxy_hops_1_uses_the_address_nginx_saw(database_url: str) -> None:
     with app.app_context():
         assert count_failures("1.2.3.4") == 5
         assert count_failures("5.6.7.8") == 1
+
+
+@pytest.mark.parametrize(
+    "bad", ["not-an-ip", "1.2.3.4:8080", "1.2.3", "fe80::1%eth0"]
+)
+def test_proxy_hops_1_malformed_forwarded_for_is_not_a_500(
+    database_url: str, bad: str
+) -> None:
+    app = create_app(make_settings(database_url, proxy_hops=1))
+    client = app.test_client()
+    codes = [_xff(client, bad) for _ in range(6)]
+    assert codes == [401] * 5 + [429]
