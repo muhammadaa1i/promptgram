@@ -47,8 +47,9 @@ What protects members and their data, and how each rule is tested.
 ## Ownership
 
 - Edit or delete of a post, an attachment or a comment: only its
-  author, else 403 `forbidden`. The check runs in `services/`, after
-  "found" and before the body is validated.
+  author, else 403 `forbidden`. The check runs in the feature's
+  service (`load_own_post`, `load_own_attachment`, ...), called by the
+  route's use case after "found" and before the body is validated.
 - Ids come from the URL; the author always comes from the session,
   never from the body.
 

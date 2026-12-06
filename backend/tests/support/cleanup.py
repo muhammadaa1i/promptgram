@@ -7,7 +7,7 @@ import pytest
 from flask import Flask
 from sqlalchemy import text
 
-from app.extensions import db
+from app.core.extensions import db
 
 
 @pytest.fixture(autouse=True)
