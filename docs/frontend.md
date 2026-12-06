@@ -70,6 +70,15 @@ wrong answer fails in the client, not deep in a component.
 
 ## 3. API client (`shared/api/client.ts`)
 
+The client is split by job, one small file each in `shared/api/`:
+`client.ts` (what the app imports), `create-client.ts` (request,
+requestVoid), `execute.ts` (token, retry, lost session), `retry-rules.ts`
+(a list; a new retry is a new rule), `csrf-token.ts` (one shared fetch),
+`send.ts`, `build-url.ts`, `encode-body.ts`, `parse-body.ts`,
+`unauthorized.ts`, `method.ts`, `types.ts`, `transport.ts` (the one
+`fetch`). Logic takes a `Transport` shaped like fetch, so tests can hand in
+a fake instead of a network.
+
 - Relative URLs only (`/api/v1/...`); nginx and the Vite proxy make it
   same-origin, so the HttpOnly cookie rides along. No base-URL env var.
 - `request(method, path, schema, {body, query, signal})`; `requestVoid`
