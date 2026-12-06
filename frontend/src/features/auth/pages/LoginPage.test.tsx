@@ -144,4 +144,16 @@ describe("LoginPage", () => {
       await screen.findByText("Your session ended. Log in again."),
     ).toHaveAttribute("role", "status");
   });
+
+  it("drops the session notice at the first submit, keeping the error", async () => {
+    useSession(null);
+    loginHandler(failure(401, "invalid_credentials"));
+    renderApp({ pathname: "/login", state: SESSION_ENDED_STATE });
+    await screen.findByText("Your session ended. Log in again.");
+    await fillAndSubmit("anna", "wrong-pass");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Wrong username, email or password.",
+    );
+    expect(screen.queryByText(/session ended/)).not.toBeInTheDocument();
+  });
 });
