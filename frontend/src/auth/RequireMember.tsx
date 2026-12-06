@@ -1,12 +1,14 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Navigate, Outlet, useLocation } from "react-router";
+import { loggedOutKey } from "@/auth/logged-out";
 import { loginPath } from "@/auth/login-path";
 import { SESSION_ENDED_STATE, sessionEndedKey } from "@/auth/session-ended";
 import { ErrorState } from "@/components/ErrorState";
 import { PageSpinner } from "@/components/PageSpinner";
 import { useMe } from "@/hooks/use-me";
 
-/** Members only. A visitor goes to /login and comes back after login. */
+/** Members only. A visitor goes to /login and comes back after login;
+ *  after a deliberate logout there is nothing to come back to. */
 export function RequireMember() {
   const me = useMe();
   const { pathname, search } = useLocation();
@@ -16,6 +18,8 @@ export function RequireMember() {
   if (me.isError) return <ErrorState onRetry={() => void me.refetch()} />;
   if (me.data === null) {
     const ended = queryClient.getQueryData(sessionEndedKey) === true;
+    const left = queryClient.getQueryData(loggedOutKey) === true;
+    if (left && !ended) return <Navigate to="/login" replace />;
     return (
       <Navigate
         to={loginPath(pathname + search)}
