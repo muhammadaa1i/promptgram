@@ -1,9 +1,9 @@
 import pytest
 from flask import Flask
 
-from app.extensions import db
-from app.models.attachment import Attachment
-from app.services.storage import file_path
+from app.attachments.models import Attachment
+from app.core.extensions import db
+from app.core.storage import file_store
 from tests.support.files import PDF, PNG, SVG, TEXT, upload
 from tests.support.posts import Member, assert_error
 
@@ -66,5 +66,5 @@ def test_file_missing_on_disk_is_404(app: Flask, alice: Member) -> None:
     att_id = _attach(alice, PNG, "gone.png")
     with app.app_context():
         row = db.session.get(Attachment, att_id)
-        file_path(row.stored_name).unlink()
+        file_store().path(row.stored_name).unlink()
     assert_error(_media(alice, att_id), 404, "not_found")

@@ -2,8 +2,8 @@ import pytest
 from flask import Flask
 from sqlalchemy import func, select
 
-from app.extensions import db
-from app.models.like import Like
+from app.core.extensions import db
+from app.likes.models import Like
 from tests.support.auth import csrf
 from tests.support.posts import BASE, Member, assert_error
 from tests.support.social import like, new_post, unlike

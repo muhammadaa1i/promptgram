@@ -2,8 +2,8 @@ import pytest
 from flask import Flask
 from sqlalchemy import func, select
 
-from app.extensions import db
-from app.models.write_event import WriteEvent
+from app.core.extensions import db
+from app.core.limits.write_event import WriteEvent
 from tests.support.factories import count_events, make_event, make_user
 from tests.support.posts import Member, assert_error, assert_field
 from tests.support.social import comment, delete_comment, new_post
