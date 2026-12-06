@@ -1,9 +1,9 @@
 import pytest
 from flask import Flask
 
-from app.extensions import db
-from app.models.attachment import Attachment
-from app.services.storage import file_path
+from app.attachments.models import Attachment
+from app.core.extensions import db
+from app.core.storage import file_path
 from tests.support.files import PDF, PNG, SVG, TEXT, upload
 from tests.support.posts import Member, assert_error
 
