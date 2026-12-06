@@ -43,3 +43,17 @@ def test_placeholder_secret_key_is_refused() -> None:
 def test_flask_config_has_no_removed_keys() -> None:
     config = Settings(database_url=URL, secret_key=SECRET).flask_config()
     assert "JSON_SORT_KEYS" not in config
+
+
+@pytest.mark.parametrize(
+    ("raw", "secure"),
+    [("1", True), ("true", True), (" YES ", True), ("0", False), ("", False)],
+)
+def test_cookie_secure_env(
+    monkeypatch: pytest.MonkeyPatch, raw: str, secure: bool
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", URL)
+    monkeypatch.setenv("SECRET_KEY", SECRET)
+    monkeypatch.setenv("COOKIE_SECURE", raw)
+    settings = load_settings()
+    assert settings.flask_config()["SESSION_COOKIE_SECURE"] is secure
