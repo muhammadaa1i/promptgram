@@ -1,9 +1,9 @@
 import { EmptyFeed } from "../components/EmptyFeed";
 import { ErrorState } from "@/shared/components/ErrorState";
-import { LoadMoreButton } from "@/shared/components/LoadMoreButton";
+import { MorePages } from "@/shared/components/MorePages";
 import { PostCardList } from "../components/PostCardList";
 import { PostSkeleton } from "../components/PostSkeleton";
-import { loadMoreState } from "@/shared/lib/load-more-state";
+import { pageItems } from "@/shared/lib/page-items";
 import { useFeed } from "../hooks/use-feed";
 
 export function FeedPage() {
@@ -11,7 +11,7 @@ export function FeedPage() {
   if (feed.isError && !feed.data) {
     return <ErrorState onRetry={() => void feed.refetch()} />;
   }
-  const posts = feed.data?.pages.flatMap((page) => page.items) ?? [];
+  const posts = pageItems(feed.data);
   return (
     <main>
       <h1>Feed</h1>
@@ -20,13 +20,7 @@ export function FeedPage() {
         <EmptyFeed />
       ) : null}
       {posts.length > 0 ? <PostCardList posts={posts} /> : null}
-      {feed.hasNextPage ? (
-        <LoadMoreButton
-          state={loadMoreState(feed)}
-          // a second click while a page is on its way must not restart it
-          onClick={() => void feed.fetchNextPage({ cancelRefetch: false })}
-        />
-      ) : null}
+      <MorePages query={feed} />
     </main>
   );
 }

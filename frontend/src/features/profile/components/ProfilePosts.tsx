@@ -1,8 +1,8 @@
-import { LoadMoreButton } from "@/shared/components/LoadMoreButton";
+import { MorePages } from "@/shared/components/MorePages";
 import { PostCardList } from "@/features/posts";
 import { PostSkeleton } from "@/features/posts";
 import { ProfilePostsError } from "./ProfilePostsError";
-import { loadMoreState } from "@/shared/lib/load-more-state";
+import { pageItems } from "@/shared/lib/page-items";
 import { useUserPosts } from "../hooks/use-user-posts";
 
 /** The posts of one member, newest first, with Load more. */
@@ -12,18 +12,12 @@ export function ProfilePosts({ username }: { username: string }) {
   if (posts.isError && !posts.data) {
     return <ProfilePostsError onRetry={() => void posts.refetch()} />;
   }
-  const items = posts.data?.pages.flatMap((page) => page.items) ?? [];
+  const items = pageItems(posts.data);
   if (items.length === 0 && !posts.hasNextPage) return <p>No posts yet</p>;
   return (
     <>
       <PostCardList posts={items} />
-      {posts.hasNextPage ? (
-        <LoadMoreButton
-          state={loadMoreState(posts)}
-          // a second click while a page is on its way must not restart it
-          onClick={() => void posts.fetchNextPage({ cancelRefetch: false })}
-        />
-      ) : null}
+      <MorePages query={posts} />
     </>
   );
 }

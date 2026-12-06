@@ -1,6 +1,6 @@
 import { ApiError } from "@/shared/api/errors";
-import { LoadMoreButton } from "@/shared/components/LoadMoreButton";
-import { loadMoreState } from "@/shared/lib/load-more-state";
+import { MorePages } from "@/shared/components/MorePages";
+import { pageItems } from "@/shared/lib/page-items";
 import { useComments } from "../hooks/use-comments";
 import { CommentForm } from "./CommentForm";
 import { CommentList } from "./CommentList";
@@ -14,7 +14,7 @@ export function CommentSection({ postId }: { postId: number }) {
   const comments = useComments(postId);
   const gone =
     comments.error instanceof ApiError && comments.error.status === 404;
-  const items = comments.data?.pages.flatMap((page) => page.items) ?? [];
+  const items = pageItems(comments.data);
   return (
     <section aria-labelledby="comments-heading">
       <h2 id="comments-heading" className={styles.heading}>
@@ -32,14 +32,7 @@ export function CommentSection({ postId }: { postId: number }) {
         <CommentsEmpty />
       ) : null}
       {items.length > 0 ? <CommentList comments={items} /> : null}
-      {comments.hasNextPage ? (
-        <LoadMoreButton
-          what="comments"
-          state={loadMoreState(comments)}
-          // a second click while a page is on its way must not restart it
-          onClick={() => void comments.fetchNextPage({ cancelRefetch: false })}
-        />
-      ) : null}
+      <MorePages query={comments} what="comments" />
     </section>
   );
 }
