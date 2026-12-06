@@ -1,4 +1,4 @@
-import type { UploadItem } from "../lib/upload-queue";
+import type { UploadItem } from "../lib/upload-types";
 import { UploadRow } from "./UploadRow";
 import styles from "./AttachmentsEditor.module.css";
 

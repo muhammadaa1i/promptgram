@@ -1,5 +1,5 @@
 import { formatSize } from "../lib/format-size";
-import type { UploadItem } from "../lib/upload-queue";
+import type { UploadItem } from "../lib/upload-types";
 import { UploadFailed } from "./UploadFailed";
 import { UploadSending } from "./UploadSending";
 import { UploadWaiting } from "./UploadWaiting";

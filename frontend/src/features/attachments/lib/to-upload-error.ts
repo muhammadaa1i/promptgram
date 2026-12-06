@@ -1,6 +1,6 @@
 import { ApiError } from "@/shared/api/errors";
+import { waitSeconds } from "@/shared/lib/rate-limit";
 
-const DEFAULT_WAIT_SECONDS = 60;
 // the server starts its words with the field name: "file: <reason>"
 const FILE_LABEL = /^file:\s*/;
 
@@ -26,7 +26,7 @@ export function toUploadError(err: unknown): UploadError {
   if (err.status === 413) return failure("File too large (max 5 MB).");
   if (err.status === 429) {
     return failure("Too many uploads. Wait a moment, then retry.", {
-      retryAfter: err.retryAfter ?? DEFAULT_WAIT_SECONDS,
+      retryAfter: waitSeconds(err),
     });
   }
   if (err.status === 403) {
