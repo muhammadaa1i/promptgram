@@ -22,24 +22,53 @@ without calling the API.
 
 ## 2. Folders (`frontend/src/`)
 
+One folder per feature, a shared folder under them, the app shell on top.
+
 ```
-pages/       one component per screen (the table above), route elements
-components/  shared UI: PostCard, PostForm, LikeButton, CopyButton,
-             AttachmentPicker, CommentList, states (Loading, ErrorState...)
-api/         client.ts (the one client), csrf.ts, errors.ts, schemas.ts,
-             one file per resource: auth.ts posts.ts attachments.ts
-             likes.ts comments.ts users.ts
-hooks/       TanStack Query hooks (usePosts, useLike...) and useMe
-auth/        RequireMember, VisitorsOnly (guards), session helpers
-router.tsx   route table      main.tsx   providers (Query, Router)
+app/        App shell: query-client.ts, routes/ (route table), components/
+            (AppLayout), styles/. The only place that knows every feature.
+shared/     api/ (client.ts, csrf.ts, errors.ts), components/ (ConfirmDialog,
+            ErrorState, form fields ...), hooks/ (query-keys, use-cooldown),
+            lib/ (route params, error texts, load-more state)
+features/   auth/ attachments/ posts/ profile/   (later likes/ comments/)
+test/       MSW server, handlers, render helpers (tests only)
+main.tsx    providers (Query, Router)
 ```
 
+Each feature has the same layers, only the ones it needs:
+
+```
+features/<name>/
+  api/         zod schemas and the calls to the client (one file per resource)
+  components/  one component per file, with its css module and test
+  hooks/       TanStack Query hooks and form hooks
+  lib/         pure helpers (rules, message texts, reducers)
+  pages/       route elements
+  index.ts     the public face: what other features and app/ may import
+```
+
+Allowed edges (checked by `eslint.boundaries.js`, no cycles):
+
+| Folder      | May import                        |
+| ----------- | --------------------------------- |
+| shared      | nothing from features or app      |
+| auth        | shared                            |
+| attachments | shared                            |
+| posts       | shared, auth, attachments         |
+| profile     | shared, auth, posts               |
+| app         | shared and every feature          |
+
+Inside a feature imports are relative. Across features they go through the
+index (`@/features/posts`), never a deep path; shared code is
+`@/shared/...`. Tests may import deeper files. A new feature adds its row
+to this table and to `eslint.boundaries.js`.
+
 Pages compose components and hooks; components never call `api/` directly,
-hooks do. Every answer is parsed with a zod schema from `api/schemas.ts`
+hooks do. Every answer is parsed with a zod schema from the feature's `api/`
 (snake_case as the API sends it) and the types come from `z.infer`, so a
 wrong answer fails in the client, not deep in a component.
 
-## 3. API client (`api/client.ts`)
+## 3. API client (`shared/api/client.ts`)
 
 - Relative URLs only (`/api/v1/...`); nginx and the Vite proxy make it
   same-origin, so the HttpOnly cookie rides along. No base-URL env var.
