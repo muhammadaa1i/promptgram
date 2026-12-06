@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from app.services.cursor import Cursor, decode_cursor, encode_cursor
+from app.core.cursor import Cursor, decode_cursor, encode_cursor
 
 
 def test_round_trip_keeps_microseconds() -> None:

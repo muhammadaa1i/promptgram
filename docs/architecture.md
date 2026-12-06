@@ -38,28 +38,40 @@ browser --:11011--> web (nginx) --/api/*--> api (gunicorn) --SQL--> db
 ```
 backend/
   app/
-    __init__.py      create_app() factory, registers blueprints
-    config.py        settings from env (SECRET_KEY, DATABASE_URL, ...)
-    extensions.py    SQLAlchemy, Alembic (Flask-Migrate)
-    api/             HTTP only: blueprints, guards, error handler
-    services/        business rules, ownership, limits, file storage
-    models/          tables as SQLAlchemy classes
-    schemas/         pydantic models for every body and every answer
+    __init__.py      create_app() factory
+    routes.py        registers every feature's blueprint + error handler
+    core/            shared: config, extensions (db), Base, errors and
+                     their handler, body, paging, cursor, storage,
+                     limits/ (write events), schemas/ (strict, text, time)
+    auth/            register, login (+ throttle), session, guards, User
+    posts/           posts, feed, presenters, Post
+    attachments/     uploads, media files, type sniffing, Attachment
+    likes/           likes, Like
+    comments/        comments, comment list, Comment
+    users/           public profiles
+    health/          /api/health
   migrations/        Alembic versions, one change per migration
-  tests/             pytest; refuses any db not ending in _test
+  tests/             pytest, same folders as app/; refuses any db
+                     not ending in _test
 ```
+
+Each feature folder holds its `routes.py` (HTTP only), `service.py`
+(rules), `schemas.py` (pydantic) and `models.py` (tables), split
+further when a job grows. Import rule (ADR 0042): features may import
+`app.core` and other features; `app.core` imports no feature; no
+module import cycle. `tests/core/test_imports.py` checks both.
 
 ## Layer rules
 
 | Layer       | May call             | Never                                  |
 |-------------|----------------------|----------------------------------------|
-| `api/`      | services, schemas    | queries, business rules                |
-| `services/` | models, other svc    | `request`, `session`, HTTP status      |
-| `models/`   | SQLAlchemy           | Flask, schemas                         |
-| `schemas/`  | pydantic             | models, db                             |
+| `routes`    | services, schemas    | queries, business rules                |
+| `service`   | models, other svc    | `request`, `session`, HTTP status      |
+| `models`    | SQLAlchemy           | Flask, schemas                         |
+| `schemas`   | pydantic             | models, db                             |
 
 - Services raise domain errors (`NotFound`, `Forbidden`, `Conflict`,
-  `LimitReached`); one error handler in `api/` maps them to
+  `LimitReached`); one handler in `core/error_handlers.py` maps them to
   `{code, message}` and a status (see `api.md`).
 - One request = one database transaction, committed by the service.
 - Files are written after validation and deleted after the row
@@ -76,8 +88,8 @@ Every route that changes data runs its checks in one fixed order:
 5. Caller owns it (403 `forbidden`)
 6. Body valid (422 `validation_error`, or a rule code)
 
-Steps 1-3 are decorators in `api/guards.py`; steps 4-6 run inside the
-service call in that order. Read-only routes skip step 1 and 3.
+Steps 1-2 are decorators in `auth/guards.py`; steps 3-6 run in the
+route and its service calls in that order. Read-only routes skip step 1 and 3.
 
 ## One request end to end: publishing a post
 
@@ -87,7 +99,7 @@ service call in that order. Read-only routes skip step 1 and 3.
    else is the app's own files.
 3. **API guards first.** CSRF valid? Logged in? Under 10 posts this
    minute? Body passes its schema? Else 403 / 401 / 429 / 422.
-4. **Saved.** `services/posts.py` applies the rules; `models/` writes
+4. **Saved.** `posts/service.py` applies the rules; `posts/models.py` writes
    one row. The answer is `201` with the new post.
 5. **Files, one by one.** Each file is its own
    `POST /api/v1/posts/{id}/attachments`. The server reads the real
@@ -104,5 +116,6 @@ service call in that order. Read-only routes skip step 1 and 3.
 | `UPLOAD_DIR`      | no       | Default `/data/uploads`                 |
 | `COOKIE_SECURE`   | no       | `true` when served over HTTPS           |
 | `COMMIT_SHA`      | no       | Commit sha, shown by `/api/health`      |
+| `PROXY_HOPS`      | no       | `1` behind nginx (client IP), default 0 |
 
 The app refuses to start when a required variable is missing.

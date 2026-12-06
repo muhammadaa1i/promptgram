@@ -11,8 +11,8 @@ from flask.testing import FlaskClient
 from flask_migrate import upgrade
 
 from app import create_app
-from app.config import Settings
-from app.extensions import db
+from app.core.config import Settings
+from app.core.extensions import db
 from tests.support.db_guard import (
     require_test_database,
     require_test_name,
@@ -25,7 +25,10 @@ UPLOADS = Path(__file__).resolve().parent.parent / ".tmp" / "test-uploads"
 
 
 def make_settings(
-    database_url: str, cookie_secure: bool = False, upload_dir: str = ""
+    database_url: str,
+    cookie_secure: bool = False,
+    upload_dir: str = "",
+    proxy_hops: int = 0,
 ) -> Settings:
     return Settings(
         database_url=database_url,
@@ -33,6 +36,7 @@ def make_settings(
         commit_sha=TEST_COMMIT,
         cookie_secure=cookie_secure,
         upload_dir=upload_dir or str(UPLOADS),
+        proxy_hops=proxy_hops,
     )
 
 
