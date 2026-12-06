@@ -67,7 +67,8 @@ rows works across all gunicorn workers and needs no extra service
 ## Uploads
 
 - One file per request, read in chunks; stops at 5 MB + 1 byte -> 422.
-  nginx refuses bodies over 6 MB before they reach the api.
+  nginx refuses bodies over 6 MB before they reach the api, with the
+  same 413 `payload_too_large` JSON the api uses.
 - Type from the first bytes (magic numbers), never the name or the
   client's `Content-Type`: PNG, JPEG, GIF, WebP, PDF; text only for
   `.txt`, `.md`, `.csv`, `.json` names whose whole file is valid UTF-8
