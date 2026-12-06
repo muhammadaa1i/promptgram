@@ -101,7 +101,7 @@ describe("login, register, logout", () => {
     setCsrfToken("old");
     server.use(
       http.post(`${API}/auth/logout`, ({ request }) => {
-        expect(request.headers.get("X-CSRF-Token")).toBe("old");
+        expect(request.headers.get("X-CSRFToken")).toBe("old");
         return new HttpResponse(null, { status: 204 });
       }),
     );

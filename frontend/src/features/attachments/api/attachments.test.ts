@@ -21,7 +21,7 @@ describe("uploadAttachment", () => {
     server.use(
       http.post(`${API}/posts/3/attachments`, async ({ request }) => {
         seen = {
-          token: request.headers.get("X-CSRF-Token"),
+          token: request.headers.get("X-CSRFToken"),
           type: request.headers.get("Content-Type") ?? "",
           raw: await request.text(),
         };

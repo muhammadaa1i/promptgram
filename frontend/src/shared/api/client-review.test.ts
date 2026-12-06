@@ -68,7 +68,7 @@ describe("token fetch overlapping a new session", () => {
         return HttpResponse.json({ csrf_token: "old" });
       }),
       http.post(`${API}/posts`, ({ request: req }) => {
-        sent.push(req.headers.get("X-CSRF-Token"));
+        sent.push(req.headers.get("X-CSRFToken"));
         return HttpResponse.json({ ok: true });
       }),
     );

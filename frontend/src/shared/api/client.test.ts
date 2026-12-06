@@ -30,7 +30,7 @@ describe("request: reads", () => {
     let header: string | null = "unset";
     server.use(
       http.get(`${API}/auth/me`, ({ request: req }) => {
-        header = req.headers.get("X-CSRF-Token");
+        header = req.headers.get("X-CSRFToken");
         return HttpResponse.json({ user, csrf_token: "t" });
       }),
     );
@@ -61,7 +61,7 @@ describe("request: writes and CSRF", () => {
     server.use(
       csrf.handler,
       http.post(`${API}/posts`, ({ request: req }) => {
-        seen.push(req.headers.get("X-CSRF-Token"));
+        seen.push(req.headers.get("X-CSRFToken"));
         return HttpResponse.json({ csrf_token: "x" }, { status: 201 });
       }),
     );
@@ -129,7 +129,7 @@ describe("request: writes and CSRF", () => {
         HttpResponse.json({ csrf_token: `tok-${++tokenNo}` }),
       ),
       http.delete(`${API}/posts/3`, ({ request: req }) => {
-        const sent = req.headers.get("X-CSRF-Token");
+        const sent = req.headers.get("X-CSRFToken");
         seen.push(sent);
         return sent === "tok-2"
           ? new HttpResponse(null, { status: 204 })
