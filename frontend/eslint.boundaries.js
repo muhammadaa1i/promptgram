@@ -1,15 +1,17 @@
 // Folder boundaries (docs/frontend.md section 2). The allowed edges:
-//   shared -> nothing; auth, attachments -> shared;
-//   posts -> shared, auth, attachments; profile -> shared, auth, posts;
+//   shared -> nothing; auth, attachments, likes -> shared;
+//   posts -> shared, auth, attachments, likes;
+//   profile -> shared, auth, posts;
 //   app -> every feature, through its index.ts.
 // A feature is reached only through "@/features/<name>" (its index.ts);
 // tests may import deeper files.
-const FEATURES = ["auth", "attachments", "posts", "profile"];
+const FEATURES = ["auth", "attachments", "likes", "posts", "profile"];
 
 const ALLOWED = {
   auth: [],
   attachments: [],
-  posts: ["auth", "attachments"],
+  likes: [],
+  posts: ["auth", "attachments", "likes"],
   profile: ["auth", "posts"],
 };
 

@@ -29,8 +29,8 @@ app/        App shell: query-client.ts, routes/ (route table), components/
             (AppLayout), styles/. The only place that knows every feature.
 shared/     api/ (client.ts, csrf.ts, errors.ts), components/ (ConfirmDialog,
             ErrorState, form fields ...), hooks/ (query-keys, use-cooldown),
-            lib/ (route params, error texts, load-more state)
-features/   auth/ attachments/ posts/ profile/   (later likes/ comments/)
+            lib/ (route params, error texts, load-more state, post-cache)
+features/   auth/ attachments/ likes/ posts/ profile/   (later comments/)
 test/       MSW server, handlers, render helpers (tests only)
 main.tsx    providers (Query, Router)
 ```
@@ -54,7 +54,8 @@ Allowed edges (checked by `eslint.boundaries.js`, no cycles):
 | shared      | nothing from features or app      |
 | auth        | shared                            |
 | attachments | shared                            |
-| posts       | shared, auth, attachments         |
+| likes       | shared                            |
+| posts       | shared, auth, attachments, likes  |
 | profile     | shared, auth, posts               |
 | app         | shared and every feature          |
 
@@ -115,7 +116,7 @@ a fake instead of a network.
 | edit post | set `["post", id]`, invalidate `["feed"]`, author's posts |
 | delete post | remove `["post", id]`, invalidate feed and posts, go `/` |
 | upload or delete attachment | invalidate `["post", id]` |
-| like, unlike | optimistic (section 6); no refetch of the feed |
+| like, unlike | optimistic (section 6): patch the counts in the post page, feed and profile lists (`shared/lib/post-cache.ts`); no refetch |
 | add or delete comment | invalidate comments, `["post", id]`, `["feed"]` |
 
 ## 5. Guards
@@ -135,9 +136,13 @@ a fake instead of a network.
   "Try again". The button is disabled while a page loads (no double click).
 - **Like:** the button flips and the count changes at once (PUT or DELETE).
   Steps: cancel in-flight reads, save the old value, patch `["post", id]`
-  and the post in every `["feed"]` page, send. The answer
-  `{liked, like_count}` then replaces the guess. On failure put the old
-  value back and show a short error. One request in flight per button.
+  and the post in every `["feed"]` and `["user", name, "posts"]` page,
+  send. The answer `{liked, like_count}` then replaces the guess. On
+  failure put the two old values back (only those, so a newer comment
+  count stays) and show a short text under the button; it clears on the
+  next click. A 404 says "This post no longer exists" and marks the post
+  stale. One request in flight per button (a second click is ignored).
+  The button is on the post page only; cards show the count.
 - **Copy prompt:** in a secure context use `navigator.clipboard.writeText`.
   On plain HTTP (or if it throws): select the text in a hidden textarea
   and call `document.execCommand("copy")`. If that fails too, select the

@@ -104,6 +104,26 @@ describe("PostPage", () => {
     expect(router.state.location.pathname).toBe("/posts/1");
   });
 
+  it("lets a member like the post and shows the new count", async () => {
+    useSession();
+    allowWrites();
+    servePost(makePost({ like_count: 3 }));
+    server.use(
+      http.put(`${POST}/like`, () =>
+        HttpResponse.json({ liked: true, like_count: 4 }),
+      ),
+    );
+    renderApp("/posts/1");
+    const user = userEvent.setup();
+    await loaded();
+    await user.click(await body().findByRole("button", { name: "Like" }));
+    expect(await body().findByText("4 likes")).toBeVisible();
+    expect(body().getByRole("button", { name: "Liked" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
   it("shows an error with Try again on a 500 and recovers", async () => {
     useSession();
     serveError(500, "internal_error");
