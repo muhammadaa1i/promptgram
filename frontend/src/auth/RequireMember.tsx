@@ -1,0 +1,28 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { Navigate, Outlet, useLocation } from "react-router";
+import { loginPath } from "@/auth/login-path";
+import { SESSION_ENDED_STATE, sessionEndedKey } from "@/auth/session-ended";
+import { ErrorState } from "@/components/ErrorState";
+import { PageSpinner } from "@/components/PageSpinner";
+import { useMe } from "@/hooks/use-me";
+
+/** Members only. A visitor goes to /login and comes back after login. */
+export function RequireMember() {
+  const me = useMe();
+  const { pathname, search } = useLocation();
+  const queryClient = useQueryClient();
+
+  if (me.isPending) return <PageSpinner />;
+  if (me.isError) return <ErrorState onRetry={() => void me.refetch()} />;
+  if (me.data === null) {
+    const ended = queryClient.getQueryData(sessionEndedKey) === true;
+    return (
+      <Navigate
+        to={loginPath(pathname + search)}
+        replace
+        state={ended ? SESSION_ENDED_STATE : undefined}
+      />
+    );
+  }
+  return <Outlet />;
+}
