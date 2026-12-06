@@ -1,0 +1,5 @@
+# Test and lint tools, pinned exactly. Includes the runtime set.
+-r requirements.txt
+pytest==8.4.2
+pytest-cov==6.3.0
+ruff==0.17.6

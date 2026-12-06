@@ -1,0 +1,45 @@
+"""Shared fixtures. The db guard runs before any connection is made."""
+
+import os
+from collections.abc import Iterator
+
+import pytest
+from flask import Flask
+from flask.testing import FlaskClient
+from flask_migrate import upgrade
+
+from app import create_app
+from app.config import Settings
+from tests.support.db_guard import require_test_database
+
+TEST_SECRET = "test-secret-key-that-is-long-enough-32"
+TEST_COMMIT = "abc1234"
+
+
+def make_settings(database_url: str) -> Settings:
+    return Settings(
+        database_url=database_url,
+        secret_key=TEST_SECRET,
+        commit_sha=TEST_COMMIT,
+    )
+
+
+@pytest.fixture(scope="session")
+def database_url() -> str:
+    url = os.environ.get("TEST_DATABASE_URL", "")
+    if not url:
+        pytest.exit("TEST_DATABASE_URL is not set", returncode=2)
+    return require_test_database(url)
+
+
+@pytest.fixture(scope="session")
+def app(database_url: str) -> Iterator[Flask]:
+    app = create_app(make_settings(database_url))
+    with app.app_context():
+        upgrade()
+    yield app
+
+
+@pytest.fixture
+def client(app: Flask) -> FlaskClient:
+    return app.test_client()
