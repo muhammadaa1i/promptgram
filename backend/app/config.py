@@ -2,11 +2,15 @@
 
 import os
 from dataclasses import dataclass
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 MIN_SECRET_LENGTH = 32
 PLACEHOLDER_MARK = "change-me"
+SESSION_LIFETIME = timedelta(days=7)
+SESSION_COOKIE = "pg_session"
+TRUE_WORDS = {"1", "true", "yes"}
 MIGRATIONS_DIR = str(Path(__file__).resolve().parent.parent / "migrations")
 
 
@@ -19,6 +23,7 @@ class Settings:
     database_url: str
     secret_key: str
     commit_sha: str = "unknown"
+    cookie_secure: bool = False
     migrations_dir: str = MIGRATIONS_DIR
 
     def __post_init__(self) -> None:
@@ -40,6 +45,17 @@ class Settings:
                 "connect_args": {"connect_timeout": 3},
             },
             "COMMIT_SHA": self.commit_sha,
+            **self._session_config(),
+        }
+
+    def _session_config(self) -> dict[str, Any]:
+        return {
+            "SESSION_COOKIE_NAME": SESSION_COOKIE,
+            "SESSION_COOKIE_HTTPONLY": True,
+            "SESSION_COOKIE_SAMESITE": "Lax",
+            "SESSION_COOKIE_SECURE": self.cookie_secure,
+            "PERMANENT_SESSION_LIFETIME": SESSION_LIFETIME,
+            "SESSION_REFRESH_EACH_REQUEST": False,
         }
 
 
@@ -49,4 +65,9 @@ def load_settings() -> Settings:
         database_url=os.environ.get("DATABASE_URL", ""),
         secret_key=os.environ.get("SECRET_KEY", ""),
         commit_sha=os.environ.get("COMMIT_SHA") or "unknown",
+        cookie_secure=_flag(os.environ.get("COOKIE_SECURE", "")),
     )
+
+
+def _flag(value: str) -> bool:
+    return value.strip().lower() in TRUE_WORDS
