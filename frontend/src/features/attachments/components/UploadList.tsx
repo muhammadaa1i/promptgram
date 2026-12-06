@@ -1,5 +1,5 @@
-import type { UploadItem } from "@/attachments/upload-queue";
-import { UploadRow } from "@/components/UploadRow";
+import type { UploadItem } from "../lib/upload-queue";
+import { UploadRow } from "./UploadRow";
 import styles from "./AttachmentsEditor.module.css";
 
 interface UploadListProps {

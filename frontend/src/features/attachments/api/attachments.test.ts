@@ -1,10 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import {
-  deleteAttachment,
-  mediaUrl,
-  uploadAttachment,
-} from "@/api/attachments";
+import { deleteAttachment, mediaUrl, uploadAttachment } from "./attachments";
 import { allowWrites } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makeAttachment } from "@/test/post-fixtures";

@@ -1,7 +1,7 @@
-import type { Attachment } from "@/api/attachment-schema";
-import { AttachmentFile } from "@/components/AttachmentFile";
-import { AttachmentImage } from "@/components/AttachmentImage";
-import { DeleteAttachmentButton } from "@/components/DeleteAttachmentButton";
+import type { Attachment } from "../api/attachment-schema";
+import { AttachmentFile } from "./AttachmentFile";
+import { AttachmentImage } from "./AttachmentImage";
+import { DeleteAttachmentButton } from "./DeleteAttachmentButton";
 import styles from "./AttachmentItem.module.css";
 
 interface AttachmentItemProps {

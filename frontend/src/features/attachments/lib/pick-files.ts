@@ -1,5 +1,5 @@
-import { MAX_FILES } from "@/attachments/attachment-rules";
-import { checkFile } from "@/attachments/check-file";
+import { MAX_FILES } from "./attachment-rules";
+import { checkFile } from "./check-file";
 
 export interface PickedFiles {
   accepted: File[];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MAX_BYTES } from "@/attachments/attachment-rules";
-import { splitPicked } from "@/attachments/pick-files";
+import { MAX_BYTES } from "./attachment-rules";
+import { splitPicked } from "./pick-files";
 
 const file = (name: string, size = 10) =>
   new File([new Uint8Array(size)], name);

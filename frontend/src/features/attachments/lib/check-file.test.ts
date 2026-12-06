@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MAX_BYTES } from "@/attachments/attachment-rules";
-import { checkFile } from "@/attachments/check-file";
+import { MAX_BYTES } from "./attachment-rules";
+import { checkFile } from "./check-file";
 
 function fileOf(name: string, size: number): File {
   return new File([new Uint8Array(size)], name);

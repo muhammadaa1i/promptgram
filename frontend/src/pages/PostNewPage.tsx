@@ -1,10 +1,10 @@
-import { AttachmentPicker } from "@/components/AttachmentPicker";
+import { AttachmentPicker } from "@/features/attachments";
 import { ForbiddenState } from "@/components/ForbiddenState";
 import { NotFoundState } from "@/shared/components/NotFoundState";
 import { PostForm } from "@/components/PostForm";
 import { PostedStep } from "@/components/PostedStep";
-import { RejectedFiles } from "@/components/RejectedFiles";
-import { UploadList } from "@/components/UploadList";
+import { RejectedFiles } from "@/features/attachments";
+import { UploadList } from "@/features/attachments";
 import { useNewPostForm } from "@/hooks/use-new-post-form";
 
 export function PostNewPage() {

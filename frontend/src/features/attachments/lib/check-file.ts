@@ -1,4 +1,4 @@
-import { ALLOWED_EXTENSIONS, MAX_BYTES } from "@/attachments/attachment-rules";
+import { ALLOWED_EXTENSIONS, MAX_BYTES } from "./attachment-rules";
 
 function extensionOf(name: string): string {
   const dot = name.lastIndexOf(".");

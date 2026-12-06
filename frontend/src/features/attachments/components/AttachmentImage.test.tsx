@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { AttachmentImage } from "@/components/AttachmentImage";
-import type { Attachment } from "@/api/attachment-schema";
+import { AttachmentImage } from "./AttachmentImage";
+import type { Attachment } from "../api/attachment-schema";
 
 const attachment: Attachment = {
   id: 7,

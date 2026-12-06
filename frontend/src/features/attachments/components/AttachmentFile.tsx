@@ -1,6 +1,6 @@
-import { mediaUrl } from "@/api/attachments";
-import type { Attachment } from "@/api/attachment-schema";
-import { formatSize } from "@/attachments/format-size";
+import { mediaUrl } from "../api/attachments";
+import type { Attachment } from "../api/attachment-schema";
+import { formatSize } from "../lib/format-size";
 import styles from "./AttachmentFile.module.css";
 
 /** Any other file: a download link with its name and size. */

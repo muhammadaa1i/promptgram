@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { ApiError } from "@/shared/api/errors";
-import { deleteAttachmentMessage } from "@/hooks/delete-attachment-message";
+import { deleteAttachmentMessage } from "./delete-attachment-message";
 import type { DeleteStep } from "@/shared/lib/delete-step";
-import { useDeleteAttachment } from "@/hooks/use-delete-attachment";
+import { useDeleteAttachment } from "./use-delete-attachment";
 
 /** Ask, send, close. The step says what the dialog shows. */
 export function useDeleteAttachmentFlow(postId: number, id: number) {

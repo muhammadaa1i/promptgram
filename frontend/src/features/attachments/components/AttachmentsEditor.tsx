@@ -1,9 +1,9 @@
-import type { Attachment } from "@/api/attachment-schema";
-import { AttachmentPicker } from "@/components/AttachmentPicker";
-import { PostAttachments } from "@/components/PostAttachments";
-import { RejectedFiles } from "@/components/RejectedFiles";
-import { UploadList } from "@/components/UploadList";
-import type { useUploadQueue } from "@/hooks/use-upload-queue";
+import type { Attachment } from "../api/attachment-schema";
+import { AttachmentPicker } from "./AttachmentPicker";
+import { PostAttachments } from "./PostAttachments";
+import { RejectedFiles } from "./RejectedFiles";
+import { UploadList } from "./UploadList";
+import type { useUploadQueue } from "../hooks/use-upload-queue";
 
 interface AttachmentsEditorProps {
   attachments: Attachment[];

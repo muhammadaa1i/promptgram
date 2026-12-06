@@ -1,8 +1,8 @@
-import { formatSize } from "@/attachments/format-size";
-import type { UploadItem } from "@/attachments/upload-queue";
-import { UploadFailed } from "@/components/UploadFailed";
-import { UploadSending } from "@/components/UploadSending";
-import { UploadWaiting } from "@/components/UploadWaiting";
+import { formatSize } from "../lib/format-size";
+import type { UploadItem } from "../lib/upload-queue";
+import { UploadFailed } from "./UploadFailed";
+import { UploadSending } from "./UploadSending";
+import { UploadWaiting } from "./UploadWaiting";
 import styles from "./AttachmentsEditor.module.css";
 
 interface UploadRowProps {

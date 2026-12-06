@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { useCreatePost } from "@/hooks/use-create-post";
 import { usePostSubmit } from "@/hooks/use-post-submit";
-import { useUploadQueue } from "@/hooks/use-upload-queue";
+import { useUploadQueue } from "@/features/attachments";
 import { createBody } from "@/posts/post-patch";
 import { postFormSchema } from "@/posts/post-form-schema";
 import type { PostFormValues } from "@/posts/post-form-schema";

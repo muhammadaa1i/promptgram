@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeAttachment } from "@/test/post-fixtures";
-import {
-  freeSlots,
-  nextQueued,
-  queueReducer,
-} from "@/attachments/upload-queue";
-import type { UploadItem } from "@/attachments/upload-queue";
+import { freeSlots, nextQueued, queueReducer } from "./upload-queue";
+import type { UploadItem } from "./upload-queue";
 
 const file = (name: string) => new File(["x"], name);
 const item = (key: number, state: UploadItem["state"]): UploadItem => ({

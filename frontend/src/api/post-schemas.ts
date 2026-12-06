@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { attachmentSchema } from "@/api/attachment-schema";
+import { attachmentSchema } from "@/features/attachments";
 
 // Answer shapes of docs/api.md ("Objects"). Types come from the schemas.
 

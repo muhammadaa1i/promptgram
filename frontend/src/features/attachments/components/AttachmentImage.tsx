@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { mediaUrl } from "@/api/attachments";
-import type { Attachment } from "@/api/attachment-schema";
-import { formatSize } from "@/attachments/format-size";
+import { mediaUrl } from "../api/attachments";
+import type { Attachment } from "../api/attachment-schema";
+import { formatSize } from "../lib/format-size";
 import styles from "./AttachmentImage.module.css";
 
 /** An image in a fixed-ratio box: the page does not jump while it loads. */

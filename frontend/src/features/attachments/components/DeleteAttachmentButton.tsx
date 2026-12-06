@@ -1,5 +1,5 @@
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
-import { useDeleteAttachmentFlow } from "@/hooks/use-delete-attachment-flow";
+import { useDeleteAttachmentFlow } from "../hooks/use-delete-attachment-flow";
 
 interface DeleteAttachmentButtonProps {
   postId: number;

@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import { ACCEPT, MAX_FILES } from "@/attachments/attachment-rules";
+import { ACCEPT, MAX_FILES } from "../lib/attachment-rules";
 import styles from "./AttachmentsEditor.module.css";
 
 interface AttachmentPickerProps {

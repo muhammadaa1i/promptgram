@@ -1,6 +1,6 @@
 import { request, requestVoid } from "@/shared/api/client";
-import { attachmentSchema } from "@/api/attachment-schema";
-import type { Attachment } from "@/api/attachment-schema";
+import { attachmentSchema } from "./attachment-schema";
+import type { Attachment } from "./attachment-schema";
 
 /** Where the browser loads a file from (same origin, same cookie). Built
  *  from the id: the `url` field of the answer is never followed. */

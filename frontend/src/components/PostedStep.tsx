@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { RejectedFiles } from "@/components/RejectedFiles";
-import { UploadList } from "@/components/UploadList";
-import type { useUploadQueue } from "@/hooks/use-upload-queue";
+import { RejectedFiles } from "@/features/attachments";
+import { UploadList } from "@/features/attachments";
+import type { useUploadQueue } from "@/features/attachments";
 
 interface PostedStepProps {
   postId: number;

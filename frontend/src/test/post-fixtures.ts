@@ -1,4 +1,4 @@
-import type { Attachment } from "@/api/attachment-schema";
+import type { Attachment } from "@/features/attachments/api/attachment-schema";
 import type { Post, PostPage } from "@/api/post-schemas";
 
 /** A post as docs/api.md sends it; override what a test cares about. */

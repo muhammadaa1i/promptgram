@@ -3,7 +3,7 @@ import type { Post } from "@/api/post-schemas";
 import { AuthorActions } from "@/components/AuthorActions";
 import { CopyButton } from "@/components/CopyButton";
 import { PostCounts } from "@/components/PostCounts";
-import { PostAttachments } from "@/components/PostAttachments";
+import { PostAttachments } from "@/features/attachments";
 import { PostMeta } from "@/components/PostMeta";
 import { PostNotes } from "@/components/PostNotes";
 import { PostPrompt } from "@/components/PostPrompt";

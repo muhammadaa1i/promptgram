@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatSize } from "@/attachments/format-size";
+import { formatSize } from "./format-size";
 
 describe("formatSize", () => {
   it.each([
