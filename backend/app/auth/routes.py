@@ -5,12 +5,14 @@ from typing import Any
 
 from flask import Blueprint, g
 
+from app.auth.bodies import LoginBody, RegisterBody
 from app.auth.client_ip import client_ip
+from app.auth.csrf_token import ensure_csrf_token
 from app.auth.guards import csrf_required, login_required
 from app.auth.log_in import log_in
 from app.auth.register_member import register_member
-from app.auth.schemas import CsrfOut, LoginBody, RegisterBody, UserOut
-from app.auth.session import end_session, ensure_csrf_token
+from app.auth.schemas import CsrfOut, UserOut
+from app.auth.session import end_session
 from app.core.body import parse_body
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/v1/auth")

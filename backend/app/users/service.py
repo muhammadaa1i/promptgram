@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 from sqlalchemy import func, select
 
+from app.auth.lookup import find_by_username
 from app.auth.models import User
-from app.auth.service import find_by_username
 from app.core.errors import NotFoundError
 from app.core.extensions import db
 from app.posts.models import Post

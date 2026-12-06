@@ -61,7 +61,8 @@ backend/
 
 Each feature folder holds its `routes.py` (HTTP only), `service.py`
 (rules), `schemas.py` (pydantic) and `models.py` (tables), split
-further when a job grows. Import rule (ADR 0042): features may import
+further when a job grows (auth: `register`, `authenticate`, `lookup`,
+`bodies`, `csrf_token`). Import rule (ADR 0042): features may import
 `app.core` and other features but form a DAG; `app.core` imports no
 feature; only `app/routes.py` imports `app/http/`; no module import
 cycle. `tests/core/test_imports.py` checks all four.
