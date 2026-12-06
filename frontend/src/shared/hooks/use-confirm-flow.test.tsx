@@ -57,4 +57,25 @@ describe("useConfirmFlow", () => {
     act(() => finish());
     await waitFor(() => expect(result.current.step.kind).toBe("closed"));
   });
+
+  it("stays locked after success: a late confirm sends nothing", async () => {
+    const run = vi.fn(() => Promise.resolve());
+    const { result } = renderHook(() => useConfirmFlow(run, say));
+    act(() => result.current.ask());
+    act(() => result.current.confirm());
+    await waitFor(() => expect(result.current.step.kind).toBe("closed"));
+    act(() => result.current.confirm());
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it("asking again after a success unlocks it", async () => {
+    const run = vi.fn(() => Promise.resolve());
+    const { result } = renderHook(() => useConfirmFlow(run, say));
+    act(() => result.current.ask());
+    act(() => result.current.confirm());
+    await waitFor(() => expect(result.current.step.kind).toBe("closed"));
+    act(() => result.current.ask());
+    act(() => result.current.confirm());
+    expect(run).toHaveBeenCalledTimes(2);
+  });
 });
