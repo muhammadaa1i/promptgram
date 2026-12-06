@@ -20,6 +20,8 @@ build/
 # Scratch
 .tmp/
 .scratch/
+# Local attachment uploads
+uploads/
 # Coverage
 coverage/
 .coverage

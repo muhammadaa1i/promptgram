@@ -11,6 +11,9 @@ PLACEHOLDER_MARK = "change-me"
 SESSION_LIFETIME = timedelta(days=7)
 SESSION_COOKIE = "pg_session"
 TRUE_WORDS = {"1", "true", "yes"}
+UPLOAD_DIR = "/data/uploads"
+# One 5 MB file plus room for the multipart framing.
+MAX_UPLOAD_BODY = 5 * 1024 * 1024 + 64 * 1024
 MIGRATIONS_DIR = str(Path(__file__).resolve().parent.parent / "migrations")
 
 
@@ -24,6 +27,7 @@ class Settings:
     secret_key: str
     commit_sha: str = "unknown"
     cookie_secure: bool = False
+    upload_dir: str = UPLOAD_DIR
     migrations_dir: str = MIGRATIONS_DIR
 
     def __post_init__(self) -> None:
@@ -45,6 +49,8 @@ class Settings:
                 "connect_args": {"connect_timeout": 3},
             },
             "COMMIT_SHA": self.commit_sha,
+            "UPLOAD_DIR": self.upload_dir,
+            "MAX_CONTENT_LENGTH": MAX_UPLOAD_BODY,
             **self._session_config(),
         }
 
@@ -66,6 +72,7 @@ def load_settings() -> Settings:
         secret_key=os.environ.get("SECRET_KEY", ""),
         commit_sha=os.environ.get("COMMIT_SHA") or "unknown",
         cookie_secure=_flag(os.environ.get("COOKIE_SECURE", "")),
+        upload_dir=os.environ.get("UPLOAD_DIR") or UPLOAD_DIR,
     )
 
 
