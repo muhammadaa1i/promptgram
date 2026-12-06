@@ -40,8 +40,9 @@ backend/
   app/
     __init__.py      create_app() factory
     routes.py        registers every feature's blueprint + error handler
-    core/            shared: config, extensions (db), Base, errors and
-                     their handler, body, paging, cursor, storage,
+    core/            shared: settings (+ env reader, Flask keys),
+                     extensions (db), Base, errors and their
+                     handler, body, paging, cursor, storage,
                      limits/ (write events), schemas/ (strict, text, time)
     auth/            register, login (+ throttle), session, guards, User
     posts/           post rules (create, edit, delete), Post
