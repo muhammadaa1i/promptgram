@@ -45,10 +45,11 @@ jobs:
       contents: read
       packages: write
     env:
-      REPO: ghcr.io/${{ github.repository_owner }}/promptgram
       SRC: https://github.com/${{ github.repository }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Image names (lower case) ghcr.io/owner/repo/api and /web
+        run: echo "REPO=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
       - name: Log in to GHCR
         run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
         env:
@@ -58,10 +59,22 @@ jobs:
         run: |
           docker build --target prod --build-arg COMMIT_SHA="$GITHUB_SHA" \
             --label org.opencontainers.image.source="$SRC" \
-            -t "$REPO-api:$GITHUB_SHA" backend
-          docker push "$REPO-api:$GITHUB_SHA"
+            -t "$REPO/api:$GITHUB_SHA" backend
+          docker push "$REPO/api:$GITHUB_SHA"
       - name: Build and push web
         run: |
           docker build --target prod --label org.opencontainers.image.source="$SRC" \
-            -t "$REPO-web:$GITHUB_SHA" frontend
-          docker push "$REPO-web:$GITHUB_SHA"
+            -t "$REPO/web:$GITHUB_SHA" frontend
+          docker push "$REPO/web:$GITHUB_SHA"
+  deploy:
+    # The switch: set the repo variable AUTO_DEPLOY to "true" to deploy every
+    # merge to main. Unset or anything else = no automatic deploy. The
+    # environment "production" still asks its required reviewer to approve.
+    needs: publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AUTO_DEPLOY == 'true'
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/deploy.yml
+    with:
+      image_tag: ${{ github.sha }}
