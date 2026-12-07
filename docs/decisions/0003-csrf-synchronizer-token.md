@@ -4,7 +4,7 @@
 - Context: the cookie is sent automatically, so changes need CSRF
   protection; the React app is the only client.
 - Decision: `GET /auth/csrf` returns a random token stored in the
-  session; every POST/PUT/PATCH/DELETE sends `X-CSRF-Token`; compared
+  session; every POST/PUT/PATCH/DELETE sends `X-CSRFToken`; compared
   in constant time; checked first, before login. Login and register
   rotate it.
 - Why: simple, no extra library, also blocks login CSRF;

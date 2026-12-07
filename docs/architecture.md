@@ -122,7 +122,7 @@ order. Read-only routes skip step 1 and 3.
 ## One request end to end: publishing a post
 
 1. **Browser sends.** The page checks the fields, then sends
-   `POST /api/v1/posts` with the session cookie and `X-CSRF-Token`.
+   `POST /api/v1/posts` with the session cookie and `X-CSRFToken`.
 2. **nginx forwards.** Anything under `/api` goes to `api`; everything
    else is the app's own files.
 3. **API guards first.** CSRF valid? Logged in? Under 10 posts this
@@ -144,8 +144,12 @@ order. Read-only routes skip step 1 and 3.
 | `SECRET_KEY`      | yes      | Signs the session cookie, >= 32 chars   |
 | `DATABASE_URL`    | yes      | `postgresql+psycopg://...`              |
 | `UPLOAD_DIR`      | no       | Default `/data/uploads`                 |
-| `COOKIE_SECURE`   | no       | `true` when served over HTTPS           |
-| `COMMIT_SHA`      | no       | Commit sha, shown by `/api/health`      |
+| `SESSION_COOKIE_SECURE` | no | `true` when served over HTTPS     |
+| `MAX_UPLOAD_MB`   | no       | Attachment limit 1-5, default 5         |
+| `LOG_LEVEL`       | no       | DEBUG/INFO/WARNING/ERROR, default INFO  |
+| `COMMIT_SHA`      | no       | Commit sha, `version` in `/api/health`  |
 | `PROXY_HOPS`      | no       | `1` behind nginx (client IP), default 0 |
 
-The app refuses to start when a required variable is missing.
+The app refuses to start (exit 1) when a required variable is missing
+or a value is bad; the message names the variable, never its value.
+`MAX_UPLOAD_MB` stops at 5 because the attachments table checks it.

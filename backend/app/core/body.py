@@ -4,16 +4,15 @@ from flask import request
 from pydantic import BaseModel, ValidationError
 
 from app.core.errors import BodyError, PayloadTooLargeError
+from app.core.field_messages import field_message
 
-VALUE_ERROR = "Value error, "
 MAX_JSON_BODY = 1024 * 1024
 
 
 def _first_error(err: ValidationError) -> BodyError:
     first = err.errors()[0]
     field = str(first["loc"][0]) if first["loc"] else "body"
-    message = first["msg"].removeprefix(VALUE_ERROR)
-    return BodyError(f"{field}: {message}", field=field)
+    return BodyError(field_message(first), field=field)
 
 
 def _ensure_small() -> None:
@@ -26,7 +25,7 @@ def parse_body[T: BaseModel](model: type[T]) -> T:
     _ensure_small()
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
-        raise BodyError("body: must be a JSON object", field="body")
+        raise BodyError("Must be a JSON object.", field="body")
     try:
         return model.model_validate(data)
     except ValidationError as err:

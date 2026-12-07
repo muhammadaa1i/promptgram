@@ -80,7 +80,7 @@ Each journey is one spec and must pass from a clean database.
    in (cookie is HttpOnly, not readable from page JS).
 5. **Logout**: header returns to guest; `/posts/new` redirects to `/login`;
    old cookie is rejected by the API.
-6. **Create post**: title, prompt, model, notes; post page shows all four.
+6. **Create post**: title, prompt, model, description; post page shows all four.
 7. **Edit post**: change fields; feed and page show the new values.
 8. **Delete post**: confirm; post gone from feed, profile and by URL (404).
 9. **Attachments**: attach 1 to 4 files; they show on the post; open one
@@ -107,7 +107,7 @@ for each status that group can return, with the `{code, message}` body:
 - **404** unknown id, deleted post, unknown username.
 - **422** missing, empty, too long or wrong-type fields. Test each limit
   at the edge and one past it: title 120/121, prompt 10000/10001, model
-  60/61, notes 2000/2001, comment 1000/1001 and empty.
+  60/61, description 2000/2001, comment 1000/1001 and empty.
 - **429** over the per-minute limit: 10 posts, 20 uploads, 30 comments;
   the next minute works again; limits are per user.
 

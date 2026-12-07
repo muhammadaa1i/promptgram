@@ -10,13 +10,15 @@ def test_unknown_route_is_404_json(client: FlaskClient) -> None:
     res = client.get("/api/v1/nope")
     assert res.status_code == 404
     assert res.is_json
-    assert res.get_json() == {"code": "not_found", "message": "Not found"}
+    assert res.get_json() == {
+        "error": {"code": "not_found", "message": "Not found"}
+    }
 
 
 def test_wrong_method_is_405_json(client: FlaskClient) -> None:
     res = client.post("/api/health")
     assert res.status_code == 405
-    assert res.get_json()["code"] == "method_not_allowed"
+    assert res.get_json()["error"]["code"] == "method_not_allowed"
     assert "GET" in res.headers["Allow"]
     assert res.mimetype == "application/json"
 
@@ -55,15 +57,14 @@ def test_abort_uses_the_documented_code(
     app = _app_with_broken_routes(database_url)
     res = app.test_client().get(f"/abort/{status}")
     assert res.status_code == status
-    assert res.get_json()["code"] == code
+    assert res.get_json()["error"]["code"] == code
 
 
 def test_unexpected_error_is_500_without_details(database_url: str) -> None:
     res = _app_with_broken_routes(database_url).test_client().get("/boom")
     assert res.status_code == 500
     assert res.get_json() == {
-        "code": "internal_error",
-        "message": "Something went wrong",
+        "error": {"code": "internal_error", "message": "Something went wrong"}
     }
     assert b"secret detail" not in res.data
 
@@ -71,4 +72,4 @@ def test_unexpected_error_is_500_without_details(database_url: str) -> None:
 def test_other_client_error_keeps_status(database_url: str) -> None:
     res = _app_with_broken_routes(database_url).test_client().get("/teapot")
     assert res.status_code == 418
-    assert res.get_json()["code"] == "bad_request"
+    assert res.get_json()["error"]["code"] == "bad_request"

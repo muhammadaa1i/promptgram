@@ -6,6 +6,7 @@ from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
 
 PASSWORD = "correct-horse-1"
+CSRF_HEADER = "X-CSRFToken"
 
 
 def user_payload(**overrides: Any) -> dict[str, Any]:
@@ -21,7 +22,7 @@ def csrf(client: FlaskClient) -> str:
 def post(
     client: FlaskClient, path: str, body: Any = None, token: str | None = None
 ) -> TestResponse:
-    headers = {"X-CSRF-Token": token if token is not None else csrf(client)}
+    headers = {CSRF_HEADER: token if token is not None else csrf(client)}
     return client.post(f"/api/v1/auth/{path}", json=body, headers=headers)
 
 
@@ -30,7 +31,7 @@ def register(client: FlaskClient, **overrides: Any) -> TestResponse:
 
 
 def login(client: FlaskClient, login_as: str, password: str) -> TestResponse:
-    return post(client, "login", {"login": login_as, "password": password})
+    return post(client, "login", {"identifier": login_as, "password": password})
 
 
 def set_cookie_headers(res: TestResponse) -> list[str]:

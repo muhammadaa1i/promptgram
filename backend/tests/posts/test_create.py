@@ -9,9 +9,10 @@ POST_KEYS = {
     "title",
     "prompt",
     "model",
-    "notes",
+    "description",
+    "edited",
     "created_at",
-    "edited_at",
+    "updated_at",
     "like_count",
     "comment_count",
     "liked_by_me",
@@ -24,20 +25,21 @@ def test_created_post_has_the_full_shape(alice: Member) -> None:
     assert res.status_code == 201, res.get_json()
     post = res.get_json()
     assert set(post) == POST_KEYS
-    assert post["author"] == {"username": "alice"}
+    assert post["author"] == {"id": alice.id, "username": "alice"}
     assert post["like_count"] == post["comment_count"] == 0
     assert post["liked_by_me"] is False
     assert post["attachments"] == []
-    assert post["edited_at"] is None
+    assert post["edited"] is False
     assert post["created_at"].endswith("Z")
+    assert post["updated_at"] == post["created_at"]
 
 
-def test_prompt_and_notes_are_stored_exactly(alice: Member) -> None:
-    prompt, notes = "  def f():\n      pass\n\n", "\n  step 1\n"
-    post = alice.create(prompt=prompt, notes=notes).get_json()
-    assert (post["prompt"], post["notes"]) == (prompt, notes)
+def test_prompt_and_description_are_stored_exactly(alice: Member) -> None:
+    prompt, description = "  def f():\n      pass\n\n", "\n  step 1\n"
+    post = alice.create(prompt=prompt, description=description).get_json()
+    assert (post["prompt"], post["description"]) == (prompt, description)
     again = alice.get(f"{BASE}/{post['id']}").get_json()
-    assert (again["prompt"], again["notes"]) == (prompt, notes)
+    assert (again["prompt"], again["description"]) == (prompt, description)
 
 
 def test_title_and_model_are_trimmed(alice: Member) -> None:
@@ -57,8 +59,8 @@ def test_title_and_model_are_trimmed(alice: Member) -> None:
         ("prompt", "\n  " + "a" * 10000 + "\n"),
         ("model", "a"),
         ("model", "a" * 60),
-        ("notes", "a" * 2000),
-        ("notes", "  " + "a" * 2000 + "  "),
+        ("description", "a" * 2000),
+        ("description", "  " + "a" * 2000 + "  "),
     ],
 )
 def test_values_at_the_limits_are_accepted(
@@ -76,36 +78,43 @@ def test_values_at_the_limits_are_accepted(
         ("prompt", ""),
         ("prompt", " \n\t "),
         ("prompt", "a" * 10001),
-        ("model", ""),
         ("model", "a" * 61),
-        ("notes", "a" * 2001),
+        ("description", "a" * 2001),
         ("title", 5),
         ("prompt", ["a"]),
-        ("notes", 1),
+        ("description", 1),
         ("title", None),
-        ("model", None),
         ("title", "a\x00b"),
         ("prompt", "a\x00"),
-        ("notes", "\x00"),
+        ("description", "\x00"),
     ],
 )
 def test_bad_values_are_422(alice: Member, field: str, value: object) -> None:
     assert_field(alice.create(**{field: value}), field)
 
 
-@pytest.mark.parametrize("notes", ["", "   \n", None])
-def test_empty_notes_become_null(alice: Member, notes: str | None) -> None:
-    assert alice.create(notes=notes).get_json()["notes"] is None
+@pytest.mark.parametrize("description", ["", "   \n", None])
+def test_empty_description_become_null(
+    alice: Member, description: str | None
+) -> None:
+    assert (
+        alice.create(description=description).get_json()["description"] is None
+    )
 
 
-def test_notes_may_be_left_out(alice: Member) -> None:
-    body = {"title": "t", "prompt": "p", "model": "m"}
-    res = alice.send("POST", BASE, body)
+def test_description_and_model_may_be_left_out(alice: Member) -> None:
+    res = alice.send("POST", BASE, {"title": "t", "prompt": "p"})
     assert res.status_code == 201
-    assert res.get_json()["notes"] is None
+    post = res.get_json()
+    assert (post["description"], post["model"]) == (None, None)
 
 
-@pytest.mark.parametrize("missing", ["title", "prompt", "model"])
+@pytest.mark.parametrize("model", ["", "   \n", None])
+def test_empty_model_becomes_null(alice: Member, model: str | None) -> None:
+    assert alice.create(model=model).get_json()["model"] is None
+
+
+@pytest.mark.parametrize("missing", ["title", "prompt"])
 def test_missing_required_field_is_422(alice: Member, missing: str) -> None:
     body = {"title": "t", "prompt": "p", "model": "m"}
     del body[missing]
@@ -124,7 +133,7 @@ def test_logged_out_is_401_and_csrf_comes_first(app: Flask) -> None:
     client = app.test_client()
     assert_error(client.post(BASE, json={}), 403, "csrf_failed")
     token = client.get("/api/v1/auth/csrf").get_json()["csrf_token"]
-    res = client.post(BASE, json={}, headers={"X-CSRF-Token": token})
+    res = client.post(BASE, json={}, headers={"X-CSRFToken": token})
     assert_error(res, 401, "unauthorized")
 
 

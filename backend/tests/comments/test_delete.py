@@ -63,7 +63,7 @@ def test_logged_out_is_401(app: Flask, alice: Member) -> None:
     comment_id = comment(alice, new_post(alice)).get_json()["id"]
     client = app.test_client()
     res = client.delete(
-        f"{COMMENTS}/{comment_id}", headers={"X-CSRF-Token": csrf(client)}
+        f"{COMMENTS}/{comment_id}", headers={"X-CSRFToken": csrf(client)}
     )
     assert_error(res, 401, "unauthorized")
 

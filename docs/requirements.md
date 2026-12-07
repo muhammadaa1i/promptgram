@@ -39,8 +39,8 @@ every AC has a passing test and the e2e journey passes.
 ### Posts
 
 **US-05 Publish a post.** As a member, I share a prompt.
-- Title (1-120), prompt (1-10000), model (1-60) required;
-  notes optional (0-2000).
+- Title (1-120), prompt (1-10000) required; model (0-60) and
+  description (0-2000) optional.
 - Invalid body -> 422 with the field that failed.
 - More than 10 posts in a minute -> 429.
 - The new post shows at the top of the feed.

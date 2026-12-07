@@ -21,7 +21,7 @@ What protects members and their data, and how each rule is tested.
 | Signed       | Flask session (itsdangerous HMAC with `SECRET_KEY`) |
 | `HttpOnly`   | yes: page scripts cannot read it                 |
 | `SameSite`   | `Lax`                                            |
-| `Secure`     | from `COOKIE_SECURE` (site is plain HTTP today)  |
+| `Secure`     | from `SESSION_COOKIE_SECURE` (plain HTTP today)  |
 | Lifetime     | 7 days from login, checked on the server too     |
 
 - `SECRET_KEY` comes from the environment, at least 32 chars; the app
@@ -38,7 +38,7 @@ What protects members and their data, and how each rule is tested.
 
 - `GET /api/v1/auth/csrf` returns a random token
   (`secrets.token_urlsafe(32)`) kept in the session.
-- Every POST, PUT, PATCH and DELETE must send it in `X-CSRF-Token`;
+- Every POST, PUT, PATCH and DELETE must send it in `X-CSRFToken`;
   compared with `hmac.compare_digest`. Missing or wrong -> 403
   `csrf_failed`, checked before anything else (login too).
 - GET requests never change data, so they need no token.

@@ -14,11 +14,11 @@ def alice(app: Flask) -> Member:
 
 
 def test_json_body_over_1_mb_is_413(alice: Member) -> None:
-    body = post_body(notes="x" * MB)
+    body = post_body(description="x" * MB)
     assert_error(alice.send("POST", BASE, body), 413, "payload_too_large")
 
 
 def test_json_body_just_under_1_mb_reaches_validation(alice: Member) -> None:
-    body = post_body(notes="x" * (MB - 200))
+    body = post_body(description="x" * (MB - 200))
     res = alice.send("POST", BASE, body)
-    assert res.get_json()["code"] == "validation_error"
+    assert res.get_json()["error"]["code"] == "validation_error"

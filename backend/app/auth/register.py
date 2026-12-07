@@ -15,7 +15,7 @@ UNIQUE_FIELDS = {
 
 
 def _taken(field: str) -> ConflictError:
-    return ConflictError(f"{field}: is already taken", field=field)
+    return ConflictError(f"{field.capitalize()} is already taken.", field=field)
 
 
 def _ensure_free(username: str, email: str) -> None:

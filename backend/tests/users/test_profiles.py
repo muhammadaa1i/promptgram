@@ -49,7 +49,8 @@ def test_profile_posts_are_only_that_members(
 
 def test_bad_cursor_on_profile_is_422(alice: Member) -> None:
     res = alice.get(f"{USERS}/alice/posts?cursor=!!")
-    assert res.get_json()["field"] == "cursor"
+    assert res.status_code == 422
+    assert list(res.get_json()["error"]["fields"]) == ["cursor"]
 
 
 def test_unknown_member_is_404_before_the_cursor(alice: Member) -> None:

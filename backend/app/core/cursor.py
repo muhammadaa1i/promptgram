@@ -27,7 +27,7 @@ def encode_cursor(cursor: Cursor) -> str:
 
 
 def _bad() -> BodyError:
-    return BodyError("cursor: is not a valid page cursor", field="cursor")
+    return BodyError("Not a valid page cursor.", field="cursor")
 
 
 def _load(text: str) -> Any:

@@ -82,7 +82,7 @@ def test_logged_out_is_401(app: Flask, alice: Member, method: str) -> None:
     res = client.open(
         f"{BASE}/{new_post(alice)}/like",
         method=method,
-        headers={"X-CSRF-Token": csrf(client)},
+        headers={"X-CSRFToken": csrf(client)},
     )
     assert_error(res, 401, "unauthorized")
 
