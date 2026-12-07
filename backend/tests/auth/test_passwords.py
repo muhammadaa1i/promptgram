@@ -1,4 +1,4 @@
-from app.services.passwords import hash_password, verify_dummy, verify_password
+from app.auth.passwords import hash_password, verify_dummy, verify_password
 
 
 def test_hash_is_scrypt_and_salted() -> None:
