@@ -2,11 +2,11 @@
 
 from dataclasses import dataclass
 
-from flask import request
+from flask import current_app, request
 from werkzeug.datastructures import FileStorage
 
-from app.attachments.models import MAX_SIZE
 from app.core.errors import BodyError
+from app.core.flask_config import MIB
 
 CHUNK = 64 * 1024
 MAX_NAME = 255
@@ -41,15 +41,16 @@ def clean_name(raw: str) -> str:
 
 
 def _read_capped(file: FileStorage) -> bytes:
-    """Stop at 5 MB + 1 byte, so a huge file is never read whole."""
+    """Stop at the limit + 1 byte, so a huge file is never read whole."""
+    limit: int = current_app.config["MAX_UPLOAD_BYTES"]
     data = bytearray()
-    while len(data) <= MAX_SIZE:
+    while len(data) <= limit:
         chunk = file.stream.read(CHUNK)
         if not chunk:
             break
         data += chunk
-    if len(data) > MAX_SIZE:
-        raise _bad("must be at most 5 MB")
+    if len(data) > limit:
+        raise _bad(f"must be at most {limit // MIB} MB")
     if not data:
         raise _bad("must not be empty")
     return bytes(data)

@@ -51,16 +51,98 @@ def test_flask_config_has_no_removed_keys() -> None:
 
 @pytest.mark.parametrize(
     ("raw", "secure"),
-    [("1", True), ("true", True), (" YES ", True), ("0", False), ("", False)],
+    [
+        ("1", True),
+        ("true", True),
+        (" YES ", True),
+        ("0", False),
+        ("False", False),
+        ("no", False),
+        ("", False),
+    ],
 )
-def test_cookie_secure_env(
+def test_session_cookie_secure_env(
     monkeypatch: pytest.MonkeyPatch, raw: str, secure: bool
 ) -> None:
-    monkeypatch.setenv("DATABASE_URL", URL)
-    monkeypatch.setenv("SECRET_KEY", SECRET)
-    monkeypatch.setenv("COOKIE_SECURE", raw)
+    _base(monkeypatch)
+    monkeypatch.setenv("SESSION_COOKIE_SECURE", raw)
     settings = load_settings()
     assert flask_config(settings)["SESSION_COOKIE_SECURE"] is secure
+
+
+def test_old_cookie_secure_name_is_ignored(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _base(monkeypatch)
+    monkeypatch.delenv("SESSION_COOKIE_SECURE", raising=False)
+    monkeypatch.setenv("COOKIE_SECURE", "1")
+    assert load_settings().cookie_secure is False
+
+
+def _base(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", URL)
+    monkeypatch.setenv("SECRET_KEY", SECRET)
+    for name in ("SESSION_COOKIE_SECURE", "MAX_UPLOAD_MB", "LOG_LEVEL"):
+        monkeypatch.delenv(name, raising=False)
+
+
+def test_defaults_keep_todays_upload_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _base(monkeypatch)
+    config = flask_config(load_settings())
+    assert config["MAX_UPLOAD_BYTES"] == 5 * 1024 * 1024
+    assert config["MAX_CONTENT_LENGTH"] == 5 * 1024 * 1024 + 64 * 1024
+
+
+def test_max_upload_mb_lowers_both_limits(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _base(monkeypatch)
+    monkeypatch.setenv("MAX_UPLOAD_MB", " 2 ")
+    config = flask_config(load_settings())
+    assert config["MAX_UPLOAD_BYTES"] == 2 * 1024 * 1024
+    assert config["MAX_CONTENT_LENGTH"] == 2 * 1024 * 1024 + 64 * 1024
+
+
+@pytest.mark.parametrize(("raw", "level"), [("", "INFO"), (" debug", "DEBUG")])
+def test_log_level_from_env(
+    monkeypatch: pytest.MonkeyPatch, raw: str, level: str
+) -> None:
+    _base(monkeypatch)
+    monkeypatch.setenv("LOG_LEVEL", raw)
+    assert load_settings().log_level == level
+
+
+@pytest.mark.parametrize(
+    ("name", "raw"),
+    [
+        ("SESSION_COOKIE_SECURE", "maybe-s3cret"),
+        ("MAX_UPLOAD_MB", "0"),
+        ("MAX_UPLOAD_MB", "6"),
+        ("MAX_UPLOAD_MB", "5mb-s3cret"),
+        ("LOG_LEVEL", "loud-s3cret"),
+        ("PROXY_HOPS", "x-s3cret"),
+    ],
+)
+def test_bad_env_is_refused_without_its_value(
+    monkeypatch: pytest.MonkeyPatch, name: str, raw: str
+) -> None:
+    _base(monkeypatch)
+    monkeypatch.setenv(name, raw)
+    with pytest.raises(ConfigError, match=name) as err:
+        load_settings()
+    assert raw not in str(err.value)
+
+
+def test_short_secret_is_refused_without_its_value(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _base(monkeypatch)
+    monkeypatch.setenv("SECRET_KEY", "tiny-s3cret")
+    with pytest.raises(ConfigError, match="SECRET_KEY") as err:
+        load_settings()
+    assert "tiny-s3cret" not in str(err.value)
 
 
 def _env(monkeypatch: pytest.MonkeyPatch, hops: str) -> None:

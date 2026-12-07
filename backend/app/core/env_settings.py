@@ -1,30 +1,53 @@
-"""Settings read once from the environment."""
+"""Settings read once from the environment.
+
+Error messages name the variable, never its value, so a bad secret is
+not printed when the app refuses to start.
+"""
 
 import os
 
-from app.core.settings import UPLOAD_DIR, ConfigError, Settings
+from app.core.settings import (
+    MAX_UPLOAD_MB_CEILING,
+    UPLOAD_DIR,
+    ConfigError,
+    Settings,
+)
 
 TRUE_WORDS = {"1", "true", "yes"}
+FALSE_WORDS = {"", "0", "false", "no"}
 
 
 def load_settings() -> Settings:
-    """Read settings from env; raises ConfigError when one is missing."""
+    """Read settings from env; raises ConfigError when one is bad."""
     return Settings(
-        database_url=os.environ.get("DATABASE_URL", ""),
-        secret_key=os.environ.get("SECRET_KEY", ""),
-        commit_sha=os.environ.get("COMMIT_SHA") or "unknown",
-        cookie_secure=_flag(os.environ.get("COOKIE_SECURE", "")),
-        upload_dir=os.environ.get("UPLOAD_DIR") or UPLOAD_DIR,
-        proxy_hops=_hops(os.environ.get("PROXY_HOPS", "")),
+        database_url=_env("DATABASE_URL"),
+        secret_key=_env("SECRET_KEY"),
+        commit_sha=_env("COMMIT_SHA") or "unknown",
+        cookie_secure=_flag("SESSION_COOKIE_SECURE"),
+        upload_dir=_env("UPLOAD_DIR") or UPLOAD_DIR,
+        proxy_hops=_whole_number("PROXY_HOPS", 0),
+        max_upload_mb=_whole_number("MAX_UPLOAD_MB", MAX_UPLOAD_MB_CEILING),
+        log_level=_env("LOG_LEVEL").strip().upper() or "INFO",
     )
 
 
-def _flag(value: str) -> bool:
-    return value.strip().lower() in TRUE_WORDS
+def _env(name: str) -> str:
+    return os.environ.get(name, "")
 
 
-def _hops(value: str) -> int:
-    text = value.strip() or "0"
+def _flag(name: str) -> bool:
+    word = _env(name).strip().lower()
+    if word in TRUE_WORDS:
+        return True
+    if word in FALSE_WORDS:
+        return False
+    raise ConfigError(f"{name} must be true or false")
+
+
+def _whole_number(name: str, default: int) -> int:
+    text = _env(name).strip()
+    if not text:
+        return default
     if not text.isdigit():
-        raise ConfigError("PROXY_HOPS must be a whole number")
+        raise ConfigError(f"{name} must be a whole number")
     return int(text)
