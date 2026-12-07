@@ -6,6 +6,7 @@ import { useSession as signIn } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makePage, makePost } from "@/test/post-fixtures";
 import { renderApp } from "@/test/render";
+import { errorBody } from "@/test/error-body";
 
 const USERS = "/api/v1/users";
 
@@ -122,10 +123,9 @@ describe("ProfilePage", () => {
       http.get(`${USERS}/anna/posts`, ({ request }) => {
         const cursor = new URL(request.url).searchParams.get("cursor");
         if (cursor === "c1" && fail) {
-          return HttpResponse.json(
-            { code: "internal_error", message: "boom" },
-            { status: 500 },
-          );
+          return HttpResponse.json(errorBody("internal_error", "boom"), {
+            status: 500,
+          });
         }
         return HttpResponse.json((cursor ? second : first) as never);
       }),
@@ -145,19 +145,15 @@ describe("ProfilePage", () => {
     let postsAsked = 0;
     server.use(
       http.get(`${USERS}/ghost`, () =>
-        HttpResponse.json(
-          { code: "not_found", message: "no such user" },
-          { status: 404 },
-        ),
+        HttpResponse.json(errorBody("not_found", "no such user"), {
+          status: 404,
+        }),
       ),
       http.get(`${USERS}/ghost/posts`, () => {
         postsAsked += 1;
-        return HttpResponse.json(
-          { code: "not_found", message: "x" },
-          {
-            status: 404,
-          },
-        );
+        return HttpResponse.json(errorBody("not_found", "x"), {
+          status: 404,
+        });
       }),
     );
     renderApp("/u/ghost");
@@ -176,10 +172,9 @@ describe("ProfilePage", () => {
     server.use(
       http.get(`${USERS}/anna`, () =>
         fail
-          ? HttpResponse.json(
-              { code: "internal_error", message: "boom" },
-              { status: 500 },
-            )
+          ? HttpResponse.json(errorBody("internal_error", "boom"), {
+              status: 500,
+            })
           : HttpResponse.json(profile()),
       ),
     );
@@ -199,10 +194,9 @@ describe("ProfilePage", () => {
       http.get(`${USERS}/anna`, () => HttpResponse.json(profile())),
       http.get(`${USERS}/anna/posts`, () =>
         fail
-          ? HttpResponse.json(
-              { code: "internal_error", message: "boom" },
-              { status: 500 },
-            )
+          ? HttpResponse.json(errorBody("internal_error", "boom"), {
+              status: 500,
+            })
           : HttpResponse.json(first as never),
       ),
     );
@@ -222,7 +216,7 @@ describe("ProfilePage", () => {
     server.use(
       http.get("/api/v1/posts", () =>
         HttpResponse.json(
-          makePage([makePost({ author: { username: "bob" } })]) as never,
+          makePage([makePost({ author: { id: 2, username: "bob" } })]) as never,
         ),
       ),
       http.get(`${USERS}/bob`, () =>

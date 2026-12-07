@@ -20,8 +20,8 @@ export function useEditPostForm(post: Post) {
     defaultValues: {
       title: base.title,
       prompt: base.prompt,
-      model: base.model,
-      notes: base.notes ?? "",
+      model: base.model ?? "",
+      description: base.description ?? "",
     },
   });
   const state = usePostSubmit(form, async (values) => {

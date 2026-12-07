@@ -33,9 +33,12 @@ export function usePostSubmit(
       if (result === "nothing") setNotice(NOTHING_TO_SAVE);
     } catch (err) {
       const next = record(err);
-      if (next.kind === "field") {
-        form.setError(next.field, { message: next.message });
-        form.setFocus(next.field);
+      if (next.kind === "fields") {
+        for (const { field, message } of next.errors) {
+          form.setError(field, { message });
+        }
+        const [first] = next.errors;
+        if (first) form.setFocus(first.field);
       }
     } finally {
       // after a save the screen is left: stay locked until it is gone

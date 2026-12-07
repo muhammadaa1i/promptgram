@@ -40,7 +40,7 @@ export function PostForm({
         {...register("title")}
       />
       <TextField
-        label="Model"
+        label="Model (optional)"
         error={errors.model?.message}
         {...register("model")}
       />
@@ -51,10 +51,10 @@ export function PostForm({
         {...register("prompt")}
       />
       <TextAreaField
-        label="Notes (optional)"
+        label="Description (optional)"
         rows={4}
-        error={errors.notes?.message}
-        {...register("notes")}
+        error={errors.description?.message}
+        {...register("description")}
       />
       <div className={styles.buttons}>
         <button type="submit" disabled={busy || waiting}>

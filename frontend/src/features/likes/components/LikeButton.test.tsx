@@ -100,7 +100,7 @@ describe("LikeButton", () => {
 
   it("works on the post of the member", async () => {
     server.use(http.put(LIKE, answer(true, 3)));
-    const { user } = setup({ author: { username: "anna" } });
+    const { user } = setup({ author: { id: 1, username: "anna" } });
 
     await user.click(screen.getByRole("button", { name: "Like" }));
 

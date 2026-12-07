@@ -5,6 +5,7 @@ import { request, requestVoid, setUnauthorizedHandler } from "./client";
 import { clearCsrfToken, setCsrfToken } from "./csrf";
 import { ApiError } from "./errors";
 import { server } from "@/test/msw-server";
+import { errorBody } from "@/test/error-body";
 
 const API = "/api/v1";
 const anything = z.object({ ok: z.boolean() });
@@ -23,30 +24,73 @@ afterEach(() => {
 });
 
 describe("error mapping", () => {
-  it("maps {code, message, field} onto ApiError", async () => {
-    failWith("/x", 409, {
-      code: "conflict",
-      message: "Username taken",
-      field: "username",
-    });
+  it("maps {error: {code, message, fields}} onto ApiError", async () => {
+    failWith(
+      "/x",
+      409,
+      errorBody("conflict", "Already exists", {
+        username: "is already taken",
+      }),
+    );
     const err = await request("GET", "/x", anything).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect(err).toMatchObject({
       status: 409,
       code: "conflict",
-      message: "Username taken",
+      message: "Already exists",
+      fields: { username: "is already taken" },
       field: "username",
       retryAfter: null,
     });
   });
 
-  it("reads Retry-After on a 429", async () => {
+  it("keeps every field of a 422, the first one as `field`", async () => {
     failWith(
       "/x",
-      429,
-      { code: "rate_limited", message: "slow down" },
-      { headers: { "Retry-After": "42" } },
+      422,
+      errorBody("validation_error", "Invalid", {
+        title: "is required",
+        prompt: "is too short",
+      }),
     );
+    await expect(request("GET", "/x", anything)).rejects.toMatchObject({
+      fields: { title: "is required", prompt: "is too short" },
+      field: "title",
+    });
+  });
+
+  it("has no fields when the answer names none", async () => {
+    failWith("/x", 500, errorBody("internal_error", "boom"));
+    await expect(request("GET", "/x", anything)).rejects.toMatchObject({
+      fields: {},
+      field: null,
+    });
+  });
+
+  it("falls back to the status for the old flat body", async () => {
+    failWith("/x", 404, { code: "not_found", message: "gone" });
+    await expect(request("GET", "/x", anything)).rejects.toMatchObject({
+      status: 404,
+      code: "not_found",
+      message: "Request failed (404)",
+    });
+  });
+
+  it("falls back to the status when a field reason is not text", async () => {
+    failWith("/x", 422, {
+      error: { code: "validation_error", message: "x", fields: { a: 1 } },
+    });
+    await expect(request("GET", "/x", anything)).rejects.toMatchObject({
+      status: 422,
+      code: "unknown",
+      fields: {},
+    });
+  });
+
+  it("reads Retry-After on a 429", async () => {
+    failWith("/x", 429, errorBody("rate_limited", "slow down"), {
+      headers: { "Retry-After": "42" },
+    });
     await expect(request("GET", "/x", anything)).rejects.toMatchObject({
       code: "rate_limited",
       retryAfter: 42,
@@ -54,10 +98,11 @@ describe("error mapping", () => {
   });
 
   it("maps the 413 JSON of nginx and of the api", async () => {
-    failWith("/x", 413, {
-      code: "payload_too_large",
-      message: "Request body is too large",
-    });
+    failWith(
+      "/x",
+      413,
+      errorBody("payload_too_large", "Request body is too large"),
+    );
     await expect(request("GET", "/x", anything)).rejects.toMatchObject({
       status: 413,
       code: "payload_too_large",
@@ -78,7 +123,7 @@ describe("error mapping", () => {
   });
 
   it("turns an unknown code into 'unknown'", async () => {
-    failWith("/x", 418, { code: "teapot", message: "no" });
+    failWith("/x", 418, errorBody("teapot", "no"));
     await expect(request("GET", "/x", anything)).rejects.toMatchObject({
       status: 418,
       code: "unknown",
@@ -133,7 +178,7 @@ describe("error mapping", () => {
 });
 
 describe("lost session", () => {
-  const unauthorized = { code: "unauthorized", message: "Log in" };
+  const unauthorized = errorBody("unauthorized", "Log in");
 
   it("calls the handler on a 401 from a normal call", async () => {
     const handler = vi.fn();
@@ -162,7 +207,7 @@ describe("lost session", () => {
     server.use(
       http.post(`${API}/auth/login`, () =>
         HttpResponse.json(
-          { code: "invalid_credentials", message: "Wrong login or password" },
+          errorBody("invalid_credentials", "Wrong login or password"),
           { status: 401 },
         ),
       ),

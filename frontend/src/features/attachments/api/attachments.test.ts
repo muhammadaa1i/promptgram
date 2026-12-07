@@ -4,6 +4,7 @@ import { deleteAttachment, mediaUrl, uploadAttachment } from "./attachments";
 import { allowWrites } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makeAttachment } from "@/test/post-fixtures";
+import { errorBody } from "@/test/error-body";
 
 const API = "/api/v1";
 
@@ -20,7 +21,7 @@ describe("uploadAttachment", () => {
     server.use(
       http.post(`${API}/posts/3/attachments`, async ({ request }) => {
         seen = {
-          token: request.headers.get("X-CSRF-Token"),
+          token: request.headers.get("X-CSRFToken"),
           type: request.headers.get("Content-Type") ?? "",
           raw: await request.text(),
         };
@@ -48,7 +49,7 @@ describe("uploadAttachment", () => {
     server.use(
       http.post(`${API}/posts/3/attachments`, () =>
         HttpResponse.json(
-          { code, message: "nope", ...(field ? { field } : {}) },
+          errorBody(code, "nope", field ? { [field]: "nope" } : undefined),
           { status },
         ),
       ),
@@ -62,10 +63,10 @@ describe("uploadAttachment", () => {
     allowWrites();
     server.use(
       http.post(`${API}/posts/3/attachments`, () =>
-        HttpResponse.json(
-          { code: "rate_limited", message: "slow" },
-          { status: 429, headers: { "Retry-After": "12" } },
-        ),
+        HttpResponse.json(errorBody("rate_limited", "slow"), {
+          status: 429,
+          headers: { "Retry-After": "12" },
+        }),
       ),
     );
     await expect(
@@ -108,7 +109,7 @@ describe("deleteAttachment", () => {
     allowWrites();
     server.use(
       http.delete(`${API}/attachments/5`, () =>
-        HttpResponse.json({ code: "not_found", message: "x" }, { status: 404 }),
+        HttpResponse.json(errorBody("not_found", "x"), { status: 404 }),
       ),
     );
     await expect(deleteAttachment(5)).rejects.toMatchObject({ status: 404 });

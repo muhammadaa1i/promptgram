@@ -5,6 +5,7 @@ import { request, requestVoid, setUnauthorizedHandler } from "./client";
 import { clearCsrfToken, getCsrfToken, setCsrfToken } from "./csrf";
 import { ApiError } from "./errors";
 import { server } from "@/test/msw-server";
+import { errorBody } from "@/test/error-body";
 
 const API = "/api/v1";
 const anything = z.object({ ok: z.boolean() });
@@ -67,7 +68,7 @@ describe("token fetch overlapping a new session", () => {
         return HttpResponse.json({ csrf_token: "old" });
       }),
       http.post(`${API}/posts`, ({ request: req }) => {
-        sent.push(req.headers.get("X-CSRF-Token"));
+        sent.push(req.headers.get("X-CSRFToken"));
         return HttpResponse.json({ ok: true });
       }),
     );
@@ -105,10 +106,7 @@ describe("401 while getting the token", () => {
     setUnauthorizedHandler(handler);
     server.use(
       http.get(`${API}/auth/csrf`, () =>
-        HttpResponse.json(
-          { code: "unauthorized", message: "Log in" },
-          { status: 401 },
-        ),
+        HttpResponse.json(errorBody("unauthorized", "Log in"), { status: 401 }),
       ),
     );
     await expect(

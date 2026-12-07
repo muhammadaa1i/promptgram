@@ -5,6 +5,7 @@ import { request, requestVoid } from "./client";
 import { csrfAnswerSchema } from "./csrf-schema";
 import { server } from "@/test/msw-server";
 import { z } from "zod";
+import { errorBody } from "@/test/error-body";
 
 const userWithCsrfSchema = z.object({
   user: z.object({ username: z.string() }),
@@ -29,7 +30,7 @@ describe("request: reads", () => {
     let header: string | null = "unset";
     server.use(
       http.get(`${API}/auth/me`, ({ request: req }) => {
-        header = req.headers.get("X-CSRF-Token");
+        header = req.headers.get("X-CSRFToken");
         return HttpResponse.json({ user, csrf_token: "t" });
       }),
     );
@@ -60,7 +61,7 @@ describe("request: writes and CSRF", () => {
     server.use(
       csrf.handler,
       http.post(`${API}/posts`, ({ request: req }) => {
-        seen.push(req.headers.get("X-CSRF-Token"));
+        seen.push(req.headers.get("X-CSRFToken"));
         return HttpResponse.json({ csrf_token: "x" }, { status: 201 });
       }),
     );
@@ -128,14 +129,13 @@ describe("request: writes and CSRF", () => {
         HttpResponse.json({ csrf_token: `tok-${++tokenNo}` }),
       ),
       http.delete(`${API}/posts/3`, ({ request: req }) => {
-        const sent = req.headers.get("X-CSRF-Token");
+        const sent = req.headers.get("X-CSRFToken");
         seen.push(sent);
         return sent === "tok-2"
           ? new HttpResponse(null, { status: 204 })
-          : HttpResponse.json(
-              { code: "csrf_failed", message: "bad token" },
-              { status: 403 },
-            );
+          : HttpResponse.json(errorBody("csrf_failed", "bad token"), {
+              status: 403,
+            });
       }),
     );
     await requestVoid("DELETE", "/posts/3");
@@ -148,10 +148,9 @@ describe("request: writes and CSRF", () => {
       csrfHandler().handler,
       http.delete(`${API}/posts/3`, () => {
         deletes += 1;
-        return HttpResponse.json(
-          { code: "csrf_failed", message: "bad token" },
-          { status: 403 },
-        );
+        return HttpResponse.json(errorBody("csrf_failed", "bad token"), {
+          status: 403,
+        });
       }),
     );
     await expect(requestVoid("DELETE", "/posts/3")).rejects.toMatchObject({
@@ -164,10 +163,7 @@ describe("request: writes and CSRF", () => {
   it("fails the write when the token cannot be fetched", async () => {
     server.use(
       http.get(`${API}/auth/csrf`, () =>
-        HttpResponse.json(
-          { code: "internal_error", message: "boom" },
-          { status: 500 },
-        ),
+        HttpResponse.json(errorBody("internal_error", "boom"), { status: 500 }),
       ),
     );
     await expect(requestVoid("POST", "/posts")).rejects.toMatchObject({

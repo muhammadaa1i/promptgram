@@ -4,23 +4,26 @@ import type { PostFormValues } from "./post-form-schema";
 
 const isBlank = (value: string) => value.trim() === "";
 
-/** Body of a new post: notes only when something was typed. */
+/** Body of a new post: model and description only when typed. */
 export function createBody(values: PostFormValues): PostInput {
-  const { title, prompt, model, notes } = values;
-  return isBlank(notes)
-    ? { title, prompt, model }
-    : { title, prompt, model, notes };
+  const { title, prompt, model, description } = values;
+  return {
+    title,
+    prompt,
+    ...(isBlank(model) ? {} : { model }),
+    ...(isBlank(description) ? {} : { description }),
+  };
 }
 
 /** Only what the member changed. Empty = nothing to send. The API trims
- *  title and model, so spaces around them are no change; prompt and notes
- *  are kept as sent, so their spaces count. Blank notes clear them (""). */
+ *  title and model, so spaces around them are no change; prompt and description
+ *  are kept as sent, so their spaces count. Blank description clear them (""). */
 export function editPatch(post: Post, values: PostFormValues): PostPatch {
   const patch: PostPatch = {};
   if (values.title.trim() !== post.title) patch.title = values.title;
   if (values.prompt !== post.prompt) patch.prompt = values.prompt;
-  if (values.model.trim() !== post.model) patch.model = values.model;
-  const notes = isBlank(values.notes) ? "" : values.notes;
-  if (notes !== (post.notes ?? "")) patch.notes = notes;
+  if (values.model.trim() !== (post.model ?? "")) patch.model = values.model;
+  const description = isBlank(values.description) ? "" : values.description;
+  if (description !== (post.description ?? "")) patch.description = description;
   return patch;
 }

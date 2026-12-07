@@ -5,8 +5,8 @@ import { textRule } from "@/shared/lib/text-rule";
 export const postFormSchema = z.object({
   title: textRule("a title", 120, true),
   prompt: textRule("a prompt", 10000, true),
-  model: textRule("a model", 60, true),
-  notes: textRule("notes", 2000, false),
+  model: textRule("a model", 60, false),
+  description: textRule("description", 2000, false),
 });
 
 export type PostFormValues = z.infer<typeof postFormSchema>;
@@ -16,5 +16,5 @@ export const isPostField = isOneOf<PostField>([
   "title",
   "prompt",
   "model",
-  "notes",
+  "description",
 ]);

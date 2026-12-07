@@ -9,7 +9,12 @@ import { createBody } from "../lib/post-patch";
 import { postFormSchema } from "../lib/post-form-schema";
 import type { PostFormValues } from "../lib/post-form-schema";
 
-const EMPTY: PostFormValues = { title: "", prompt: "", model: "", notes: "" };
+const EMPTY: PostFormValues = {
+  title: "",
+  prompt: "",
+  model: "",
+  description: "",
+};
 
 /** The new-post screen. Files picked before Publish wait in the upload queue;
  *  once the post exists (`postId`) they go one by one. With no file, or when

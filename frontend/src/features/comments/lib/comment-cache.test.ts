@@ -7,7 +7,7 @@ function comment(id: number): Comment {
   return {
     id,
     post_id: 1,
-    author: { username: "bo" },
+    author: { id: 2, username: "bo" },
     body: `c${id}`,
     created_at: "2026-12-06T10:00:00Z",
   };

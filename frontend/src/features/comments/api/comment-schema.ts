@@ -5,7 +5,7 @@ import { z } from "zod";
 export const commentSchema = z.object({
   id: z.number().int(),
   post_id: z.number().int(),
-  author: z.object({ username: z.string() }),
+  author: z.object({ id: z.number().int(), username: z.string() }),
   body: z.string(),
   created_at: z.string(),
 });

@@ -9,6 +9,7 @@ import { server } from "@/test/msw-server";
 import { makePage, makePost } from "@/test/post-fixtures";
 import { createQueryWrapper } from "@/test/query-wrapper";
 import { CommentSection } from "./CommentSection";
+import { errorBody } from "@/test/error-body";
 
 const COMMENTS = "/api/v1/posts/5/comments";
 const ONE = "/api/v1/comments/1";
@@ -17,7 +18,7 @@ function stored(id: number, author: string, body: string) {
   return {
     id,
     post_id: 5,
-    author: { username: author },
+    author: { id: 2, username: author },
     body,
     created_at: "2026-12-06T10:00:00Z",
   };
@@ -115,7 +116,7 @@ describe("CommentSection: delete", () => {
   });
 
   it("shows the 403 text in the dialog and keeps the comment", async () => {
-    serveDelete(403, { code: "forbidden", message: "no" });
+    serveDelete(403, errorBody("forbidden", "no"));
     const { queryClient, user } = setup();
     await openDialog(user);
     await user.click(confirm());
@@ -131,7 +132,7 @@ describe("CommentSection: delete", () => {
   });
 
   it("treats a 404 as already deleted", async () => {
-    serveDelete(404, { code: "not_found", message: "gone" });
+    serveDelete(404, errorBody("not_found", "gone"));
     const { queryClient, user } = setup();
     await openDialog(user);
     await user.click(confirm());

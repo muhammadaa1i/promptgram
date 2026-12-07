@@ -25,7 +25,7 @@ function servePost(attachments: Attachment[], author = "anna") {
   server.use(
     http.get("/api/v1/posts/1", () =>
       HttpResponse.json(
-        makePost({ author: { username: author }, attachments }),
+        makePost({ author: { id: 2, username: author }, attachments }),
       ),
     ),
   );

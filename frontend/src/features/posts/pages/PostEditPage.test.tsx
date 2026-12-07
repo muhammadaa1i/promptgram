@@ -7,6 +7,7 @@ import { allowWrites, useSession as signIn } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makePost } from "@/test/post-fixtures";
 import { renderApp } from "@/test/render";
+import { errorBody } from "@/test/error-body";
 
 const POST = "/api/v1/posts/1";
 
@@ -14,27 +15,40 @@ const mine = makePost({
   title: "Old title",
   prompt: "Old prompt\n  indented",
   model: "gpt-4o",
-  notes: "old notes",
+  description: "old description",
 });
 
 /** The post to load, and PATCH answers; logs every request made. */
 function serve(
   post: Post,
-  patch: { status: number; code?: string; field?: string } = { status: 200 },
+  patch: {
+    status: number;
+    code?: string;
+    field?: string;
+    clearsModel?: boolean;
+  } = { status: 200 },
 ) {
   const log = { patches: [] as unknown[], gets: 0 };
+  let current = post;
   server.use(
     http.get(POST, () => {
       log.gets += 1;
-      return HttpResponse.json(post);
+      return HttpResponse.json(current);
     }),
     http.patch(POST, async ({ request }) => {
       log.patches.push(await request.json());
       if (patch.status === 200) {
-        return HttpResponse.json({ ...post, title: "Saved" });
+        if (patch.clearsModel) current = { ...post, model: null };
+        return HttpResponse.json(
+          patch.clearsModel ? current : { ...post, title: "Saved" },
+        );
       }
       return HttpResponse.json(
-        { code: patch.code, message: "server says no", field: patch.field },
+        errorBody(
+          patch.code ?? "internal_error",
+          "server says no",
+          patch.field ? { [patch.field]: "server says no" } : undefined,
+        ),
         { status: patch.status },
       );
     }),
@@ -43,7 +57,10 @@ function serve(
 }
 
 const titleBox = () => screen.getByRole("textbox", { name: "Title" });
-const notesBox = () => screen.getByRole("textbox", { name: /Notes/ });
+const descriptionBox = () =>
+  screen.getByRole("textbox", { name: /Description/ });
+const modelBox = () =>
+  screen.getByRole("textbox", { name: "Model (optional)" });
 const promptBox = () => screen.getByRole("textbox", { name: "Prompt" });
 const save = () => screen.getByRole("button", { name: "Save changes" });
 
@@ -65,20 +82,20 @@ describe("PostEditPage", () => {
       "Old title",
     );
     expect(promptBox()).toHaveValue("Old prompt\n  indented");
-    expect(screen.getByRole("textbox", { name: "Model" })).toHaveValue(
-      "gpt-4o",
-    );
-    expect(notesBox()).toHaveValue("old notes");
+    expect(
+      screen.getByRole("textbox", { name: "Model (optional)" }),
+    ).toHaveValue("gpt-4o");
+    expect(descriptionBox()).toHaveValue("old description");
     expect(screen.getByRole("link", { name: "Cancel" })).toHaveAttribute(
       "href",
       "/posts/1",
     );
   });
 
-  it("starts with empty notes when the post has none", async () => {
-    serve(makePost({ notes: null }));
+  it("starts with empty description when the post has none", async () => {
+    serve(makePost({ description: null }));
     await openEditor();
-    expect(notesBox()).toHaveValue("");
+    expect(descriptionBox()).toHaveValue("");
   });
 
   it("sends only the changed field and opens the post", async () => {
@@ -119,13 +136,47 @@ describe("PostEditPage", () => {
     expect(log.patches[0]).toEqual({ prompt: "Old prompt\n  indented  " });
   });
 
-  it("clears the notes with an empty string", async () => {
+  it("clears the description with an empty string", async () => {
     const log = serve(mine);
     const { user } = await openEditor();
-    await user.clear(notesBox());
+    await user.clear(descriptionBox());
     await user.click(save());
     await waitFor(() => expect(log.patches).toHaveLength(1));
-    expect(log.patches[0]).toEqual({ notes: "" });
+    expect(log.patches[0]).toEqual({ description: "" });
+  });
+
+  it("clears the model with an empty string; the saved post shows none", async () => {
+    const log = serve(mine, { status: 200, clearsModel: true });
+    const { user, router } = await openEditor();
+    await user.clear(modelBox());
+    await user.click(save());
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/posts/1"),
+    );
+    expect(log.patches).toEqual([{ model: "" }]);
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Old title" }),
+    ).toBeVisible();
+    expect(screen.queryByText("gpt-4o")).not.toBeInTheDocument();
+  });
+
+  it("leaves the model out of the patch when it was not touched", async () => {
+    const log = serve(mine);
+    const { user } = await openEditor();
+    await user.type(titleBox(), "!");
+    await user.click(save());
+    await waitFor(() => expect(log.patches).toHaveLength(1));
+    expect(log.patches[0]).not.toHaveProperty("model");
+  });
+
+  it("does not send a blank model when the post has none", async () => {
+    const log = serve(makePost({ model: null }));
+    const { user } = await openEditor();
+    expect(modelBox()).toHaveValue("");
+    await user.type(modelBox(), "  ");
+    await user.click(save());
+    expect(await screen.findByText("Nothing to save.")).toBeVisible();
+    expect(log.patches).toHaveLength(0);
   });
 
   it("checks the limits before sending", async () => {
@@ -170,7 +221,7 @@ describe("PostEditPage", () => {
   });
 
   describe("somebody else's post", () => {
-    const theirs = makePost({ author: { username: "boris" } });
+    const theirs = makePost({ author: { id: 2, username: "boris" } });
 
     it("shows no form, only the 403 view with a link to the post", async () => {
       signIn();
@@ -225,7 +276,7 @@ describe("PostEditPage", () => {
     signIn();
     server.use(
       http.get(POST, () =>
-        HttpResponse.json({ code: "not_found", message: "x" }, { status: 404 }),
+        HttpResponse.json(errorBody("not_found", "x"), { status: 404 }),
       ),
     );
     renderApp("/posts/1/edit");
@@ -238,10 +289,7 @@ describe("PostEditPage", () => {
     signIn();
     server.use(
       http.get(POST, () =>
-        HttpResponse.json(
-          { code: "internal_error", message: "x" },
-          { status: 500 },
-        ),
+        HttpResponse.json(errorBody("internal_error", "x"), { status: 500 }),
       ),
     );
     renderApp("/posts/1/edit");

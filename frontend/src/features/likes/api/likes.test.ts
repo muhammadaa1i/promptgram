@@ -4,6 +4,7 @@ import { ApiError } from "@/shared/api/errors";
 import { server } from "@/test/msw-server";
 import { allowWrites } from "@/test/handlers";
 import { deleteLike, putLike } from "./likes";
+import { errorBody } from "@/test/error-body";
 
 describe("likes api", () => {
   it("puts a like and reads the answer", async () => {
@@ -45,10 +46,7 @@ describe("likes api", () => {
     allowWrites();
     server.use(
       http.put("/api/v1/posts/7/like", () =>
-        HttpResponse.json(
-          { code: "not_found", message: "gone" },
-          { status: 404 },
-        ),
+        HttpResponse.json(errorBody("not_found", "gone"), { status: 404 }),
       ),
     );
     await expect(putLike(7)).rejects.toBeInstanceOf(ApiError);

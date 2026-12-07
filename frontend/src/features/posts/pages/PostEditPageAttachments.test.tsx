@@ -9,6 +9,7 @@ import { allowWrites, useSession as signIn } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makeAttachment, makePost } from "@/test/post-fixtures";
 import { renderApp } from "@/test/render";
+import { errorBody } from "@/test/error-body";
 
 const POST = "/api/v1/posts/1";
 const UPLOAD = "/api/v1/posts/1/attachments";
@@ -49,11 +50,16 @@ function serve(
   return log;
 }
 
-const failWith = (status: number, code: string, extra = {}, headers = {}) =>
-  HttpResponse.json(
-    { code, message: "server says no", ...extra },
-    { status, headers },
-  );
+const failWith = (
+  status: number,
+  code: string,
+  fields?: Record<string, string>,
+  headers = {},
+) =>
+  HttpResponse.json(errorBody(code, "server says no", fields), {
+    status,
+    headers,
+  });
 
 const body = () => within(screen.getByRole("main"));
 const picker = () => body().getByLabelText("Add files");
@@ -225,7 +231,9 @@ describe("PostEditPage attachments", () => {
     it("shows the server's words on the row of a refused file (422)", async () => {
       signIn();
       allowWrites();
-      serve([], () => failWith(422, "validation_error", { field: "file" }));
+      serve([], () =>
+        failWith(422, "validation_error", { file: "server says no" }),
+      );
       const user = await openEditor();
       await user.upload(picker(), png("bad.png"));
       const item = await body().findByRole("listitem", { name: /bad\.png/ });

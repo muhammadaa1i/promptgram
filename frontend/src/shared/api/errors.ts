@@ -26,7 +26,9 @@ const knownCodes: ReadonlySet<string> = new Set(API_ERROR_CODES);
 export class ApiError extends Error {
   readonly status: number;
   readonly code: ApiErrorCode;
-  /** Form field a 409 or 422 points at. */
+  /** Field -> reason of a 409 or 422 ({} when the answer names none). */
+  readonly fields: Readonly<Record<string, string>>;
+  /** The first field of `fields`, for callers that know only one. */
   readonly field: string | null;
   /** Seconds from the Retry-After header of a 429. */
   readonly retryAfter: number | null;
@@ -35,21 +37,28 @@ export class ApiError extends Error {
     status: number,
     code: ApiErrorCode,
     message: string,
-    extra: { field?: string | null; retryAfter?: number | null } = {},
+    extra: {
+      fields?: Readonly<Record<string, string>>;
+      retryAfter?: number | null;
+    } = {},
   ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
-    this.field = extra.field ?? null;
+    this.fields = extra.fields ?? {};
+    this.field = Object.keys(this.fields)[0] ?? null;
     this.retryAfter = extra.retryAfter ?? null;
   }
 }
 
+// {"error": {code, message, fields?}} (docs/api.md, "Errors")
 const errorBodySchema = z.object({
-  code: z.string(),
-  message: z.string(),
-  field: z.string().optional(),
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+    fields: z.record(z.string(), z.string()).optional(),
+  }),
 });
 
 function codeForStatus(status: number): ApiErrorCode {
@@ -94,12 +103,12 @@ export async function toApiError(
       retryAfter,
     });
   }
-  const { code, message, field } = parsed.data;
+  const { code, message, fields } = parsed.data.error;
   return new ApiError(
     res.status,
     knownCodes.has(code) ? (code as ApiErrorCode) : "unknown",
     message,
-    { field, retryAfter },
+    { fields, retryAfter },
   );
 }
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { getProfile, listUserPosts } from "./users";
 import { server } from "@/test/msw-server";
 import { makePage, makePost } from "@/test/post-fixtures";
+import { errorBody } from "@/test/error-body";
 
 const API = "/api/v1";
 
@@ -52,7 +53,7 @@ describe("users api", () => {
   it("404 for an unknown user", async () => {
     server.use(
       http.get(`${API}/users/nobody`, () =>
-        HttpResponse.json({ code: "not_found", message: "x" }, { status: 404 }),
+        HttpResponse.json(errorBody("not_found", "x"), { status: 404 }),
       ),
     );
     await expect(getProfile("nobody")).rejects.toMatchObject({ status: 404 });

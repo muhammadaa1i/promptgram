@@ -7,9 +7,4 @@ export const userSchema = z.object({
   created_at: z.string(),
 });
 
-export const userWithCsrfSchema = z.object({
-  user: userSchema,
-  csrf_token: z.string(),
-});
-
 export type User = z.infer<typeof userSchema>;

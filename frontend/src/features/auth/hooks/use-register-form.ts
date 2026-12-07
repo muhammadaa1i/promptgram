@@ -21,10 +21,12 @@ export function useRegisterForm() {
     mutation.mutate(values, {
       onError: (err) => {
         const next = record(err);
-        if (next.kind === "field") {
-          form.setError(next.field, { message: next.message });
-          form.setFocus(next.field);
+        if (next.kind !== "fields") return;
+        for (const { field, message } of next.errors) {
+          form.setError(field, { message });
         }
+        const [first] = next.errors;
+        if (first) form.setFocus(first.field);
       },
     });
   });

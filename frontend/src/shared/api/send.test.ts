@@ -29,8 +29,8 @@ describe("send", () => {
   it("sets the CSRF header only when a token is given", async () => {
     const [, withToken] = await sentWith(get, "tok");
     const [, without] = await sentWith(get, null);
-    expect(new Headers(withToken.headers).get("X-CSRF-Token")).toBe("tok");
-    expect(new Headers(without.headers).has("X-CSRF-Token")).toBe(false);
+    expect(new Headers(withToken.headers).get("X-CSRFToken")).toBe("tok");
+    expect(new Headers(without.headers).has("X-CSRFToken")).toBe(false);
   });
 
   it("sends a JSON body with its content type", async () => {

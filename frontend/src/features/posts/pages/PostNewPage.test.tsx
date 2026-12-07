@@ -6,6 +6,7 @@ import { allowWrites, useSession as signIn } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makePost } from "@/test/post-fixtures";
 import { renderApp } from "@/test/render";
+import { errorBody } from "@/test/error-body";
 
 const POSTS = "/api/v1/posts";
 
@@ -30,7 +31,11 @@ function serveCreate(
         });
       }
       return HttpResponse.json(
-        { code: answer.code, message: "server says no", field: answer.field },
+        errorBody(
+          answer.code ?? "internal_error",
+          "server says no",
+          answer.field ? { [answer.field]: "server says no" } : undefined,
+        ),
         { status: answer.status, headers: answer.headers },
       );
     }),
@@ -39,9 +44,11 @@ function serveCreate(
 }
 
 const titleBox = () => screen.getByRole("textbox", { name: "Title" });
-const modelBox = () => screen.getByRole("textbox", { name: "Model" });
+const modelBox = () =>
+  screen.getByRole("textbox", { name: "Model (optional)" });
 const promptBox = () => screen.getByRole("textbox", { name: "Prompt" });
-const notesBox = () => screen.getByRole("textbox", { name: /Notes/ });
+const descriptionBox = () =>
+  screen.getByRole("textbox", { name: /Description/ });
 const submit = () => screen.getByRole("button", { name: "Publish" });
 
 async function openForm() {
@@ -60,9 +67,9 @@ async function fillRequired(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("PostNewPage", () => {
-  it("asks for title, model, prompt and optional notes", async () => {
+  it("asks for title, prompt and optional model and description", async () => {
     await openForm();
-    for (const box of [titleBox(), modelBox(), promptBox(), notesBox()]) {
+    for (const box of [titleBox(), modelBox(), promptBox(), descriptionBox()]) {
       expect(box).toBeVisible();
     }
     expect(screen.getByRole("link", { name: "Cancel" })).toHaveAttribute(
@@ -76,7 +83,6 @@ describe("PostNewPage", () => {
     const { user } = await openForm();
     await user.click(submit());
     expect(await screen.findByText("Enter a title")).toBeVisible();
-    expect(screen.getByText("Enter a model")).toBeVisible();
     expect(screen.getByText("Enter a prompt")).toBeVisible();
     expect(bodies).toHaveLength(0);
     expect(titleBox()).toHaveFocus();
@@ -94,7 +100,7 @@ describe("PostNewPage", () => {
     expect(bodies).toHaveLength(0);
   });
 
-  it("creates the post, leaves notes out, and opens it", async () => {
+  it("creates the post, leaves description out, and opens it", async () => {
     const bodies = serveCreate();
     const { user, router } = await openForm();
     await fillRequired(user);
@@ -110,14 +116,14 @@ describe("PostNewPage", () => {
     ).toBeInTheDocument();
   });
 
-  it("sends the notes when they were typed", async () => {
+  it("sends the description when they were typed", async () => {
     const bodies = serveCreate();
     const { user } = await openForm();
     await fillRequired(user);
-    await user.type(notesBox(), "works well");
+    await user.type(descriptionBox(), "works well");
     await user.click(submit());
     await waitFor(() => expect(bodies).toHaveLength(1));
-    expect(bodies[0]).toMatchObject({ notes: "works well" });
+    expect(bodies[0]).toMatchObject({ description: "works well" });
   });
 
   it("replaces the form in history, so Back does not return to it", async () => {

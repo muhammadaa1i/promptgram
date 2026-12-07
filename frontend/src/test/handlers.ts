@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { server } from "@/test/msw-server";
+import { errorBody } from "@/test/error-body";
 
 // Answer shapes of docs/api.md.
 export const anna = {
@@ -15,10 +16,9 @@ export function useSession(user: typeof anna | null = anna) {
     http.get("/api/v1/auth/me", () =>
       user
         ? HttpResponse.json(user)
-        : HttpResponse.json(
-            { code: "unauthorized", message: "Log in first" },
-            { status: 401 },
-          ),
+        : HttpResponse.json(errorBody("unauthorized", "Log in first"), {
+            status: 401,
+          }),
     ),
   );
 }

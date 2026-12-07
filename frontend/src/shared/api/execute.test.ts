@@ -3,10 +3,11 @@ import { clearCsrfToken, setCsrfToken } from "./csrf";
 import { createExecute } from "./execute";
 import type { HttpRequest, Transport } from "./types";
 import { setUnauthorizedHandler } from "./unauthorized";
+import { errorBody } from "@/test/error-body";
 
 const CSRF = "/api/v1/auth/csrf";
 const body = (code: string, status: number) =>
-  new Response(JSON.stringify({ code, message: "m" }), { status });
+  new Response(JSON.stringify(errorBody(code, "m")), { status });
 const token = (value: string) =>
   new Response(JSON.stringify({ csrf_token: value }), { status: 200 });
 const good = () => new Response("{}", { status: 200 });
@@ -18,7 +19,7 @@ const write: HttpRequest = { method: "POST", path: "/posts", options: {} };
 function server(answers: Record<string, (() => Response)[]>) {
   const calls: { url: string; csrf: string | null }[] = [];
   const transport: Transport = (url, init) => {
-    calls.push({ url, csrf: new Headers(init.headers).get("X-CSRF-Token") });
+    calls.push({ url, csrf: new Headers(init.headers).get("X-CSRFToken") });
     const next = answers[url]?.shift();
     if (!next) throw new Error(`unexpected call ${url}`);
     return Promise.resolve(next());

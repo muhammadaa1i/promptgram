@@ -5,8 +5,8 @@ import { toCommentError } from "./to-comment-error";
 
 describe("toCommentError", () => {
   it("puts a 422 on body under the box", () => {
-    const err = new ApiError(422, "validation_error", "Too long", {
-      field: "body",
+    const err = new ApiError(422, "validation_error", "Invalid", {
+      fields: { body: "Too long" },
     });
     expect(toCommentError(err, 0)).toEqual({
       kind: "field",
@@ -15,7 +15,9 @@ describe("toCommentError", () => {
   });
 
   it("puts a 422 on another field above the form", () => {
-    const err = new ApiError(422, "validation_error", "Odd", { field: "x" });
+    const err = new ApiError(422, "validation_error", "Odd", {
+      fields: { x: "?" },
+    });
     expect(toCommentError(err, 0)).toEqual({ kind: "form", message: "Odd" });
   });
 

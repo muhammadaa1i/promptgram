@@ -40,7 +40,9 @@ describe("sendUpload", () => {
   });
 
   it("keeps the server's words for a refused file", async () => {
-    const err = api(422, "validation_error", { field: "file" });
+    const err = api(422, "validation_error", {
+      fields: { file: "server says no" },
+    });
     const sent = await sendUpload(
       1,
       file,

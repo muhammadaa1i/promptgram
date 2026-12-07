@@ -11,6 +11,7 @@ import {
 import { allowWrites } from "@/test/handlers";
 import { server } from "@/test/msw-server";
 import { makePage, makePost } from "@/test/post-fixtures";
+import { errorBody } from "@/test/error-body";
 
 const API = "/api/v1";
 
@@ -60,7 +61,7 @@ describe("getPost", () => {
   it("throws not_found for an unknown id", async () => {
     server.use(
       http.get(`${API}/posts/9`, () =>
-        HttpResponse.json({ code: "not_found", message: "x" }, { status: 404 }),
+        HttpResponse.json(errorBody("not_found", "x"), { status: 404 }),
       ),
     );
     const err = await getPost(9).catch((e: unknown) => e);
@@ -79,7 +80,7 @@ describe("writes", () => {
         return HttpResponse.json(makePost({ id: 2 }), { status: 201 });
       }),
     );
-    const body = { title: " t ", prompt: "  p\n", model: "m", notes: "" };
+    const body = { title: " t ", prompt: "  p\n", model: "m", description: "" };
     expect((await createPost(body)).id).toBe(2);
     expect(sent).toEqual(body);
   });
@@ -112,10 +113,7 @@ describe("writes", () => {
     allowWrites();
     server.use(
       http.patch(`${API}/posts/4`, () =>
-        HttpResponse.json(
-          { code: "forbidden", message: "no" },
-          { status: 403 },
-        ),
+        HttpResponse.json(errorBody("forbidden", "no"), { status: 403 }),
       ),
     );
     await expect(updatePost(4, { title: "x" })).rejects.toMatchObject({

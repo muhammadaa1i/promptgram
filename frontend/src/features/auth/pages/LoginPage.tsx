@@ -9,10 +9,7 @@ export function LoginPage() {
   return (
     <main>
       <h1>Log in</h1>
-      {isSessionEnded(state) ? (
-        <p role="status">Your session ended. Log in again.</p>
-      ) : null}
-      <LoginForm />
+      <LoginForm sessionEnded={isSessionEnded(state)} />
       <p>
         No account yet? <Link to="/register">Register</Link>
       </p>

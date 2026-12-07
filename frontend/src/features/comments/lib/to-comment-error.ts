@@ -13,9 +13,10 @@ export function toCommentError(err: unknown, waitLeft: number): CommentFailure {
   if (err instanceof ApiError) {
     if (err.status === 404) return { kind: "gone" };
     if (err.code === "validation_error") {
-      return err.field === "body"
-        ? { kind: "field", message: err.message }
-        : { kind: "form", message: err.message };
+      const reason = err.fields["body"];
+      return reason === undefined
+        ? { kind: "form", message: err.message }
+        : { kind: "field", message: reason };
     }
   }
   return { kind: "form", message: formMessage(err, waitLeft, "comments") };

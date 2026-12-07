@@ -11,20 +11,23 @@ const api = (
 describe("toUploadError", () => {
   it("shows the server's own words for a refused file (422 on `file`)", () => {
     expect(
-      toUploadError(api(422, "validation_error", { field: "file" })),
-    ).toEqual({ message: "server says no", retryAfter: null, fatal: null });
+      toUploadError(
+        api(422, "validation_error", { fields: { file: "not allowed" } }),
+      ),
+    ).toEqual({ message: "not allowed", retryAfter: null, fatal: null });
   });
 
   it("drops the `file:` label the server puts in front of its words", () => {
-    const err = new ApiError(422, "validation_error", "file: not allowed", {
-      field: "file",
+    const err = new ApiError(422, "validation_error", "Invalid", {
+      fields: { file: "file: not allowed" },
     });
     expect(toUploadError(err).message).toBe("not allowed");
   });
 
   it("does not trust the words of a 422 on another field", () => {
     expect(
-      toUploadError(api(422, "validation_error", { field: "title" })).message,
+      toUploadError(api(422, "validation_error", { fields: { title: "x" } }))
+        .message,
     ).toBe("Upload failed. Try again.");
   });
 

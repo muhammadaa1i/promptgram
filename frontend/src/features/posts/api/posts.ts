@@ -2,12 +2,13 @@ import { request, requestVoid } from "@/shared/api/client";
 import { postPageSchema, postSchema } from "./post-schemas";
 import type { Post, PostPage } from "./post-schemas";
 
-/** Body of POST /posts. `notes` "" or omitted = none. */
+/** Body of POST /posts. `description` and `model` are optional: left
+ *  out = none. On PATCH, model "" clears it; left out keeps it. */
 export interface PostInput {
   title: string;
   prompt: string;
-  model: string;
-  notes?: string;
+  model?: string;
+  description?: string;
 }
 
 /** Body of PATCH /posts/{id}: any subset, at least one field. */
