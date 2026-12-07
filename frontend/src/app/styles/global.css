@@ -1,0 +1,57 @@
+:root {
+  --color-bg: #ffffff;
+  --color-text: #1b1b1f;
+  --color-accent: #4f46e5;
+  --color-danger: #b42318;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #121214;
+    --color-text: #ececf1;
+    --color-accent: #4f46e5;
+    --color-danger: #f97066;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 40rem;
+  margin: 4rem auto;
+  padding: 0 1rem;
+}
+
+/* phones and touch screens: buttons, text fields and the links that work
+   like buttons are at least 44 px high, so a thumb hits them */
+@media (max-width: 40rem), (pointer: coarse) {
+  button,
+  header a,
+  form a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="file"]) {
+    min-height: 2.75rem;
+  }
+
+  button {
+    justify-content: center;
+    padding-inline: 1rem;
+  }
+}

@@ -1,0 +1,11 @@
+.header {
+  display: grid;
+  gap: 0.25rem;
+  margin-block-end: 1.5rem;
+}
+
+.header h1,
+.header p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

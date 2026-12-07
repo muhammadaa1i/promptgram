@@ -1,0 +1,28 @@
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bar {
+  height: 0.75rem;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.title {
+  width: 40%;
+  height: 1.125rem;
+}
+
+.line {
+  width: 90%;
+}
