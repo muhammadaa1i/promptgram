@@ -1,61 +1,111 @@
 name: deploy
-# Manual only: Actions > deploy > Run workflow. The environment "production"
-# asks its required reviewer to approve before the job starts.
+# Two ways in: image.yml calls it after a merge to main (only when the repo
+# variable AUTO_DEPLOY is "true"), or you run it by hand: Actions > deploy >
+# Run workflow with image_tag = a commit SHA on main (also the rollback).
+# The environment "production" asks its required reviewer before the job starts.
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
-      sha:
+      image_tag:
         description: Full commit SHA of a main commit whose images are on GHCR
         required: true
-concurrency: deploy-production
+        type: string
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Full commit SHA of a main commit whose images are on GHCR
+        required: true
+        type: string
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 permissions:
   contents: read
+  packages: read
 jobs:
   deploy:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: production
-    permissions:
-      contents: read
-      packages: read
     env:
-      SHA: ${{ inputs.sha }}
-      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+      IMAGE_TAG: ${{ inputs.image_tag }}
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_PORT_WEB: ${{ vars.DEPLOY_PORT_WEB }}
     steps:
+      - name: Check the inputs
+        run: |
+          [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "image_tag must be a 40-character commit SHA"; exit 1; }
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_PORT_WEB; do
+            [ -n "${!name}" ] || { echo "environment variable $name is not set"; exit 1; }
+          done
+          [[ "$DEPLOY_PORT_WEB" =~ ^[0-9]+$ ]] || { echo "DEPLOY_PORT_WEB must be a number"; exit 1; }
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ inputs.sha }}
+          ref: ${{ inputs.image_tag }}
           fetch-depth: 0
       - name: Check the SHA is on main
         run: |
           git fetch --quiet origin main
-          git merge-base --is-ancestor "$SHA" origin/main
+          git merge-base --is-ancestor "$IMAGE_TAG" origin/main
       - name: Set up SSH
         env:
-          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
         run: |
+          [ -n "$KEY" ] || { echo 'secret DEPLOY_SSH_KEY is not set'; exit 1; }
           [ -n "$KNOWN_HOSTS" ] || { echo 'variable DEPLOY_KNOWN_HOSTS is not set'; exit 1; }
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$KEY" > ~/.ssh/id
-          chmod 600 ~/.ssh/id
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          printf '%s\n' 'Host *' '  IdentityFile ~/.ssh/id' '  StrictHostKeyChecking yes' '  UserKnownHostsFile ~/.ssh/known_hosts' > ~/.ssh/config
-      - name: Copy deploy files
+          printf '%s\n' 'Host *' '  IdentityFile ~/.ssh/id_ed25519' '  IdentitiesOnly yes' \
+            '  StrictHostKeyChecking yes' '  UserKnownHostsFile ~/.ssh/known_hosts' > ~/.ssh/config
+      - name: Copy compose.yaml and deploy.sh
         run: |
-          S=ssh
-          $S "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_PATH/deploy'"
-          scp deploy/compose.yaml deploy/deploy.sh \
-            "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/deploy/"
-      - name: Deploy
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" 'mkdir -p ~/promptgram'
+          scp deploy/compose.yaml deploy/deploy.sh "$DEPLOY_USER@$DEPLOY_HOST:promptgram/"
+      - name: Run deploy.sh on the server
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTOR: ${{ github.actor }}
+          REPO: ${{ github.repository }}
         run: |
-          S="ssh $DEPLOY_USER@$DEPLOY_HOST"
-          printf '%s' "$TOKEN" | $S "docker login ghcr.io -u '$ACTOR' --password-stdin"
-          $S "cd '$DEPLOY_PATH' && bash deploy/deploy.sh '$SHA'" && rc=0 || rc=$?
-          $S "docker logout ghcr.io" || true
-          exit $rc
+          IMAGE_REPO="ghcr.io/${REPO,,}"
+          # The registry token goes through stdin, never as an argument.
+          # shellcheck disable=SC2029  # the values must expand here, on the runner
+          printf '%s' "$TOKEN" | ssh "$DEPLOY_USER@$DEPLOY_HOST" \
+            "IMAGE_REPO='$IMAGE_REPO' IMAGE_TAG='$IMAGE_TAG' WEB_PORT='$DEPLOY_PORT_WEB' GHCR_USER='$ACTOR' bash ~/promptgram/deploy.sh"
+      - name: Check the live site from outside
+        run: |
+          base="http://$DEPLOY_HOST:$DEPLOY_PORT_WEB"
+          ok=0
+          for _ in $(seq 1 10); do
+            body=$(curl -fsS --max-time 10 "$base/api/health" || true)
+            # "version" after the backend rename; "commit" is the old field name.
+            if echo "$body" | jq -e --arg sha "$IMAGE_TAG" '.status == "ok" and ((.version // .commit) == $sha)' >/dev/null 2>&1; then
+              ok=1; break
+            fi
+            sleep 3
+          done
+          echo "health: $body"
+          [ "$ok" = 1 ] || { echo "FAIL: /api/health is not ok for $IMAGE_TAG"; exit 1; }
+          code=$(curl -s --max-time 10 -o page.html -w '%{http_code}' "$base/")
+          if [ "$code" != 200 ] || ! grep -qi '<title' page.html; then
+            echo "FAIL: / gave $code or has no title"; exit 1
+          fi
+          echo "ok: / returns 200 with a title"
+      - name: Job summary
+        if: always()
+        env:
+          RESULT: ${{ job.status }}
+        run: |
+          {
+            echo "### Deploy to production: $RESULT"
+            echo "- URL: http://$DEPLOY_HOST:$DEPLOY_PORT_WEB"
+            echo "- Commit: \`$IMAGE_TAG\`"
+            echo "- Rollback: run this workflow again with an older image_tag"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove the SSH key
+        if: always()
+        run: rm -rf ~/.ssh

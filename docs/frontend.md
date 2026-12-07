@@ -22,24 +22,67 @@ without calling the API.
 
 ## 2. Folders (`frontend/src/`)
 
+One folder per feature, a shared folder under them, the app shell on top.
+
 ```
-pages/       one component per screen (the table above), route elements
-components/  shared UI: PostCard, PostForm, LikeButton, CopyButton,
-             AttachmentPicker, CommentList, states (Loading, ErrorState...)
-api/         client.ts (the one client), csrf.ts, errors.ts, schemas.ts,
-             one file per resource: auth.ts posts.ts attachments.ts
-             likes.ts comments.ts users.ts
-hooks/       TanStack Query hooks (usePosts, useLike...) and useMe
-auth/        RequireMember, VisitorsOnly (guards), session helpers
-router.tsx   route table      main.tsx   providers (Query, Router)
+app/        App shell: query-client.ts, routes/ (route table), components/
+            (AppLayout), styles/. The only place that knows every feature.
+shared/     api/ (client.ts, csrf.ts, errors.ts), components/ (ConfirmDialog,
+            ErrorState, MorePages, form fields ...), hooks/ (query-keys,
+            use-cooldown, use-rate-limit-wait, use-form-failure,
+            use-send-guard, use-confirm-flow, use-modal-dialog), lib/ (route
+            params, error texts, rate-limit, delete-message, is-one-of,
+            cursor-pages, page-items, load-more state, post-cache)
+features/   auth/ attachments/ comments/ likes/ posts/ profile/
+test/       MSW server, handlers, render helpers (tests only)
+main.tsx    providers (Query, Router)
 ```
 
+Each feature has the same layers, only the ones it needs:
+
+```
+features/<name>/
+  api/         zod schemas and the calls to the client (one file per resource)
+  components/  one component per file, with its css module and test
+  hooks/       TanStack Query hooks and form hooks
+  lib/         pure helpers (rules, message texts, reducers)
+  pages/       route elements
+  index.ts     the public face: what other features and app/ may import
+```
+
+Allowed edges (checked by `eslint.boundaries.js`, no cycles):
+
+| Folder      | May import                        |
+| ----------- | --------------------------------- |
+| shared      | nothing from features or app      |
+| auth        | shared                            |
+| attachments | shared                            |
+| likes       | shared                            |
+| comments    | shared, auth                      |
+| posts       | shared, auth, attachments, likes, comments |
+| profile     | shared, auth, posts               |
+| app         | shared and every feature          |
+
+Inside a feature imports are relative. Across features they go through the
+index (`@/features/posts`), never a deep path; shared code is
+`@/shared/...`. Tests may import deeper files. A new feature adds its row
+to this table and to `eslint.boundaries.js`.
+
 Pages compose components and hooks; components never call `api/` directly,
-hooks do. Every answer is parsed with a zod schema from `api/schemas.ts`
+hooks do. Every answer is parsed with a zod schema from the feature's `api/`
 (snake_case as the API sends it) and the types come from `z.infer`, so a
 wrong answer fails in the client, not deep in a component.
 
-## 3. API client (`api/client.ts`)
+## 3. API client (`shared/api/client.ts`)
+
+The client is split by job, one small file each in `shared/api/`:
+`client.ts` (what the app imports), `create-client.ts` (request,
+requestVoid), `execute.ts` (token, retry, lost session), `retry-rules.ts`
+(a list; a new retry is a new rule), `csrf-token.ts` (one shared fetch),
+`send.ts`, `build-url.ts`, `encode-body.ts`, `parse-body.ts`,
+`unauthorized.ts`, `method.ts`, `types.ts`, `transport.ts` (the one
+`fetch`). Logic takes a `Transport` shaped like fetch, so tests can hand in
+a fake instead of a network.
 
 - Relative URLs only (`/api/v1/...`); nginx and the Vite proxy make it
   same-origin, so the HttpOnly cookie rides along. No base-URL env var.
@@ -77,8 +120,8 @@ wrong answer fails in the client, not deep in a component.
 | edit post | set `["post", id]`, invalidate `["feed"]`, author's posts |
 | delete post | remove `["post", id]`, invalidate feed and posts, go `/` |
 | upload or delete attachment | invalidate `["post", id]` |
-| like, unlike | optimistic (section 6); no refetch of the feed |
-| add or delete comment | invalidate comments, `["post", id]`, `["feed"]` |
+| like, unlike | optimistic (section 6): patch the counts in the post page, feed and profile lists (`shared/lib/post-cache.ts`); no refetch |
+| add or delete comment | patch `comment_count` (+1, -1, never below 0) in the post page, feed and profile lists, mark those lists stale (no refetch now), invalidate `["post", id]`; the comment itself is added to or removed from the cached `["comments", id]` pages |
 
 ## 5. Guards
 
@@ -97,17 +140,40 @@ wrong answer fails in the client, not deep in a component.
   "Try again". The button is disabled while a page loads (no double click).
 - **Like:** the button flips and the count changes at once (PUT or DELETE).
   Steps: cancel in-flight reads, save the old value, patch `["post", id]`
-  and the post in every `["feed"]` page, send. The answer
-  `{liked, like_count}` then replaces the guess. On failure put the old
-  value back and show a short error. One request in flight per button.
+  and the post in every `["feed"]` and `["user", name, "posts"]` page,
+  send. The answer `{liked, like_count}` then replaces the guess. On
+  failure put the two old values back (only those, so a newer comment
+  count stays) and show a short text under the button; it clears on the
+  next click. A 404 says "This post no longer exists" and marks the post
+  stale. One request in flight per button (a second click is ignored).
+  The button is on the post page only; cards show the count.
+- **Comments:** 20 per page, oldest first, "Load more" like the feed.
+  Add: text trimmed, 1-1000 characters, nothing is sent when it is blank,
+  too long or has a NUL; one request at a time. On 201 the box empties and
+  the count goes up. If the last page is loaded the comment is appended
+  to it; if more pages exist it is not inserted (it belongs at the end)
+  and a line says "Comment added. Load more to see it." On failure the
+  typed text stays: 422 shows under the box, 429 turns the button into
+  "Wait N s", network or server errors show above the form, 404 says
+  "This post no longer exists". Delete (own comments, with a confirm
+  dialog): the comment leaves the list and the count goes down; a 404
+  means it is already gone and counts as done; 403 or another failure
+  shows the text in the dialog and the list stays as it was.
 - **Copy prompt:** in a secure context use `navigator.clipboard.writeText`.
   On plain HTTP (or if it throws): select the text in a hidden textarea
   and call `document.execCommand("copy")`. If that fails too, select the
   prompt on screen and show "Press Ctrl+C". Success shows "Copied" for 2 s.
 - **Attachments:** 0-4 files, each at most 5 MB, checked in the browser
   before any upload (count, size, and an empty file). The server checks the
-  type by bytes. Create flow: post first, then each file; a failed file
-  leaves the post created and opens its edit page with the error per file.
+  type by bytes. Files go one request at a time, each with its own row
+  (waiting, progress bar, Cancel; on failure the message, Retry, Remove; a
+  429 holds Retry for the Retry-After wait). Edit page: a file is sent as
+  soon as it is picked. Create flow: files picked before Publish wait in the
+  list; Publish makes the post first, then sends them in order. If all
+  succeed the post opens. If one fails, the screen stays on a "Post
+  created" step (the picked files cannot survive a page change) with that
+  row's Retry and links to the post and its edit page; no second post is
+  made. A 403 or 404 on a file shows the matching view.
 - **Forms:** react-hook-form + zod (ADR 0011). Limits mirror
   requirements.md (the server stays the judge); submit is disabled while
   sending, so a double click makes one request:
@@ -130,8 +196,12 @@ wrong answer fails in the client, not deep in a component.
   state (section 7).
 - **Own posts:** edit and delete show only for the author; delete asks to
   confirm. Comments: delete shows only on your own.
-- **Media:** attachments show as `<img src="/api/v1/media/{id}">` (same
-  cookie), with width and height set so the page does not jump.
+- **Media:** an image attachment shows as `<img src="/api/v1/media/{id}">`
+  (same cookie; built from the id, not the `url` field), `alt` = the file
+  name, lazy loaded. The API sends no width or height, so the image sits in
+  a fixed 4:3 box (`object-fit: contain`) and the page does not jump. Any
+  other file is a download link with its name and size. Only the author
+  sees "Delete" (with a confirm); a 404 on delete means it is already gone.
 
 ## 7. States per screen
 
