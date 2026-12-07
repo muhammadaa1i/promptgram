@@ -17,7 +17,7 @@ MAX_PER_POST = 4
 def _media_type(data: bytes, name: str) -> MediaType:
     media = sniff(data, name)
     if media is None:
-        raise BodyError("file: this file type is not allowed", field="file")
+        raise BodyError("This file type is not allowed.", field="file")
     return media
 
 
@@ -28,7 +28,7 @@ def _ensure_room(post_id: int) -> None:
     count = select(func.count()).where(Attachment.post_id == post_id)
     if db.session.scalar(count) >= MAX_PER_POST:
         raise BodyError(
-            f"file: a post has at most {MAX_PER_POST} attachments",
+            f"A post has at most {MAX_PER_POST} attachments.",
             field="file",
         )
 

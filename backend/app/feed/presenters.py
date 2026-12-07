@@ -13,13 +13,14 @@ def post_out(view: PostView) -> PostOut:
     post = view.post
     return PostOut(
         id=post.id,
-        author=AuthorOut(username=view.username),
+        author=AuthorOut(id=post.author_id, username=view.username),
         title=post.title,
         prompt=post.prompt,
+        description=post.description,
         model=post.model,
-        notes=post.notes,
+        edited=post.edited_at is not None,
         created_at=post.created_at,
-        edited_at=post.edited_at,
+        updated_at=post.edited_at or post.created_at,
         like_count=view.like_count,
         comment_count=view.comment_count,
         liked_by_me=view.liked_by_me,

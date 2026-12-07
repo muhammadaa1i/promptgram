@@ -6,6 +6,7 @@ class DomainError(Exception):
 
     code = "internal_error"
     status = 500
+    summary: str | None = None  # top message when it differs from fields
 
     def __init__(self, message: str, field: str | None = None) -> None:
         super().__init__(message)
@@ -19,6 +20,7 @@ class DomainError(Exception):
 class BodyError(DomainError):
     code = "validation_error"
     status = 422
+    summary = "Some fields are not valid."
 
 
 class UnauthorizedError(DomainError):

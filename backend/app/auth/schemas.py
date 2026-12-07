@@ -15,14 +15,10 @@ class UserOut(BaseModel):
     created_at: UtcTime
 
 
-class AuthOut(BaseModel):
-    user: UserOut
-    csrf_token: str
-
-
 class CsrfOut(BaseModel):
     csrf_token: str
 
 
 class AuthorOut(BaseModel):
+    id: int
     username: str

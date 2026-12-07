@@ -1,7 +1,8 @@
 import pytest
 from flask.testing import FlaskClient
 
-from tests.support.auth import PASSWORD, login, post, register
+from tests.support.auth import PASSWORD, csrf, login, post, register
+from tests.support.posts import error_of
 
 
 @pytest.fixture(autouse=True)
@@ -18,7 +19,9 @@ def test_username_or_email_in_any_case_logs_in(
 ) -> None:
     res = login(client, login_as, PASSWORD)
     assert res.status_code == 200
-    assert res.get_json()["user"]["username"] == "Alice"
+    body = res.get_json()
+    assert set(body) == {"id", "username", "email", "created_at"}
+    assert body["username"] == "Alice"
     assert client.get("/api/v1/auth/me").status_code == 200
 
 
@@ -33,7 +36,7 @@ def test_wrong_password_and_unknown_user_look_the_same(
     unknown = login(client, "nobody", PASSWORD)
     assert wrong.status_code == unknown.status_code == 401
     assert wrong.get_json() == unknown.get_json()
-    assert wrong.get_json()["code"] == "invalid_credentials"
+    assert wrong.get_json()["error"]["code"] == "invalid_credentials"
     assert calls == [PASSWORD]
 
 
@@ -41,23 +44,32 @@ def test_unknown_email_is_401(client: FlaskClient) -> None:
     assert login(client, "nobody@x.io", PASSWORD).status_code == 401
 
 
-@pytest.mark.parametrize("missing", ["login", "password"])
+@pytest.mark.parametrize("missing", ["identifier", "password"])
 def test_missing_field_is_422(client: FlaskClient, missing: str) -> None:
-    body = {"login": "alice", "password": PASSWORD}
+    body = {"identifier": "alice", "password": PASSWORD}
     del body[missing]
     res = post(client, "login", body)
     assert res.status_code == 422
-    assert res.get_json()["field"] == missing
+    assert list(error_of(res)["fields"]) == [missing]
+
+
+def test_old_login_key_is_422_on_identifier(client: FlaskClient) -> None:
+    res = post(client, "login", {"login": "alice", "password": PASSWORD})
+    assert res.status_code == 422
+    error = error_of(res)
+    assert error["code"] == "validation_error"
+    assert list(error["fields"]) == ["identifier"]
 
 
 def test_login_starts_a_new_session(client: FlaskClient) -> None:
-    old_token = post(client, "login", {"login": "x", "password": "y"})
-    assert old_token.status_code == 401
-    before = client.get("/api/v1/auth/csrf").get_json()["csrf_token"]
+    failed = post(client, "login", {"identifier": "x", "password": "y"})
+    assert failed.status_code == 401
+    before = csrf(client)
     res = post(
-        client, "login", {"login": "alice", "password": PASSWORD}, before
+        client, "login", {"identifier": "alice", "password": PASSWORD}, before
     )
-    after = res.get_json()["csrf_token"]
+    assert res.status_code == 200
+    after = csrf(client)
     assert after != before
     stale = post(client, "logout", token=before)
     assert stale.status_code == 403
@@ -70,5 +82,5 @@ def test_nul_in_login_is_422_not_500(
 ) -> None:
     res = login(client, login_as, PASSWORD)
     assert res.status_code == 422
-    assert res.get_json()["code"] == "validation_error"
-    assert res.get_json()["field"] == "login"
+    assert res.get_json()["error"]["code"] == "validation_error"
+    assert list(error_of(res)["fields"]) == ["identifier"]

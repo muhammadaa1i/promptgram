@@ -26,7 +26,7 @@ def test_image_is_inline(alice: Member, bob: Member) -> None:
     assert res.headers["Content-Type"] == "image/png"
     assert res.headers["Content-Disposition"] == "inline; filename=cat.png"
     assert res.headers["X-Content-Type-Options"] == "nosniff"
-    assert res.headers["Cache-Control"] == "private"
+    assert res.headers["Cache-Control"] == "private, max-age=86400"
 
 
 def test_pdf_is_a_download(alice: Member) -> None:

@@ -122,7 +122,7 @@ order. Read-only routes skip step 1 and 3.
 ## One request end to end: publishing a post
 
 1. **Browser sends.** The page checks the fields, then sends
-   `POST /api/v1/posts` with the session cookie and `X-CSRF-Token`.
+   `POST /api/v1/posts` with the session cookie and `X-CSRFToken`.
 2. **nginx forwards.** Anything under `/api` goes to `api`; everything
    else is the app's own files.
 3. **API guards first.** CSRF valid? Logged in? Under 10 posts this

@@ -9,7 +9,7 @@ from flask import g, request, session
 from app.auth.session import current_user
 from app.core.errors import CsrfError, UnauthorizedError
 
-CSRF_HEADER = "X-CSRF-Token"
+CSRF_HEADER = "X-CSRFToken"
 
 
 def _csrf_ok() -> bool:

@@ -20,7 +20,7 @@ def _me(client: FlaskClient):
 def test_no_cookie_is_401(client: FlaskClient) -> None:
     res = _me(client)
     assert res.status_code == 401
-    assert res.get_json()["code"] == "unauthorized"
+    assert res.get_json()["error"]["code"] == "unauthorized"
 
 
 def test_tampered_cookie_is_401(client: FlaskClient) -> None:

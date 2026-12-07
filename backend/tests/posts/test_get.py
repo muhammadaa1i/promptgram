@@ -7,7 +7,7 @@ def test_member_sees_any_post(alice: Member, bob: Member) -> None:
     post_id = alice.create().get_json()["id"]
     res = bob.get(f"{BASE}/{post_id}")
     assert res.status_code == 200
-    assert res.get_json()["author"] == {"username": "alice"}
+    assert res.get_json()["author"] == {"id": alice.id, "username": "alice"}
 
 
 def test_unknown_id_is_404(alice: Member) -> None:

@@ -35,7 +35,7 @@ def test_5_failures_are_401_and_the_6th_is_429(client: FlaskClient) -> None:
     assert _fail(client, 5) == [401] * 5
     res = login(client, "alice", "wrong-pass")
     assert res.status_code == 429
-    assert res.get_json()["code"] == "rate_limited"
+    assert res.get_json()["error"]["code"] == "rate_limited"
     assert 55 <= int(res.headers["Retry-After"]) <= 60
 
 
@@ -97,16 +97,16 @@ def test_429_and_bad_body_record_no_failure(
     with app.app_context():
         assert count_failures(HOME) == 5
     other = _from(app, OTHER)
-    assert post(other, "login", {"login": "alice"}).status_code == 422
+    assert post(other, "login", {"identifier": "alice"}).status_code == 422
     with app.app_context():
         assert count_failures(OTHER) == 0
 
 
 def test_csrf_is_checked_before_the_limit(client: FlaskClient) -> None:
     _fail(client, 5)
-    res = post(client, "login", {"login": "a", "password": "b"}, token="x")
+    res = post(client, "login", {"identifier": "a", "password": "b"}, token="x")
     assert res.status_code == 403
-    assert res.get_json()["code"] == "csrf_failed"
+    assert res.get_json()["error"]["code"] == "csrf_failed"
 
 
 def test_limit_is_checked_before_the_body(client: FlaskClient) -> None:

@@ -10,7 +10,7 @@ from app.auth import register_member as register_case
 from app.core.errors import NotFoundError
 from tests.support.steps import Calls, failing, step
 
-BODY = SimpleNamespace(username="a", email="e", password="p", login="a")
+BODY = SimpleNamespace(username="a", email="e", password="p", identifier="a")
 
 
 def test_register_order(monkeypatch: pytest.MonkeyPatch) -> None:

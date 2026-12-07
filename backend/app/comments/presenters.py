@@ -12,7 +12,7 @@ def comment_out(view: CommentView) -> CommentOut:
     return CommentOut(
         id=row.id,
         post_id=row.post_id,
-        author=AuthorOut(username=view.username),
+        author=AuthorOut(id=row.author_id, username=view.username),
         body=row.body,
         created_at=row.created_at,
     )
