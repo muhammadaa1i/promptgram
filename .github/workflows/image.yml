@@ -67,7 +67,7 @@ jobs:
         working-directory: frontend
         env:
           CI: "true"
-          E2E_BASE_URL: http://localhost:9
+          E2E_BASE_URL: http://localhost:${{ env.WEB_PORT }}
         run: npm run test:e2e
       - name: Upload the Playwright report
         if: failure() && steps.has.outputs.ok == 'yes'
