@@ -8,6 +8,7 @@ import os
 
 from app.core.settings import (
     MAX_UPLOAD_MB_CEILING,
+    REGISTER_LIMIT_DEFAULT,
     UPLOAD_DIR,
     ConfigError,
     Settings,
@@ -28,6 +29,9 @@ def load_settings() -> Settings:
         proxy_hops=_whole_number("PROXY_HOPS", 0),
         max_upload_mb=_whole_number("MAX_UPLOAD_MB", MAX_UPLOAD_MB_CEILING),
         log_level=_env("LOG_LEVEL").strip().upper() or "INFO",
+        register_limit=_whole_number(
+            "REGISTER_LIMIT_PER_MINUTE", REGISTER_LIMIT_DEFAULT
+        ),
     )
 
 

@@ -22,6 +22,7 @@ def flask_config(settings: Settings) -> dict[str, Any]:
         },
         "COMMIT_SHA": settings.commit_sha,
         "UPLOAD_DIR": settings.upload_dir,
+        "REGISTER_LIMIT": settings.register_limit,
         **_upload_config(settings),
         **_session_config(settings),
     }

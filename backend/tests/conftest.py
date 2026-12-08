@@ -29,6 +29,7 @@ def make_settings(
     cookie_secure: bool = False,
     upload_dir: str = "",
     proxy_hops: int = 0,
+    register_limit: int = 5,
 ) -> Settings:
     return Settings(
         database_url=database_url,
@@ -37,6 +38,7 @@ def make_settings(
         cookie_secure=cookie_secure,
         upload_dir=upload_dir or str(UPLOADS),
         proxy_hops=proxy_hops,
+        register_limit=register_limit,
     )
 
 

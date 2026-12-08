@@ -7,6 +7,10 @@ MIN_SECRET_LENGTH = 32
 PLACEHOLDER_MARK = "change-me"
 UPLOAD_DIR = "/data/uploads"
 MAX_PROXY_HOPS = 3
+# Register requests per client IP a minute (ADR 0043). Only the e2e
+# stack raises it; prod keeps the spec's 5.
+REGISTER_LIMIT_DEFAULT = 5
+REGISTER_LIMIT_CEILING = 1000
 # The attachments table refuses files over 5 MB (ck_attachments_size),
 # so a bigger limit needs a migration first.
 MAX_UPLOAD_MB_CEILING = 5
@@ -30,6 +34,7 @@ class Settings:
     proxy_hops: int = 0
     max_upload_mb: int = MAX_UPLOAD_MB_CEILING
     log_level: str = "INFO"
+    register_limit: int = REGISTER_LIMIT_DEFAULT
 
     def __post_init__(self) -> None:
         _check_database_url(self.database_url)
@@ -37,6 +42,12 @@ class Settings:
         _check_range("PROXY_HOPS", self.proxy_hops, 0, MAX_PROXY_HOPS)
         _check_range(
             "MAX_UPLOAD_MB", self.max_upload_mb, 1, MAX_UPLOAD_MB_CEILING
+        )
+        _check_range(
+            "REGISTER_LIMIT_PER_MINUTE",
+            self.register_limit,
+            1,
+            REGISTER_LIMIT_CEILING,
         )
         if self.log_level not in LOG_LEVELS:
             raise ConfigError(f"LOG_LEVEL must be one of {LOG_LEVELS}")
