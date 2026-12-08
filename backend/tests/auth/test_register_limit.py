@@ -4,6 +4,8 @@
 from flask import Flask
 from flask.testing import FlaskClient
 
+from app import create_app
+from tests.conftest import make_settings
 from tests.support.auth import post, register
 from tests.support.factories import (
     count_register_attempts,
@@ -96,3 +98,10 @@ def test_registers_do_not_block_login(client: FlaskClient) -> None:
     _register_n(client, LIMIT)
     res = post(client, "login", {"identifier": "user0", "password": "x"})
     assert res.status_code == 401
+
+
+def test_a_raised_limit_lets_more_through(database_url: str) -> None:
+    app = create_app(make_settings(database_url, register_limit=LIMIT + 2))
+    client = app.test_client()
+    codes = _register_n(client, LIMIT + 3)
+    assert codes == [201] * (LIMIT + 2) + [429]

@@ -22,6 +22,8 @@ services:
     environment: &api_env
       DATABASE_URL: postgresql+psycopg://promptgram:e2e@db:5432/promptgram
       SECRET_KEY: e2e-secret-key-at-least-32-characters-long
+      # Every e2e test registers from one IP; prod keeps the default 5.
+      REGISTER_LIMIT_PER_MINUTE: "100"
     depends_on:
       db: {condition: service_healthy}
     restart: "no"

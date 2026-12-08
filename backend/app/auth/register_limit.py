@@ -1,27 +1,27 @@
-"""Register requests per client IP, 5 a minute (ADR 0043).
+"""Register requests per client IP a minute, 5 unless
+REGISTER_LIMIT_PER_MINUTE says otherwise (ADR 0043).
 
 Every attempt counts, also a 409 or 422, so taken emails can't be
 probed at full speed. The attempt is committed before the body is read,
 so the error's rollback can't drop it.
 """
 
+from flask import current_app
 from sqlalchemy import delete, func
 
 from app.auth.register_attempt import RegisterAttempt
 from app.core.extensions import db
 from app.core.limits.rate_limit import WINDOW, enforce_window, lock_ip
 
-REGISTERS_PER_MINUTE = 5
-
 
 def count_register_attempt(ip: str) -> None:
-    """429 when `ip` sent 5 registers in the last minute; otherwise
-    record this one."""
+    """429 when `ip` used up its registers for the last minute;
+    otherwise record this one."""
     lock_ip(ip)
     enforce_window(
         RegisterAttempt.created_at,
         RegisterAttempt.ip == ip,
-        REGISTERS_PER_MINUTE,
+        current_app.config["REGISTER_LIMIT"],
     )
     _record(ip)
 
