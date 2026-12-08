@@ -18,7 +18,8 @@ from tests.support.files import GIF, JPEG, PDF, PNG, TEXT, WEBP
         (GIF, "a.Gif", "image/gif"),
         (WEBP, "a.webp", "image/webp"),
         (PDF, "a.PDF", "application/pdf"),
-        (TEXT, "a.md", "text/plain"),
+        (TEXT, "a.txt", "text/plain; charset=utf-8"),
+        (TEXT, "a.MD", "text/markdown; charset=utf-8"),
     ],
 )
 def test_matching_extension_is_accepted(
@@ -41,6 +42,10 @@ def test_matching_extension_is_accepted(
         (JPEG, "a.png"),
         (PDF, "a.bin"),
         (TEXT, "a.png"),
+        (TEXT, "a.csv"),
+        (TEXT, "a.json"),
+        (TEXT, "noextension"),
+        (PNG, "a.txt"),
     ],
 )
 def test_wrong_or_missing_extension_is_refused(data: bytes, name: str) -> None:

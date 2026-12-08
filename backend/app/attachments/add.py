@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 
 from app.attachments.media_types import MediaType, sniff
 from app.attachments.models import Attachment
-from app.core.errors import BodyError
+from app.core.errors import AttachmentLimitError, UnsupportedFileTypeError
 from app.core.extensions import db
 from app.core.file_store import FileStore
 from app.core.limits.write_events import record_event
@@ -17,7 +17,7 @@ MAX_PER_POST = 4
 def _media_type(data: bytes, name: str) -> MediaType:
     media = sniff(data, name)
     if media is None:
-        raise BodyError("This file type is not allowed.", field="file")
+        raise UnsupportedFileTypeError("This file type is not allowed.")
     return media
 
 
@@ -27,9 +27,8 @@ def _ensure_room(post_id: int) -> None:
     db.session.execute(lock)
     count = select(func.count()).where(Attachment.post_id == post_id)
     if db.session.scalar(count) >= MAX_PER_POST:
-        raise BodyError(
-            f"A post has at most {MAX_PER_POST} attachments.",
-            field="file",
+        raise AttachmentLimitError(
+            f"A post has at most {MAX_PER_POST} attachments."
         )
 
 

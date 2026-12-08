@@ -78,8 +78,8 @@ when `PROXY_HOPS=1` (ProxyFix), otherwise from the socket (ADR 0041).
   same 413 `payload_too_large` JSON the api uses.
 - Type from the first bytes, name extension must fit it; never the
   client's `Content-Type`: PNG, JPEG, GIF, WebP, PDF; text only for
-  `.txt`, `.md`, `.csv`, `.json` names whose whole file is valid UTF-8
-  with no NUL bytes. SVG (it can carry scripts), zip and all else -> 422.
+  `.txt`, `.md` names whose whole file is valid UTF-8
+  with no NUL bytes. SVG (it can carry scripts), zip and all else -> 415.
 - Flask's `MAX_CONTENT_LENGTH` (5 MB + 64 KB) and a 1 MB JSON cap
   answer 413 `payload_too_large` before any parsing.
 - Stored under a random 32-hex name in `UPLOAD_DIR`, outside nginx's web

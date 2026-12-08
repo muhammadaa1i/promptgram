@@ -13,7 +13,12 @@ from tests.support.files import (
     ZIP,
     upload,
 )
-from tests.support.posts import Member, assert_field
+from tests.support.posts import (
+    Member,
+    assert_error,
+    assert_field,
+    error_of,
+)
 
 
 @pytest.mark.parametrize(
@@ -27,10 +32,8 @@ from tests.support.posts import Member, assert_field
         (PNG, "a.exe.png", "image", "image/png"),
         (JPEG, "photo.jpeg", "image", "image/jpeg"),
         (PDF, "paper.pdf", "file", "application/pdf"),
-        (TEXT, "notes.txt", "file", "text/plain"),
-        (TEXT, "README.MD", "file", "text/plain"),
-        (b"a,b\n1,2\n", "data.csv", "file", "text/plain"),
-        (b'{"a": 1}', "data.json", "file", "text/plain"),
+        (TEXT, "notes.txt", "file", "text/plain; charset=utf-8"),
+        (TEXT, "README.MD", "file", "text/markdown; charset=utf-8"),
     ],
 )
 def test_allowed_type_comes_from_the_bytes(
@@ -67,9 +70,20 @@ def test_allowed_type_comes_from_the_bytes(
         (b"text\x00with nul", "a.txt"),
         (b"\xff\xfe not utf-8", "a.txt"),
         (b"plain", "noextension"),
-        (b"", "empty.txt"),
+        (b"a,b\n1,2\n", "data.csv"),
+        (b'{"a": 1}', "data.json"),
     ],
 )
-def test_other_files_are_refused(alice: Member, data: bytes, name: str) -> None:
+def test_other_files_are_415(alice: Member, data: bytes, name: str) -> None:
     post_id = alice.create().get_json()["id"]
-    assert_field(upload(alice, post_id, data, name), "file")
+    res = upload(alice, post_id, data, name)
+    assert_error(res, 415, "unsupported_file_type")
+    assert error_of(res) == {
+        "code": "unsupported_file_type",
+        "message": "This file type is not allowed.",
+    }
+
+
+def test_empty_file_is_422(alice: Member) -> None:
+    post_id = alice.create().get_json()["id"]
+    assert_field(upload(alice, post_id, b"", "empty.txt"), "file")
