@@ -7,7 +7,7 @@ from flask import Flask
 
 from app.attachments.models import MAX_SIZE
 from app.attachments.uploads import read_upload
-from app.core.errors import BodyError
+from app.core.errors import FileTooLargeError
 from app.core.flask_config import MIB
 from app.core.settings import MAX_UPLOAD_MB_CEILING
 
@@ -25,7 +25,7 @@ def test_a_file_at_a_lower_limit_is_read() -> None:
 
 
 def test_one_byte_over_a_lower_limit_names_it() -> None:
-    with pytest.raises(BodyError, match="at most 1 MB"):
+    with pytest.raises(FileTooLargeError, match="at most 1 MB"):
         _read(MIB, MIB + 1)
 
 

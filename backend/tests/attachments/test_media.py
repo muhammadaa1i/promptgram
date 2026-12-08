@@ -38,11 +38,16 @@ def test_pdf_is_a_download(alice: Member) -> None:
     )
 
 
-def test_text_is_a_plain_text_download(alice: Member) -> None:
+def test_markdown_is_a_text_download(alice: Member) -> None:
     res = _media(alice, _attach(alice, SVG, "looks-like.md"))
     assert res.get_data() == SVG
-    assert res.headers["Content-Type"] == "text/plain; charset=utf-8"
+    assert res.headers["Content-Type"] == "text/markdown; charset=utf-8"
     assert res.headers["Content-Disposition"].startswith("attachment;")
+
+
+def test_txt_has_one_charset(alice: Member) -> None:
+    res = _media(alice, _attach(alice, TEXT, "notes.txt"))
+    assert res.headers["Content-Type"] == "text/plain; charset=utf-8"
 
 
 def test_unicode_name_is_encoded(alice: Member) -> None:

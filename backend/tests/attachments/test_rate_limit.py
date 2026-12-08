@@ -53,7 +53,8 @@ def test_other_members_uploads_do_not_count(alice: Member, bob: Member) -> None:
 def test_failed_upload_records_no_event(alice: Member) -> None:
     post_id = make_post(alice.id)
     for _ in range(20):
-        assert_error(upload(alice, post_id, b"bad"), 422, "validation_error")
+        res = upload(alice, post_id, b"bad")
+        assert_error(res, 415, "unsupported_file_type")
     assert upload(alice, post_id, PNG).status_code == 201
 
 
