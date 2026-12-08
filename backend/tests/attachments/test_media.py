@@ -45,6 +45,11 @@ def test_markdown_is_a_text_download(alice: Member) -> None:
     assert res.headers["Content-Disposition"].startswith("attachment;")
 
 
+def test_txt_has_one_charset(alice: Member) -> None:
+    res = _media(alice, _attach(alice, TEXT, "notes.txt"))
+    assert res.headers["Content-Type"] == "text/plain; charset=utf-8"
+
+
 def test_unicode_name_is_encoded(alice: Member) -> None:
     res = _media(alice, _attach(alice, TEXT, "заметки.txt"))
     disposition = res.headers["Content-Disposition"]
