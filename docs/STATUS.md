@@ -61,7 +61,8 @@ The verdicts above are as of the review. Since then:
 - AI review, register without a limit: fixed in #86 (5 per IP per minute,
   with a `register_attempts` table). The login limit is now 10 failed per
   minute, and the 429 text is the spec one.
-- AI review, backups with the default umask: fixed in #68 (`umask 077`).
+- AI review, backups with the default umask: fixed in #68 (`umask 077`);
+  `deploy/backups/` is also ignored by git since #90.
 - AI review, Vite on all interfaces: fixed in #68 (`127.0.0.1:5173`).
 - Also done since: slim `api` image (#65), Playwright e2e and the image
   size budget in CI (#66, #67, #87), `backup.sh` and `restore.sh` (#69).

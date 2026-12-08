@@ -92,6 +92,9 @@ ready to deploy.
 - Rate limits follow the spec: 10 failed logins per IP per minute (was 5),
   and every 429 is `{"error": {"code": "rate_limited", "message": "Too
   many requests"}}` with `Retry-After` (#86).
+- `REGISTER_LIMIT_PER_MINUTE` (a whole number from 1 to 1000, default 5)
+  sets the register limit; only `deploy/compose.e2e.yaml` raises it, to
+  100, so the e2e tests can register many members from one IP (#89).
 
 ### Fixed
 
@@ -118,6 +121,8 @@ ready to deploy.
   counts, including failed ones (#86).
 - Backups and other files made by `deploy.sh` are owner-only (mode 600,
   folders 700), and the Vite dev server listens on `127.0.0.1` only (#68).
+- `deploy/backups/` is in `.gitignore`, so a database dump with password
+  hashes cannot be committed by mistake (#90).
 
 [Unreleased]: https://github.com/muhammadaa1i/promptgram/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/muhammadaa1i/promptgram/releases/tag/v1.0.0
