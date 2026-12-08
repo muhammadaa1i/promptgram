@@ -6,7 +6,15 @@ import tseslint from "typescript-eslint";
 import { boundaries } from "./eslint.boundaries.js";
 
 export default tseslint.config(
-  { ignores: ["dist", "coverage", "node_modules"] },
+  {
+    ignores: [
+      "dist",
+      "coverage",
+      "node_modules",
+      "playwright-report",
+      "test-results",
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.strict,
   jsxA11y.flatConfigs.recommended,
@@ -34,7 +42,7 @@ export default tseslint.config(
     rules: { "no-restricted-globals": "off" },
   },
   {
-    files: ["*.config.{ts,js}"],
+    files: ["*.config.{ts,js}", "e2e/**"],
     languageOptions: { globals: { ...globals.node } },
   },
   ...boundaries,
