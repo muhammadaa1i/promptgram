@@ -47,8 +47,8 @@ ready to deploy.
 - An `AUTO_DEPLOY` repo variable that turns on a deploy after every merge
   to `main` (#54).
 - README with screenshots, setup and test commands (#59).
-- Dependabot version updates for pip, npm, Docker and GitHub Actions
-  (#61).
+- Dependabot version updates for pip, npm, Docker, Docker Compose and
+  GitHub Actions (#61).
 - Security review of the course checklist (Phase 6) in `docs/STATUS.md`
   (#63).
 - Playwright browser tests for the running stack: register and log in, a
