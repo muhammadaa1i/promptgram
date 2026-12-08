@@ -3,10 +3,23 @@
 # SHA (IMAGE_TAG), never latest. IMAGE_REPO, IMAGE_TAG and WEB_PORT are written
 # into .env by deploy.sh. Only web is published. Secrets come from .env.
 name: promptgram
+# Small log files so one noisy container cannot fill the disk.
+x-logging: &logging
+  driver: json-file
+  options: {max-size: 10m, max-file: "3"}
+# api and migrate run as a non-root user and write only to /tmp and the
+# uploads volume. web (nginx as root) and db (postgres entrypoint) need their
+# capabilities, so they only get the log limit.
+x-hardened: &hardened
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
 services:
   db:
     image: postgres:18-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?set in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
@@ -21,6 +34,8 @@ services:
   migrate:
     image: ${IMAGE_REPO:?set by deploy.sh}/api:${IMAGE_TAG:?set by deploy.sh}
     profiles: [tools]
+    <<: *hardened
+    logging: *logging
     command: [flask, --app, "wsgi:app", db, upgrade]
     environment: &api_env
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
@@ -36,6 +51,8 @@ services:
   api:
     image: ${IMAGE_REPO:?set by deploy.sh}/api:${IMAGE_TAG:?set by deploy.sh}
     restart: unless-stopped
+    <<: *hardened
+    logging: *logging
     environment: *api_env
     volumes: [uploads:/data/uploads]
     depends_on:
@@ -44,6 +61,7 @@ services:
   web:
     image: ${IMAGE_REPO:?set by deploy.sh}/web:${IMAGE_TAG:?set by deploy.sh}
     restart: unless-stopped
+    logging: *logging
     ports: ["${WEB_PORT:?set by deploy.sh}:80"]
     depends_on: [api]
     healthcheck:

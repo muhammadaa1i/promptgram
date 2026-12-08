@@ -66,9 +66,11 @@ in Postgres works across all gunicorn workers and needs no extra
 service. Each create writes an event, so deleting the item never
 refunds; rejected requests record none (ADR 0040).
 
-Login: 5 failed logins per client IP per minute, counted from
-`login_failures`. The 6th try is 429 even with the right password; a
-success doesn't count. The IP comes from nginx's `X-Forwarded-For` only
+Login: 10 failed logins per client IP per minute, counted from
+`login_failures`. The 11th try is 429 even with the right password; a
+success doesn't count. Register: 5 requests per client IP per minute,
+every attempt counted (also 409/422) from `register_attempts`, so
+taken emails can't be probed fast (ADR 0043). The IP comes from nginx's `X-Forwarded-For` only
 when `PROXY_HOPS=1` (ProxyFix), otherwise from the socket (ADR 0041).
 
 ## Uploads
@@ -89,10 +91,31 @@ when `PROXY_HOPS=1` (ProxyFix), otherwise from the socket (ADR 0041).
   attachments, only images show inline.
 - Max 4 per post, enforced under a row lock (see `data-model.md`).
 
+## HTTP headers
+
+nginx adds these to every answer (page, assets, `/api/`, errors) from
+`frontend/security-headers.conf`; `deploy/smoke.sh` checks them on `/`,
+an asset, `/api/health` and a 404:
+
+- `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`
+- `Referrer-Policy: same-origin`
+- `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+- `Content-Security-Policy`: `default-src 'self'`, no inline script,
+  `object-src 'none'`, `frame-ancestors 'none'`, `form-action 'self'`
+- no `Strict-Transport-Security` while the site is plain HTTP; the
+  nginx version is hidden (`server_tokens off`).
+
+nginx 1.27 drops server-level `add_header` lines in a location that has
+its own, so the file is included again in each such location.
+
 ## Database and secrets
 
 - `db` has no published port: only `api` reaches it on the private
   Compose network.
+- `api` and `migrate` run as uid 10001 with a read-only root
+  filesystem (only `/tmp` and the uploads volume are writable),
+  `cap_drop: ALL` and `no-new-privileges`. Known gap: `web` still
+  runs nginx as root.
 - The app connects with its own role, not the `postgres` superuser.
 - The real `.env` exists only on the server; `.env.example` holds names
   and fake values only.

@@ -26,7 +26,7 @@ def csrf() -> dict[str, Any]:
 @auth_bp.post("/register")
 @csrf_required
 def register() -> tuple[dict[str, Any], int]:
-    out = register_member(partial(parse_body, RegisterBody))
+    out = register_member(client_ip(), partial(parse_body, RegisterBody))
     return out.model_dump(), 201
 
 

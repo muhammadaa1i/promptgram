@@ -1,4 +1,4 @@
-"""5 failed logins a minute per client IP (ADR 0041)."""
+"""10 failed logins a minute per client IP (ADR 0041, 0043)."""
 
 import pytest
 from flask import Flask
@@ -11,6 +11,7 @@ from tests.support.factories import count_failures, make_failure
 
 HOME = "127.0.0.1"
 OTHER = "10.0.0.2"
+LIMIT = 10
 
 
 @pytest.fixture(autouse=True)
@@ -31,39 +32,41 @@ def _from(app: Flask, ip: str) -> FlaskClient:
     return client
 
 
-def test_5_failures_are_401_and_the_6th_is_429(client: FlaskClient) -> None:
-    assert _fail(client, 5) == [401] * 5
+def test_10_failures_are_401_and_the_11th_is_429(client: FlaskClient) -> None:
+    assert _fail(client, LIMIT) == [401] * LIMIT
     res = login(client, "alice", "wrong-pass")
     assert res.status_code == 429
-    assert res.get_json()["error"]["code"] == "rate_limited"
+    assert res.get_json() == {
+        "error": {"code": "rate_limited", "message": "Too many requests"}
+    }
     assert 55 <= int(res.headers["Retry-After"]) <= 60
 
 
 def test_the_right_password_is_429_while_blocked(client: FlaskClient) -> None:
-    _fail(client, 5)
+    _fail(client, LIMIT)
     assert login(client, "alice", PASSWORD).status_code == 429
 
 
 def test_unknown_user_counts_as_a_failure(client: FlaskClient) -> None:
-    codes = [login(client, "nobody", "x").status_code for _ in range(6)]
-    assert codes == [401] * 5 + [429]
+    codes = [login(client, "nobody", "x").status_code for _ in range(11)]
+    assert codes == [401] * LIMIT + [429]
 
 
 def test_success_does_not_count(app: Flask, client: FlaskClient) -> None:
-    for _ in range(6):
+    for _ in range(LIMIT + 1):
         assert login(client, "alice", PASSWORD).status_code == 200
     with app.app_context():
         assert count_failures(HOME) == 0
 
 
 def test_success_does_not_clear_failures(client: FlaskClient) -> None:
-    _fail(client, 4)
+    _fail(client, LIMIT - 1)
     assert login(client, "alice", PASSWORD).status_code == 200
     assert _fail(client, 2) == [401, 429]
 
 
 def test_another_ip_is_not_blocked(app: Flask, client: FlaskClient) -> None:
-    _fail(client, 5)
+    _fail(client, LIMIT)
     assert login(_from(app, OTHER), "alice", PASSWORD).status_code == 200
 
 
@@ -71,7 +74,7 @@ def test_failures_older_than_a_minute_do_not_count(
     app: Flask, client: FlaskClient
 ) -> None:
     with app.app_context():
-        for _ in range(5):
+        for _ in range(LIMIT):
             make_failure(HOME, seconds_ago=61)
         make_failure(HOME, seconds_ago=59)
     assert login(client, "alice", PASSWORD).status_code == 200
@@ -92,10 +95,10 @@ def test_a_new_failure_prunes_expired_ones(
 def test_429_and_bad_body_record_no_failure(
     app: Flask, client: FlaskClient
 ) -> None:
-    _fail(client, 5)
+    _fail(client, LIMIT)
     login(client, "alice", "wrong-pass")
     with app.app_context():
-        assert count_failures(HOME) == 5
+        assert count_failures(HOME) == LIMIT
     other = _from(app, OTHER)
     assert post(other, "login", {"identifier": "alice"}).status_code == 422
     with app.app_context():
@@ -103,19 +106,19 @@ def test_429_and_bad_body_record_no_failure(
 
 
 def test_csrf_is_checked_before_the_limit(client: FlaskClient) -> None:
-    _fail(client, 5)
+    _fail(client, LIMIT)
     res = post(client, "login", {"identifier": "a", "password": "b"}, token="x")
     assert res.status_code == 403
     assert res.get_json()["error"]["code"] == "csrf_failed"
 
 
 def test_limit_is_checked_before_the_body(client: FlaskClient) -> None:
-    _fail(client, 5)
+    _fail(client, LIMIT)
     assert post(client, "login", {"bad": 1}).status_code == 429
 
 
-def test_register_is_not_limited(client: FlaskClient) -> None:
-    _fail(client, 5)
+def test_login_failures_do_not_block_register(client: FlaskClient) -> None:
+    _fail(client, LIMIT)
     res = register(client, username="Bob", email="bob@x.io")
     assert res.status_code == 201
 
@@ -136,18 +139,18 @@ def _xff(client: FlaskClient, forwarded: str) -> int:
 def test_forwarded_for_is_ignored_without_proxy_hops(
     client: FlaskClient,
 ) -> None:
-    codes = [_xff(client, f"9.9.9.{n}") for n in range(6)]
-    assert codes == [401] * 5 + [429]
+    codes = [_xff(client, f"9.9.9.{n}") for n in range(LIMIT + 1)]
+    assert codes == [401] * LIMIT + [429]
 
 
 def test_proxy_hops_1_uses_the_address_nginx_saw(database_url: str) -> None:
     app = create_app(make_settings(database_url, proxy_hops=1))
     client = app.test_client()
-    spoofed = [_xff(client, f"6.6.6.{n}, 1.2.3.4") for n in range(6)]
-    assert spoofed == [401] * 5 + [429]
+    spoofed = [_xff(client, f"6.6.6.{n}, 1.2.3.4") for n in range(11)]
+    assert spoofed == [401] * LIMIT + [429]
     assert _xff(client, "5.6.7.8") == 401
     with app.app_context():
-        assert count_failures("1.2.3.4") == 5
+        assert count_failures("1.2.3.4") == LIMIT
         assert count_failures("5.6.7.8") == 1
 
 
@@ -159,5 +162,5 @@ def test_proxy_hops_1_malformed_forwarded_for_is_not_a_500(
 ) -> None:
     app = create_app(make_settings(database_url, proxy_hops=1))
     client = app.test_client()
-    codes = [_xff(client, bad) for _ in range(6)]
-    assert codes == [401] * 5 + [429]
+    codes = [_xff(client, bad) for _ in range(LIMIT + 1)]
+    assert codes == [401] * LIMIT + [429]

@@ -255,6 +255,32 @@ describe("PostEditPage attachments", () => {
       ).toBeVisible();
     });
 
+    it("says the type is not allowed on a 415", async () => {
+      signIn();
+      allowWrites();
+      serve([], () => failWith(415, "unsupported_file_type"));
+      const user = await openEditor();
+      await user.upload(picker(), png("a.png"));
+      const item = await body().findByRole("listitem", { name: /a\.png/ });
+      expect(
+        await within(item).findByText(/Not an allowed file type/),
+      ).toBeVisible();
+      expect(
+        within(item).getByRole("button", { name: "Retry a.png" }),
+      ).toBeEnabled();
+    });
+
+    it("says the post is full on a 409", async () => {
+      signIn();
+      allowWrites();
+      serve([], () => failWith(409, "attachment_limit"));
+      const user = await openEditor();
+      await user.upload(picker(), png("a.png"));
+      expect(
+        await body().findByText(/already has the most files it can hold/),
+      ).toBeVisible();
+    });
+
     it("says the server cannot be reached", async () => {
       signIn();
       allowWrites();

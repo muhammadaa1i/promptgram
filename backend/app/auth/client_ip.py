@@ -1,4 +1,4 @@
-"""The caller's IP for the login limit."""
+"""The caller's IP for the login and register limits."""
 
 from ipaddress import ip_address
 

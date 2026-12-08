@@ -108,6 +108,7 @@ API. For hot reload use `npm run dev` instead (:5173).
 | Backend: lint | `cd backend && ruff check . && ruff format --check .` | the venv, active |
 | Backend: tests, coverage >= 80% | `cd backend && pytest` | the venv, active, and `TEST_DATABASE_URL` (below) |
 | Smoke test of the production images | `make e2e` | Docker |
+| Browser tests (Playwright) | `cd frontend && npm run test:e2e` | A running stack at `E2E_BASE_URL` (default `http://localhost:4173`); other hosts need `E2E_ALLOW_REMOTE=1` |
 
 Set `TEST_DATABASE_URL` to an empty database whose name ends in `_test`:
 `export TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/promptgram_test`
