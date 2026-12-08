@@ -9,6 +9,8 @@
 # previous release). For local dry runs only: SKIP_PULL=1 uses local images,
 # SKIP_PRUNE=1 keeps unused images (the prune would delete them all).
 set -euo pipefail
+# Files made here (backups with password hashes, .env edits, logs) are owner-only.
+umask 077
 
 cd "$(dirname "$0")"
 here=$(pwd)
