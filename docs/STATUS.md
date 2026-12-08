@@ -52,8 +52,12 @@ The verdicts above are as of the review. Since then:
   `409 attachment_limit`, and the text types are `.txt` and `.md` only.
   The frontend shows them in #85.
 - Item 7 (headers): fixed in #60.
-- Item 11 (Dependabot): version updates added in #61. The alerts and
-  security updates switches are still owner settings.
+- Item 11 (Dependabot): version updates added in #61. PM switched on
+  Dependabot alerts and Dependabot security updates on 2026-12-08 (through
+  the API, checked).
+- Item 5 (CodeQL): PM switched on the default setup on 2026-12-08.
+- Item 6 (actions): PM set the repo setting to GitHub-owned actions only on
+  2026-12-08.
 - AI review, register without a limit: fixed in #86 (5 per IP per minute,
   with a `register_attempts` table). The login limit is now 10 failed per
   minute, and the 429 text is the spec one.
@@ -68,15 +72,15 @@ The verdicts above are as of the review. Since then:
 - Base images are tags, not digests (Dependabot in #61 will then update them).
 - Cookie name per port (course L-2): all apps on one host share cookies.
 - Logs are not JSON lines with a request ID.
-- Owner settings: CodeQL, Dependabot alerts and security updates, actions
-  allow-list "GitHub only", environment `production` limited to `main`.
+- Owner setting still open: environment `production` limited to `main`.
 
 ### Not verified
 - Anything on the server: `docker compose ps`, `.env` mode, `id` in the
   running container, rootless Docker behaviour with #62.
 - HTTPS and `Secure` cookie (no HTTPS yet).
 - The 11th-post rate limit live (unit tests only).
-- CodeQL and Dependabot alerts (disabled), e2e.
+- What CodeQL and Dependabot alerts report now (switched on 2026-12-08,
+  results not read here). e2e now runs in CI (#66, #67).
 
 ### AI prompt review (course prompt "Security review", 2026-12-08)
 Run in a fresh session with the course Part B prompt: every route, the
