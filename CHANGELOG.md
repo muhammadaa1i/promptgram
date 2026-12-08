@@ -46,6 +46,20 @@ ready to deploy.
   manual `deploy` workflow with environment approval (#30).
 - An `AUTO_DEPLOY` repo variable that turns on a deploy after every merge
   to `main` (#54).
+- README with screenshots, setup and test commands (#59).
+- Dependabot version updates for pip, npm, Docker and GitHub Actions
+  (#61).
+- Security review of the course checklist (Phase 6) in `docs/STATUS.md`
+  (#63).
+- Playwright browser tests for the running stack: register and log in, a
+  wrong password, a guest redirect, a post, a like and a comment, and a
+  phone width. They refuse any `E2E_BASE_URL` that is not `localhost` or
+  `127.0.0.1` unless `E2E_ALLOW_REMOTE=1` (#66, #87).
+- CI image job: prints the image sizes and fails when `api` is over 250 MB
+  or `web` over 80 MB, and runs the Playwright tests against the stack;
+  `docs/testing.md` describes it (#67).
+- `deploy/backup.sh` and `deploy/restore.sh`: a database dump and an
+  uploads archive, and a restore that asks for confirmation first (#69).
 
 ### Changed
 
@@ -68,6 +82,16 @@ ready to deploy.
 - API docs corrected after a contract audit (#29).
 - Removed placeholder `.gitkeep` files and a duplicate `.gitattributes`
   (#40).
+- The `api` image runs on `python:3.12-alpine` with packages copied from a
+  separate build stage: 261 MB down to 132 MB (#65).
+- Uploads: a refused file now answers `415 unsupported_file_type`, a file
+  over 5 MB `413 file_too_large` and a fifth file `409 attachment_limit`;
+  the only text types are `.txt` and `.md` (`.csv` and `.json` are
+  refused). The upload rows show a text for each case, and a full post
+  does not stop the other files (#64, #85).
+- Rate limits follow the spec: 10 failed logins per IP per minute (was 5),
+  and every 429 is `{"error": {"code": "rate_limited", "message": "Too
+  many requests"}}` with `Retry-After` (#86).
 
 ### Fixed
 
@@ -79,6 +103,21 @@ ready to deploy.
 - A double click on delete no longer sends two DELETE requests, for posts
   and comments (#51).
 - The frontend Docker build context leaves out `.env` files (#31).
+
+### Security
+
+- nginx sends `X-Content-Type-Options`, `X-Frame-Options`,
+  `Referrer-Policy`, `Permissions-Policy` and a Content-Security-Policy on
+  every response, and no longer shows its version (#60).
+- The `api` and `migrate` containers run with a read-only root file
+  system, all capabilities dropped and `no-new-privileges`; every service
+  keeps at most 3 log files of 10 MB (#62).
+- An upload's extension must match the type read from its bytes: a real
+  PNG named `x.exe` is refused (#64).
+- Registering is limited to 5 requests per IP per minute; every attempt
+  counts, including failed ones (#86).
+- Backups and other files made by `deploy.sh` are owner-only (mode 600,
+  folders 700), and the Vite dev server listens on `127.0.0.1` only (#68).
 
 [Unreleased]: https://github.com/muhammadaa1i/promptgram/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/muhammadaa1i/promptgram/releases/tag/v1.0.0

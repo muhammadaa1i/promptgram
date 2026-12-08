@@ -36,20 +36,37 @@ PR #60), 1 needs the server, 1 done as a prompt run (see the end).
   unknown user and wrong password, login rate limit holds with a spoofed
   `X-Forwarded-For`, 500 answers carry no details.
 
-### Pull requests (none merged)
+### Pull requests
 - #60 security headers and hidden nginx version (item 7).
 - #61 `.github/dependabot.yml` (item 11).
 - #62 api container hardening: read-only root, `cap_drop: ALL`,
   `no-new-privileges`, log limits. Proven with the real compose file:
   migrate and api start, 22 probe checks pass, uploads still written.
-- This PR: this section.
+- #63 this section.
+
+### Fixed after the review
+The verdicts above are as of the review. Since then:
+- Item 3 and "Extension must match the detected type": fixed in #64. The
+  extension must match the type read from the bytes. Refusals now use the
+  spec codes `415 unsupported_file_type`, `413 file_too_large` and
+  `409 attachment_limit`, and the text types are `.txt` and `.md` only.
+  The frontend shows them in #85.
+- Item 7 (headers): fixed in #60.
+- Item 11 (Dependabot): version updates added in #61. The alerts and
+  security updates switches are still owner settings.
+- AI review, register without a limit: fixed in #86 (5 per IP per minute,
+  with a `register_attempts` table). The login limit is now 10 failed per
+  minute, and the 429 text is the spec one.
+- AI review, backups with the default umask: fixed in #68 (`umask 077`).
+- AI review, Vite on all interfaces: fixed in #68 (`127.0.0.1:5173`).
+- Also done since: slim `api` image (#65), Playwright e2e and the image
+  size budget in CI (#66, #67, #87), `backup.sh` and `restore.sh` (#69).
 
 ### Not fixed, needs a decision
 - `web` runs as root (unprivileged nginx image, port 8080 inside).
 - `web` and `db` have no `read_only` / `cap_drop` (db needs its entrypoint).
 - Base images are tags, not digests (Dependabot in #61 will then update them).
 - Cookie name per port (course L-2): all apps on one host share cookies.
-- Extension must match the detected type for uploads.
 - Logs are not JSON lines with a request ID.
 - Owner settings: CodeQL, Dependabot alerts and security updates, actions
   allow-list "GitHub only", environment `production` limited to `main`.
