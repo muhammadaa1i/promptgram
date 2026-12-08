@@ -20,14 +20,14 @@ PR #60), 1 needs the server, 1 done as a prompt run (see the end).
 | 6 | Actions GitHub-owned and SHA-pinned | PASS | All of `.github/workflows/*.yml`. Gap: repo setting `allowed_actions` is `all`, not "GitHub only" (owner setting). |
 | 7 | Headers on `/`, `/api/health`, media | FAIL on main, fixed in #60 | On main none of the 5 headers were sent and nginx showed its version. #60 adds them in all locations; `smoke.sh` now checks `/`, an asset, `/api/health` and a 404. Browser run under the new CSP: app loads, uploaded image displays, no violations. |
 | 8 | Only `web` publishes a port | PASS | `deploy/compose.yaml`; confirmed with `docker inspect` (db: no ports). Server `docker compose ps` not run. |
-| 9 | Containers non-root | PARTLY | `api` runs as uid 10001 (live `id`). `web`: nginx master is root (stock `nginx:alpine`). Needs `nginxinc/nginx-unprivileged` and a port change; not a cheap fix. |
+| 9 | Containers non-root | DONE | `api` runs as uid 10001 (live `id`). `web` runs `nginxinc/nginx-unprivileged` as uid 101 on port 8080 inside the container (checked on the built image; live `id` after the next deploy). |
 | 10 | Server `.env` mode 600, no CHANGE_ME, key >= 32 | N/A (server) | Code side passes: `deploy.sh` does `chmod 600`, rejects CHANGE_ME and a short key; `settings.py` rejects both too. Repo has only `deploy/.env.example`. |
 | 11 | Dependabot alerts | FAIL | Alerts and security updates are disabled and there was no `dependabot.yml`. #61 adds version updates; the alerts switch is an owner setting. |
 | 12 | Independent AI review, prompt "Security review" | DONE | Part B prompt run in a fresh session (course `docs/prompts.md`), with every route read in the code. 4 new findings, listed in "AI prompt review" below. |
 
 ### Extra checks asked by PM
 - Secrets in git history: none (see 4).
-- Docker images: `api` non-root; `web` root (see 9).
+- Docker images: `api` non-root; `web` non-root (see 9).
 - Cookie flags: `HttpOnly`, `SameSite=Lax`, path `/`, 7 days. `Secure` is
   off by default (accepted limit L-1, switch `SESSION_COOKIE_SECURE`).
   Name is `pg_session`, not `pg_session_<WEB_PORT>` (see below).
@@ -68,7 +68,6 @@ The verdicts above are as of the review. Since then:
   size budget in CI (#66, #67, #87), `backup.sh` and `restore.sh` (#69).
 
 ### Not fixed, needs a decision
-- `web` runs as root (unprivileged nginx image, port 8080 inside).
 - `web` and `db` have no `read_only` / `cap_drop` (db needs its entrypoint).
 - Base images are tags, not digests (Dependabot in #61 will then update them).
 - Cookie name per port (course L-2): all apps on one host share cookies.
