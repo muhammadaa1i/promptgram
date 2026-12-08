@@ -52,6 +52,7 @@ def _whole_number(name: str, default: int) -> int:
     text = _env(name).strip()
     if not text:
         return default
-    if not text.isdigit():
+    # isdigit() alone lets "²" through, and int() would then print it.
+    if not (text.isascii() and text.isdigit()):
         raise ConfigError(f"{name} must be a whole number")
     return int(text)

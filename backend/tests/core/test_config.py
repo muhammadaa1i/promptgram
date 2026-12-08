@@ -126,6 +126,10 @@ def test_log_level_from_env(
         ("PROXY_HOPS", "x-s3cret"),
         ("REGISTER_LIMIT_PER_MINUTE", "1001"),
         ("REGISTER_LIMIT_PER_MINUTE", "5x-s3cret"),
+        ("PROXY_HOPS", "²"),
+        ("MAX_UPLOAD_MB", "²"),
+        ("REGISTER_LIMIT_PER_MINUTE", "²"),
+        ("REGISTER_LIMIT_PER_MINUTE", "٥"),
     ],
 )
 def test_bad_env_is_refused_without_its_value(

@@ -151,8 +151,10 @@ order. Read-only routes skip step 1 and 3.
 | `PROXY_HOPS`      | no       | `1` behind nginx (client IP), default 0 |
 | `REGISTER_LIMIT_PER_MINUTE` | no | Registers per IP a minute, 1-1000, default 5 |
 
-The app refuses to start (exit 1) when a required variable is missing
-or a value is bad; the message names the variable, never its value.
+The app refuses to start when a required variable is missing or a
+value is bad: `import wsgi` exits 1, and gunicorn in the container
+exits 3 (its worker could not boot). The message names the variable,
+never its value. Numbers take ASCII digits only (`²` is refused).
 `MAX_UPLOAD_MB` stops at 5 because the attachments table checks it.
 `REGISTER_LIMIT_PER_MINUTE` stays at the spec's 5 in prod; only
 `deploy/compose.e2e.yaml` raises it, because every e2e test registers
