@@ -144,6 +144,17 @@ Named cases that must exist:
 ## 6. Running
 
 - `make check`: lint, API tests with coverage, UI tests with coverage.
-- `make e2e`: build prod images, start the e2e stack, run Playwright, drop
+- `make e2e`: build prod images, start the e2e stack, smoke test it, drop
   the throw-away database.
-- CI runs the same two commands; there is no CI-only test logic.
+
+What CI runs (`.github/workflows/`), on every PR and push to main:
+
+- **backend**: `ruff check`, `ruff format --check`, `pytest` (coverage gate
+  80% is in `pyproject.toml`).
+- **frontend**: `npm run check` (lint, typecheck, Vitest, coverage gate 70%).
+- **image**: builds both prod images, starts the e2e stack, then
+  1. prints the image sizes and fails if api > 250 MiB or web > 80 MiB;
+  2. runs `deploy/smoke.sh` (health shows the commit, SPA routes serve the app, oversize upload gives 413 JSON);
+  3. runs the Playwright journeys (`npm run test:e2e` in `frontend/`,
+     Chromium, against the stack's web URL via `E2E_BASE_URL`); the
+     Playwright report is uploaded as an artifact only when they fail.
