@@ -67,8 +67,10 @@ upload and media code, the Dockerfiles, the three compose files,
 `deploy.sh` and the four workflows were read. Only findings that are new
 compared with the table above are listed. No code was changed.
 
-Confirmed again, nothing new: all 14 routes have `login_required` and
-`csrf_required` where they write (code read, same as the live sweep);
+Confirmed again, nothing new: all 21 routes: the 12 writes have `csrf_required`,
+16 routes have `login_required` (every one except `/csrf`, `/health`,
+register, login, logout, which are public by design); counted in the code,
+same as the live sweep;
 workflows have least-privilege `permissions`, no `pull_request_target`,
 no secret passed to an action, `image_tag` checked as a 40-char SHA and
 as an ancestor of `main`; SSH uses a pinned host key. Dependencies:
