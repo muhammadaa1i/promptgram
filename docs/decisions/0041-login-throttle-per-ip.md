@@ -1,6 +1,6 @@
 # 0041 Login throttle per client IP
 
-- Status: accepted, 2026-12-06.
+- Status: accepted, 2026-12-06. Limit raised to 10 by 0043.
 - Context: `POST /auth/login` had no limit, so a script could guess
   passwords as fast as argon2 would hash them. The write limits (ADR
   0040) are keyed by member, but a failed login usually has no member.
