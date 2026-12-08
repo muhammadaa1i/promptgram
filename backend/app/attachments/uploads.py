@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from flask import current_app, request
 from werkzeug.datastructures import FileStorage
 
-from app.core.errors import BodyError
+from app.core.errors import BodyError, FileTooLargeError
 from app.core.flask_config import MIB
 
 CHUNK = 64 * 1024
@@ -50,7 +50,7 @@ def _read_capped(file: FileStorage) -> bytes:
             break
         data += chunk
     if len(data) > limit:
-        raise _bad(f"Must be at most {limit // MIB} MB.")
+        raise FileTooLargeError(f"File must be at most {limit // MIB} MB.")
     if not data:
         raise _bad("Must not be empty.")
     return bytes(data)

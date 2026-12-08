@@ -58,6 +58,21 @@ class PayloadTooLargeError(DomainError):
     status = 413
 
 
+class AttachmentLimitError(DomainError):
+    code = "attachment_limit"
+    status = 409
+
+
+class FileTooLargeError(DomainError):
+    code = "file_too_large"
+    status = 413
+
+
+class UnsupportedFileTypeError(DomainError):
+    code = "unsupported_file_type"
+    status = 415
+
+
 class RateLimitedError(DomainError):
     code = "rate_limited"
     status = 429
