@@ -93,6 +93,10 @@ when `PROXY_HOPS=1` (ProxyFix), otherwise from the socket (ADR 0041).
 
 - `db` has no published port: only `api` reaches it on the private
   Compose network.
+- `api` and `migrate` run as uid 10001 with a read-only root
+  filesystem (only `/tmp` and the uploads volume are writable),
+  `cap_drop: ALL` and `no-new-privileges`. Known gap: `web` still
+  runs nginx as root.
 - The app connects with its own role, not the `postgres` superuser.
 - The real `.env` exists only on the server; `.env.example` holds names
   and fake values only.
