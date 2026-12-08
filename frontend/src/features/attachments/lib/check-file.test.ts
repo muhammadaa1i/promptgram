@@ -16,8 +16,6 @@ describe("checkFile", () => {
     "a.pdf",
     "a.txt",
     "a.md",
-    "a.csv",
-    "a.json",
   ])("accepts %s", (name) => {
     expect(checkFile(fileOf(name, 10))).toBeNull();
   });
@@ -36,12 +34,19 @@ describe("checkFile", () => {
     expect(checkFile(fileOf("a.png", 0))).toBe("is empty");
   });
 
-  it.each(["virus.exe", "a.svg", "a.zip", "a.png.exe", "noext", ".png", "a."])(
-    "refuses the type of %s",
-    (name) => {
-      expect(checkFile(fileOf(name, 10))).toMatch(/^is not an allowed type/);
-    },
-  );
+  it.each([
+    "virus.exe",
+    "a.svg",
+    "a.zip",
+    "a.csv",
+    "a.json",
+    "a.png.exe",
+    "noext",
+    ".png",
+    "a.",
+  ])("refuses the type of %s", (name) => {
+    expect(checkFile(fileOf(name, 10))).toMatch(/^is not an allowed type/);
+  });
 
   it("checks the size before the type", () => {
     expect(checkFile(fileOf("a.exe", 0))).toBe("is empty");

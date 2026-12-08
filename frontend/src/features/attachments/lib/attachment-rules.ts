@@ -4,7 +4,7 @@
 export const MAX_FILES = 4;
 export const MAX_BYTES = 5 * 1024 * 1024;
 
-/** Extensions the server may accept (images, PDF, plain text). */
+/** Extensions the server may accept (images, PDF, .txt and .md). */
 export const ALLOWED_EXTENSIONS = [
   "png",
   "jpg",
@@ -14,8 +14,6 @@ export const ALLOWED_EXTENSIONS = [
   "pdf",
   "txt",
   "md",
-  "csv",
-  "json",
 ] as const;
 
 /** The `accept` attribute of the file input. */
