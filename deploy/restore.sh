@@ -2,8 +2,9 @@
 # Restore a backup made by backup.sh (a backups/manual-... folder) or a single
 # backups/pre-deploy-*.sql.gz file (database only).
 #   Usage: bash restore.sh <backup>
-# Asks for the word "restore", stops api and web, drops and recreates the
-# database inside the db container, loads the dump, optionally unpacks the
+# Asks for the word "restore", loads the dump into a scratch database (a bad
+# dump stops here, nothing changed), stops api and web, replaces the
+# database inside the db container, optionally unpacks the
 # uploads, then starts the stack. Run it in the folder with compose.yaml and
 # .env (normally ~/promptgram). It deletes the current data.
 set -euo pipefail
@@ -52,17 +53,31 @@ if [ -n "$uploads" ]; then
   [ "$answer" = yes ] && restore_uploads=yes
 fi
 
+# The dump goes into a scratch database first: a dump that is a valid gzip but
+# not loadable SQL must fail here, with the live database and the site untouched.
+say "checking the dump in a scratch database"
+scratch_db() {
+  docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d postgres \
+    -v ON_ERROR_STOP=1 -q -c "DROP DATABASE IF EXISTS \"${POSTGRES_DB}_restore\" WITH (FORCE)" \
+    '"$1"
+}
+# shellcheck disable=SC2016 # the ${...} must expand inside the db container
+scratch_db '-c "CREATE DATABASE \"${POSTGRES_DB}_restore\""'
+if ! gunzip -c "$dump" | docker compose exec -T db sh -c \
+  'psql -U "$POSTGRES_USER" -d "${POSTGRES_DB}_restore" -v ON_ERROR_STOP=1 -q -o /dev/null'; then
+  scratch_db ''
+  die "the dump could not be loaded, nothing was changed"
+fi
+
 say "stopping api and web"
 docker compose stop api web
+# From here on, any failure starts api and web again before the script ends.
+trap 'say "FAIL: a restore step failed; starting api and web again, check the database and uploads"; docker compose up -d api web || true' ERR
 
-say "recreating the database"
+say "replacing the database"
 docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -q \
   -c "DROP DATABASE IF EXISTS \"$POSTGRES_DB\" WITH (FORCE)" \
-  -c "CREATE DATABASE \"$POSTGRES_DB\""'
-
-say "loading $dump"
-gunzip -c "$dump" | docker compose exec -T db sh -c \
-  'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -q -o /dev/null'
+  -c "ALTER DATABASE \"${POSTGRES_DB}_restore\" RENAME TO \"$POSTGRES_DB\""'
 
 if [ "$restore_uploads" = yes ]; then
   say "unpacking uploads"
@@ -70,6 +85,7 @@ if [ "$restore_uploads" = yes ]; then
     'find /data/uploads -mindepth 1 -delete && tar -xzf - -C /data/uploads' < "$uploads"
 fi
 
+trap - ERR
 say "starting the stack"
 docker compose up -d --wait --wait-timeout 120
 say "restored from $target (uploads: $restore_uploads)"
