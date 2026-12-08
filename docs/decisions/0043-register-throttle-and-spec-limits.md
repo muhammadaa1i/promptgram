@@ -18,3 +18,6 @@
   means renaming a live table and adding a kind column for no gain.
 - Consequences: one small insert per register request. Members behind
   one NAT share 5 registers a minute. Still no Redis.
+- Later: the 5 comes from `REGISTER_LIMIT_PER_MINUTE` (default 5,
+  1-1000). Only the e2e stack raises it, since all its tests register
+  from one IP; prod and the backend tests keep 5.
