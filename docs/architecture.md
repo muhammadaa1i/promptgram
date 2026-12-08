@@ -23,7 +23,7 @@ Every request enters through one door: the `WEB_PORT` of `web`
   reachable from outside.
 - nginx sets `client_max_body_size 6m` (5 MB file + form overhead) and
   turns its own 413 for a bigger body into the api's JSON shape
-  `{"code": "payload_too_large", "message": ...}` (`error_page 413`).
+  `{"error": {"code": "payload_too_large", "message": ...}}` (`error_page 413`).
   The api answers the same 413 for bodies over 5 MB + 64 KB.
 - A deploy replaces containers, never volumes.
 
