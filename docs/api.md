@@ -107,10 +107,15 @@ edit), `like_count`, `comment_count`, `liked_by_me`, `attachments`
   same message and similar timing. `identifier` is 1-254 chars and
   `password` 1-128; outside that -> 422. The old `login` key -> 422
   with `fields.identifier`.
-- `login` limit: 5 failed logins per client IP per minute. The 6th try
-  answers 429 `rate_limited` with `Retry-After`, even with the right
-  password; it is checked after CSRF and before the body. Successful
-  logins don't count.
+- `login` limit: 10 failed logins per client IP per minute. The 11th
+  try answers 429 `rate_limited` with `Retry-After`, even with the
+  right password; it is checked after CSRF and before the body.
+  Successful logins don't count.
+- `register` limit: 5 requests per client IP per minute, every attempt
+  counts (also a 409 or 422). The 6th answers 429, checked after CSRF
+  and before the body (ADR 0043).
+- Every 429 body is `{"error": {"code": "rate_limited", "message":
+  "Too many requests"}}` plus a `Retry-After` header in seconds.
 - `register` and `login` start a fresh session; the old CSRF token
   stops working. The client calls `GET /auth/csrf` again for the new
   one (same after `logout`).
@@ -232,5 +237,6 @@ when `SELECT 1` fails (not the error shape). No auth, no CSRF.
 | Unlike a post twice                  | 200 `liked: false` both times  |
 | Like a deleted post                  | 404 `not_found`                |
 | 11th post in one minute              | 429 `rate_limited`             |
-| 6th failed login from one IP in 60 s | 429 `rate_limited`             |
+| 11th failed login from one IP in 60 s| 429 `rate_limited`             |
+| 6th register from one IP in 60 s     | 429 `rate_limited`             |
 | Session of a deleted user            | 401, cookie cleared            |
