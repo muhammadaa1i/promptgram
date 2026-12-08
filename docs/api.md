@@ -161,6 +161,10 @@ edit), `like_count`, `comment_count`, `liked_by_me`, `attachments`
   `.csv`, `.json` only when the bytes are valid UTF-8 without NUL
   (`kind: file`, served as `text/plain` download). SVG, zip and
   everything else -> 422.
+- The name's last extension must fit that type (any case): `.png`,
+  `.jpg`/`.jpeg`, `.gif`, `.webp`, `.pdf`, or the text ones above.
+  A PNG named `x.exe`, `a.jpg`, `a.png.exe` or with no extension ->
+  422 (`fields.file`); `a.exe.png` and `A.PNG` are fine.
 - A 5th file on a post, a file over 5 MB, an empty file, or a name
   that is blank or over 255 chars -> 422 (`fields.file`). Only the
   base name is kept (`../a.png` -> `a.png`).
@@ -223,6 +227,7 @@ when `SELECT 1` fails (not the error shape). No auth, no CSRF.
 | Edit without CSRF while logged out   | 403 `csrf_failed` (CSRF first) |
 | 5th attachment                       | 422 `validation_error`, `file` |
 | `.exe` renamed to `.png`             | 422 `validation_error`, `file` |
+| PNG renamed to `.exe` or `.jpg`      | 422 `validation_error`, `file` |
 | 5.1 MB file                          | 422 `validation_error`, `file` |
 | Upload body over 5 MB + 64 KB        | 413 `payload_too_large`        |
 | JSON body over 1 MB                  | 413 `payload_too_large`        |
