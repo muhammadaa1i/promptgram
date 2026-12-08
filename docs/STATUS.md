@@ -8,7 +8,7 @@ Live checks: the real Docker images behind nginx, a throw-away Postgres,
 and a probe script (cookies, CSRF header, multipart uploads).
 
 Result of the 12 items: 5 pass, 2 partly, 3 fail (one of them fixed in
-PR #60), 1 needs the server, 1 unverified.
+PR #60), 1 needs the server, 1 done as a prompt run (see the end).
 
 | # | Item | Verdict | Proof |
 |---|---|---|---|
@@ -23,7 +23,7 @@ PR #60), 1 needs the server, 1 unverified.
 | 9 | Containers non-root | PARTLY | `api` runs as uid 10001 (live `id`). `web`: nginx master is root (stock `nginx:alpine`). Needs `nginxinc/nginx-unprivileged` and a port change; not a cheap fix. |
 | 10 | Server `.env` mode 600, no CHANGE_ME, key >= 32 | N/A (server) | Code side passes: `deploy.sh` does `chmod 600`, rejects CHANGE_ME and a short key; `settings.py` rejects both too. Repo has only `deploy/.env.example`. |
 | 11 | Dependabot alerts | FAIL | Alerts and security updates are disabled and there was no `dependabot.yml`. #61 adds version updates; the alerts switch is an owner setting. |
-| 12 | Independent AI review, prompt "Security review" | UNVERIFIED | This review is a fresh session but did not run the `docs/prompts.md` Part B prompt. |
+| 12 | Independent AI review, prompt "Security review" | DONE | Part B prompt run in a fresh session (course `docs/prompts.md`), with every route read in the code. 4 new findings, listed in "AI prompt review" below. |
 
 ### Extra checks asked by PM
 - Secrets in git history: none (see 4).
@@ -59,4 +59,25 @@ PR #60), 1 needs the server, 1 unverified.
   running container, rootless Docker behaviour with #62.
 - HTTPS and `Secure` cookie (no HTTPS yet).
 - The 11th-post rate limit live (unit tests only).
-- CodeQL and Dependabot alerts (disabled), the course AI prompt, e2e.
+- CodeQL and Dependabot alerts (disabled), e2e.
+
+### AI prompt review (course prompt "Security review", 2026-12-08)
+Run in a fresh session with the course Part B prompt: every route, the
+upload and media code, the Dockerfiles, the three compose files,
+`deploy.sh` and the four workflows were read. Only findings that are new
+compared with the table above are listed. No code was changed.
+
+Confirmed again, nothing new: all 14 routes have `login_required` and
+`csrf_required` where they write (code read, same as the live sweep);
+workflows have least-privilege `permissions`, no `pull_request_target`,
+no secret passed to an action, `image_tag` checked as a 40-char SHA and
+as an ancestor of `main`; SSH uses a pinned host key. Dependencies:
+`pip-audit` on `backend/requirements.txt` and `npm audit` on the
+frontend lockfile both report 0 known vulnerabilities today.
+
+| Severity | Where | Finding | Fix |
+|---|---|---|---|
+| Low | `backend/app/auth/routes.py:26`, `register.py` | `POST /auth/register` has no rate limit (course section 1: register 5/min per address). Anyone can create accounts in a loop; each costs an scrypt hash and a row, so it is spam and a CPU load. | Count registers per IP like `login_failures` (`write_events`-style table), 429 over 5/min. Needs a migration, so a separate task. |
+| Low | `deploy/deploy.sh:118-123` | Pre-deploy backups (`backups/*.sql.gz`, with password hashes) are created with the shell default umask, not `600`. On a shared server other accounts can read them if the home folder allows it. `.env` is already `600`. | `umask 077` after `set -euo pipefail`, or `chmod 700 backups`. Cannot be tested without Docker/server, so not changed here. |
+| Low | `deploy/compose.dev.yaml:33` | Vite dev server is published as `5173:5173` (all interfaces); the other dev ports use `127.0.0.1`. Anyone on the same network can reach the dev server with the source mounted. | `127.0.0.1:5173:5173`. Dev only. |
+| Info | `backend/app/health/routes.py:11` | `/api/health` needs no login and shows the commit SHA and database state. The deploy check needs it, so it is by design; it only helps an attacker pick known bugs of that version. | Accept; mention in `docs/security.md`. |
