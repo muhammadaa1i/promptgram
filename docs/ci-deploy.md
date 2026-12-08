@@ -84,10 +84,16 @@ GHCR_USER` + token on stdin):
 
 Down-migrations are not run on rollback; migrations must be backward
 compatible for one release. Rollback restores the old images only; the
-database stays migrated. To restore data too (stop api first; clear the
-schema before a full restore), in `~/promptgram` on the server:
-`gunzip -c backups/<file>.sql.gz | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"'`
-where `<file>` is the backup taken just before that deploy.
+database stays migrated. To restore data too, copy `deploy/backup.sh` and
+`deploy/restore.sh` to `~/promptgram` with `scp` (they are not part of the
+automatic deployment):
+- `bash backup.sh` makes `backups/manual-<UTC>/` with `db.sql.gz` and
+  `uploads.tar.gz` and prints the sizes.
+- `bash restore.sh backups/manual-<UTC>` (or a `pre-deploy-*.sql.gz` file,
+  database only) asks for the word `restore`, stops api and web, recreates
+  the database, loads the dump, optionally unpacks the uploads (second
+  question), and starts the stack. It deletes the current data.
+Backups sit on the same server: download a manual one before a demo.
 
 ## Secrets and server
 
