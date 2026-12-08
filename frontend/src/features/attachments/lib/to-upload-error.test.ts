@@ -37,6 +37,29 @@ describe("toUploadError", () => {
     );
   });
 
+  it("explains a type that is not allowed or does not match (415)", () => {
+    expect(toUploadError(api(415, "unsupported_file_type")).message).toBe(
+      "Not an allowed file type, or its name does not match its content " +
+        "(png, jpg, jpeg, gif, webp, pdf, txt, md).",
+    );
+  });
+
+  it("explains a file over 5 MB (413 file_too_large)", () => {
+    expect(toUploadError(api(413, "file_too_large"))).toEqual({
+      message: "File too large (max 5 MB).",
+      retryAfter: null,
+      fatal: null,
+    });
+  });
+
+  it("says the post is full on a 409 attachment_limit, without stopping", () => {
+    expect(toUploadError(api(409, "attachment_limit"))).toEqual({
+      message: "This post already has the most files it can hold (4).",
+      retryAfter: null,
+      fatal: null,
+    });
+  });
+
   it("asks to wait on a 429, for as long as the server said", () => {
     expect(toUploadError(api(429, "rate_limited", { retryAfter: 12 }))).toEqual(
       {

@@ -1,4 +1,5 @@
 import { ApiError } from "@/shared/api/errors";
+import { ALLOWED_EXTENSIONS } from "./attachment-rules";
 import { waitSeconds } from "@/shared/lib/rate-limit";
 
 // the server starts its words with the field name: "file: <reason>"
@@ -20,6 +21,18 @@ const failure = (
 /** What a failed upload says on its row (docs/api.md, "Attachments"). */
 export function toUploadError(err: unknown): UploadError {
   if (!(err instanceof ApiError)) return failure("Upload failed. Try again.");
+  if (err.code === "unsupported_file_type") {
+    return failure(
+      "Not an allowed file type, or its name does not match its content " +
+        `(${ALLOWED_EXTENSIONS.join(", ")}).`,
+    );
+  }
+  if (err.code === "attachment_limit") {
+    return failure("This post already has the most files it can hold (4).");
+  }
+  if (err.code === "file_too_large") {
+    return failure("File too large (max 5 MB).");
+  }
   const fileReason = err.fields["file"];
   if (err.status === 422 && fileReason !== undefined) {
     return failure(fileReason.replace(FILE_LABEL, ""));

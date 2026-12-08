@@ -109,6 +109,18 @@ describe("error mapping", () => {
     });
   });
 
+  it.each([
+    [415, "unsupported_file_type"],
+    [413, "file_too_large"],
+    [409, "attachment_limit"],
+  ] as const)("keeps the upload code %i %s", async (status, code) => {
+    failWith("/x", status, errorBody(code, "no"));
+    await expect(request("GET", "/x", anything)).rejects.toMatchObject({
+      status,
+      code,
+    });
+  });
+
   it("still knows a 413 whose body is not ours", async () => {
     server.use(
       http.get(
