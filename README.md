@@ -65,20 +65,24 @@ reach. Create an empty database first, for example `promptgram_dev`.
 ```sh
 cd backend
 python -m venv .venv
-.venv/Scripts/pip install -r requirements-dev.txt   # bin/ on Linux and macOS
-cp .env.example .env
+source .venv/bin/activate        # Linux and macOS
+# .venv\Scripts\activate         # Windows (cmd or PowerShell)
+pip install -r requirements-dev.txt
+cp .env.example .env             # Windows cmd: copy .env.example .env
 ```
 
 Edit `backend/.env`: set `DATABASE_URL` to your database and `SECRET_KEY` to
 32 or more random characters
-(`python -c "import secrets;print(secrets.token_hex(32))"`). Then:
+(`python -c "import secrets;print(secrets.token_hex(32))"`). With the venv
+still active, run:
 
 ```sh
-.venv/Scripts/flask --app wsgi db upgrade
-.venv/Scripts/flask --app wsgi run --port 8000 --reload
+flask --app wsgi db upgrade
+flask --app wsgi run --port 8000 --reload
 ```
 
-Check it: `curl http://localhost:8000/api/health` answers `"status":"ok"`.
+Check it: open <http://localhost:8000/api/health>; it answers
+`"status":"ok"`.
 
 **2. Frontend on :4173** (a production build, like the real thing)
 
@@ -101,9 +105,13 @@ API. For hot reload use `npm run dev` instead (:5173).
 | ---- | ------- | ----- |
 | Everything, as CI runs it | `make check` | Docker for the backend half |
 | Frontend: lint, types, tests, coverage >= 70% | `cd frontend && npm run check` | Node |
-| Backend: lint | `cd backend && ruff check . && ruff format --check .` | the venv |
-| Backend: tests, coverage >= 80% | `cd backend && TEST_DATABASE_URL=... pytest` | Postgres |
+| Backend: lint | `cd backend && ruff check . && ruff format --check .` | the venv, active |
+| Backend: tests, coverage >= 80% | `cd backend && pytest` | the venv, active, and `TEST_DATABASE_URL` (below) |
 | Smoke test of the production images | `make e2e` | Docker |
+
+Set `TEST_DATABASE_URL` to an empty database whose name ends in `_test`:
+`export TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/promptgram_test`
+(Linux and macOS) or `$env:TEST_DATABASE_URL = "..."` (PowerShell).
 
 The backend tests refuse any database whose name does not end in `_test`
 and never fall back to `DATABASE_URL`. Details and rules:
