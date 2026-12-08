@@ -82,7 +82,8 @@ def test_old_cookie_secure_name_is_ignored(
 def _base(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DATABASE_URL", URL)
     monkeypatch.setenv("SECRET_KEY", SECRET)
-    for name in ("SESSION_COOKIE_SECURE", "MAX_UPLOAD_MB", "LOG_LEVEL"):
+    names = ("SESSION_COOKIE_SECURE", "MAX_UPLOAD_MB", "LOG_LEVEL")
+    for name in (*names, "REGISTER_LIMIT_PER_MINUTE"):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -123,6 +124,8 @@ def test_log_level_from_env(
         ("MAX_UPLOAD_MB", "5mb-s3cret"),
         ("LOG_LEVEL", "loud-s3cret"),
         ("PROXY_HOPS", "x-s3cret"),
+        ("REGISTER_LIMIT_PER_MINUTE", "1001"),
+        ("REGISTER_LIMIT_PER_MINUTE", "5x-s3cret"),
     ],
 )
 def test_bad_env_is_refused_without_its_value(
@@ -165,4 +168,29 @@ def test_bad_proxy_hops_are_refused(
 ) -> None:
     _env(monkeypatch, raw)
     with pytest.raises(ConfigError, match="PROXY_HOPS"):
+        load_settings()
+
+
+def test_register_limit_defaults_to_the_spec_5(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _base(monkeypatch)
+    assert flask_config(load_settings())["REGISTER_LIMIT"] == 5
+
+
+@pytest.mark.parametrize(("raw", "limit"), [("", 5), (" 50 ", 50)])
+def test_register_limit_from_env(
+    monkeypatch: pytest.MonkeyPatch, raw: str, limit: int
+) -> None:
+    _base(monkeypatch)
+    monkeypatch.setenv("REGISTER_LIMIT_PER_MINUTE", raw)
+    assert flask_config(load_settings())["REGISTER_LIMIT"] == limit
+
+
+def test_register_limit_of_0_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _base(monkeypatch)
+    monkeypatch.setenv("REGISTER_LIMIT_PER_MINUTE", "0")
+    with pytest.raises(ConfigError, match="REGISTER_LIMIT_PER_MINUTE"):
         load_settings()
