@@ -1,5 +1,5 @@
-"""Register and login run their steps in order; login checks the
-limit before it reads the body."""
+"""Register and login run their steps in order; both check the limit
+before they read the body."""
 
 from types import SimpleNamespace
 
@@ -13,13 +13,29 @@ from tests.support.steps import Calls, failing, step
 BODY = SimpleNamespace(username="a", email="e", password="p", identifier="a")
 
 
+def _patch_register(mp: pytest.MonkeyPatch, calls: Calls) -> None:
+    mp.setattr(register_case, "count_register_attempt", step(calls, "limit"))
+    mp.setattr(register_case, "register_user", step(calls, "save"))
+    mp.setattr(register_case, "sign_in", step(calls, "in", "out"))
+
+
 def test_register_order(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: Calls = []
-    monkeypatch.setattr(register_case, "register_user", step(calls, "save"))
-    monkeypatch.setattr(register_case, "sign_in", step(calls, "in", "out"))
-    out = register_case.register_member(step(calls, "body", BODY))
+    _patch_register(monkeypatch, calls)
+    out = register_case.register_member("1.2.3.4", step(calls, "body", BODY))
     assert out == "out"
-    assert calls == ["body", "save", "in"]
+    assert calls == ["limit", "body", "save", "in"]
+
+
+def test_register_stops_at_the_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: Calls = []
+    _patch_register(monkeypatch, calls)
+    monkeypatch.setattr(
+        register_case, "count_register_attempt", failing(calls, "limit")
+    )
+    with pytest.raises(NotFoundError):
+        register_case.register_member("1.2.3.4", step(calls, "body", BODY))
+    assert calls == ["limit"]
 
 
 def _patch_login(mp: pytest.MonkeyPatch, calls: Calls) -> None:

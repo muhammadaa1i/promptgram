@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 
 from app.auth.login_failure import LoginFailure
 from app.auth.models import User
+from app.auth.register_attempt import RegisterAttempt
 from app.comments.models import Comment
 from app.core.extensions import db
 from app.core.limits.write_event import WriteEvent
@@ -73,4 +74,15 @@ def make_failure(ip: str, seconds_ago: int = 0) -> None:
 
 def count_failures(ip: str) -> int:
     query = select(func.count()).where(LoginFailure.ip == ip)
+    return db.session.scalar(query) or 0
+
+
+def make_register_attempt(ip: str, seconds_ago: int = 0) -> None:
+    created = datetime.now(UTC) - timedelta(seconds=seconds_ago)
+    db.session.add(RegisterAttempt(ip=ip, created_at=created))
+    db.session.commit()
+
+
+def count_register_attempts(ip: str) -> int:
+    query = select(func.count()).where(RegisterAttempt.ip == ip)
     return db.session.scalar(query) or 0

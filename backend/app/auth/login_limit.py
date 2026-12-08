@@ -1,4 +1,4 @@
-"""Failed logins per client IP, 5 a minute (ADR 0041).
+"""Failed logins per client IP, 10 a minute (ADR 0041, 0043).
 
 Only failures count. A failure is committed on its own before the 401,
 so the error's rollback can't drop it.
@@ -13,11 +13,11 @@ from app.core.errors import InvalidCredentialsError
 from app.core.extensions import db
 from app.core.limits.rate_limit import WINDOW, enforce_window, lock_ip
 
-FAILED_LOGINS_PER_MINUTE = 5
+FAILED_LOGINS_PER_MINUTE = 10
 
 
 def enforce_login_limit(ip: str) -> None:
-    """429 when `ip` failed 5 logins in the last minute."""
+    """429 when `ip` failed 10 logins in the last minute."""
     lock_ip(ip)
     enforce_window(
         LoginFailure.created_at,

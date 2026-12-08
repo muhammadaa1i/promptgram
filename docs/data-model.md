@@ -10,6 +10,7 @@ users 1--n likes n--1 posts        (one per member and post)
 users 1--n comments n--1 posts
 users 1--n write_events               (rate limits, ADR 0040)
 login_failures (no FK, keyed by IP)   (login throttle, ADR 0041)
+register_attempts (no FK, keyed by IP) (register throttle, ADR 0043)
 ```
 
 All ids are `bigint generated always as identity`. All times are
@@ -120,10 +121,22 @@ and comments in the same transaction.
 | `ip`         | inet        | client IP of the failed login         |
 | `created_at` | timestamptz |                                       |
 
-- One row per 401 from `POST /auth/login`; 5 in a minute block that IP
-  with 429 (ADR 0041). No user FK: most failures have no user.
+- One row per 401 from `POST /auth/login`; 10 in a minute block that
+  IP with 429 (ADR 0041, 0043). No user FK: most failures have no user.
 - Index `(ip, created_at)` for the count and for pruning this IP's
   rows older than a minute on each insert.
+
+## register_attempts
+
+| Column       | Type        | Rules                                 |
+|--------------|-------------|---------------------------------------|
+| `id`         | bigint      | PK                                    |
+| `ip`         | inet        | client IP of the register request     |
+| `created_at` | timestamptz |                                       |
+
+- One row per `POST /auth/register` that passed the limit, whatever
+  its answer; 5 in a minute block that IP with 429 (ADR 0043).
+- Index `(ip, created_at)`, same use as in `login_failures`.
 
 ## Feed query (counts computed)
 

@@ -10,6 +10,7 @@ from app.core.errors import RateLimitedError
 from app.core.extensions import db
 
 WINDOW = timedelta(minutes=1)
+TOO_MANY = "Too many requests"  # spec 04-api.md, error table
 # First key of the two-key advisory lock; never meets one-key locks.
 IP_LOCK_SPACE = 41
 
@@ -40,9 +41,7 @@ def enforce_window(
     if count < limit:
         return
     wait = (oldest + WINDOW - now).total_seconds()
-    raise RateLimitedError(
-        "Too many requests, try again later", max(1, math.ceil(wait))
-    )
+    raise RateLimitedError(TOO_MANY, max(1, math.ceil(wait)))
 
 
 def enforce_limit(
