@@ -28,7 +28,7 @@ jobs:
         run: docker compose up --build --wait --wait-timeout 180 -d
       - name: Image size budget
         if: steps.has.outputs.ok == 'yes'
-        # Sizes are the uncompressed image size, in MiB (1 MiB = 1048576 bytes).
+        # Sizes are the uncompressed image size in decimal MB (what `docker images` shows).
         env:
           MAX_API_MB: "250"
           MAX_WEB_MB: "80"
@@ -38,10 +38,10 @@ jobs:
             svc=${pair%%:*}; max=${pair##*:}
             img=$(docker compose config --images | grep -- "-$svc$")
             bytes=$(docker image inspect --format '{{.Size}}' "$img")
-            mb=$((bytes / 1048576))
-            echo "$svc image: $mb MiB ($bytes bytes), limit $max MiB"
-            if [ "$bytes" -gt $((max * 1048576)) ]; then
-              echo "::error::$svc image is over its $max MiB budget"
+            mb=$((bytes / 1000000))
+            echo "$svc image: $mb MB ($bytes bytes), limit $max MB"
+            if [ "$bytes" -gt $((max * 1000000)) ]; then
+              echo "::error::$svc image is over its $max MB budget"
               fail=1
             fi
           done

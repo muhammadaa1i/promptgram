@@ -153,7 +153,7 @@ What CI runs (`.github/workflows/`), on every PR and push to main:
   80% is in `pyproject.toml`).
 - **frontend**: `npm run check` (lint, typecheck, Vitest, coverage gate 70%).
 - **image**: builds both prod images, starts the e2e stack, then
-  1. prints the image sizes and fails if api > 250 MiB or web > 80 MiB;
+  1. prints the image sizes and fails if api > 250 MB or web > 80 MB (decimal);
   2. runs `deploy/smoke.sh` (health shows the commit, SPA routes serve the app, oversize upload gives 413 JSON);
   3. runs the Playwright journeys (`npm run test:e2e` in `frontend/`,
      Chromium, against the stack's web URL via `E2E_BASE_URL`); the
