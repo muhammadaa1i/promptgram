@@ -89,6 +89,23 @@ when `PROXY_HOPS=1` (ProxyFix), otherwise from the socket (ADR 0041).
   attachments, only images show inline.
 - Max 4 per post, enforced under a row lock (see `data-model.md`).
 
+## HTTP headers
+
+nginx adds these to every answer (page, assets, `/api/`, errors) from
+`frontend/security-headers.conf`; `deploy/smoke.sh` checks them on `/`,
+an asset, `/api/health` and a 404:
+
+- `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`
+- `Referrer-Policy: same-origin`
+- `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+- `Content-Security-Policy`: `default-src 'self'`, no inline script,
+  `object-src 'none'`, `frame-ancestors 'none'`, `form-action 'self'`
+- no `Strict-Transport-Security` while the site is plain HTTP; the
+  nginx version is hidden (`server_tokens off`).
+
+nginx 1.27 drops server-level `add_header` lines in a location that has
+its own, so the file is included again in each such location.
+
 ## Database and secrets
 
 - `db` has no published port: only `api` reaches it on the private
