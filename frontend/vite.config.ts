@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 // The app only ever calls relative /api URLs. In dev, Vite forwards them
 // to the Flask API (compose sets API_PROXY=http://api:8000).
@@ -21,6 +21,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Playwright specs (e2e/) run with `npm run test:e2e`, not here.
+    exclude: [...configDefaults.exclude, "e2e/**"],
     setupFiles: ["./src/test/setup.ts"],
     restoreMocks: true,
     coverage: {
