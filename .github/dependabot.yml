@@ -1,0 +1,22 @@
+# Weekly version updates (course 07-security.md, section 3). Security alerts
+# and security updates are repository settings, not this file.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+  - package-ecosystem: pip
+    directory: /backend
+    schedule: {interval: weekly}
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: {interval: weekly}
+  - package-ecosystem: docker
+    directory: /backend
+    schedule: {interval: weekly}
+  - package-ecosystem: docker
+    directory: /frontend
+    schedule: {interval: weekly}
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    schedule: {interval: weekly}
