@@ -28,6 +28,10 @@ fi
 gzip -t "$dump" || die "$dump is not a valid gzip file"
 if [ -n "$uploads" ] && [ -f "$uploads" ]; then
   gzip -t "$uploads" || die "$uploads is not a valid gzip file"
+  # backup.sh archives always list at least "./"; an empty listing is not a tar
+  # file, and unpacking it would still empty the uploads folder first.
+  [ -n "$(tar -tzf "$uploads" 2>/dev/null | head -n 1)" ] \
+    || die "$uploads is not a tar archive"
 else
   uploads=""
 fi
