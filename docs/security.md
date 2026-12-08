@@ -114,8 +114,8 @@ its own, so the file is included again in each such location.
   Compose network.
 - `api` and `migrate` run as uid 10001 with a read-only root
   filesystem (only `/tmp` and the uploads volume are writable),
-  `cap_drop: ALL` and `no-new-privileges`. Known gap: `web` still
-  runs nginx as root.
+  `cap_drop: ALL` and `no-new-privileges`. `web` runs unprivileged
+  nginx (uid 101, port 8080 inside the container).
 - The app connects with its own role, not the `postgres` superuser.
 - The real `.env` exists only on the server; `.env.example` holds names
   and fake values only.

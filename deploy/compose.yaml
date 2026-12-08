@@ -8,8 +8,8 @@ x-logging: &logging
   driver: json-file
   options: {max-size: 10m, max-file: "3"}
 # api and migrate run as a non-root user and write only to /tmp and the
-# uploads volume. web (nginx as root) and db (postgres entrypoint) need their
-# capabilities, so they only get the log limit.
+# uploads volume. web (unprivileged nginx, uid 101) and db (postgres entrypoint) are not
+# hardened further here, so they only get the log limit.
 x-hardened: &hardened
   read_only: true
   tmpfs: [/tmp]
@@ -62,10 +62,10 @@ services:
     image: ${IMAGE_REPO:?set by deploy.sh}/web:${IMAGE_TAG:?set by deploy.sh}
     restart: unless-stopped
     logging: *logging
-    ports: ["${WEB_PORT:?set by deploy.sh}:80"]
+    ports: ["${WEB_PORT:?set by deploy.sh}:8080"]
     depends_on: [api]
     healthcheck:
-      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1/"]
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/"]
       interval: 5s
       timeout: 3s
       retries: 20

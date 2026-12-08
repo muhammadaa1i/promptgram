@@ -35,10 +35,10 @@ services:
       migrate: {condition: service_completed_successfully}
   web:
     build: {context: ../frontend, target: prod}
-    ports: ["${WEB_PORT:-8080}:80"]
+    ports: ["${WEB_PORT:-8080}:8080"]
     depends_on: [api]
     healthcheck:
-      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1/"]
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/"]
       interval: 3s
       timeout: 3s
       retries: 20
