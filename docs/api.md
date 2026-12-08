@@ -48,16 +48,20 @@ The React app is the only client. Field limits come from
 | 404    | `not_found`           | -       | Unknown id, username, route  |
 | 405    | `method_not_allowed`  | -       | Route exists, method doesn't |
 | 409    | `conflict`            | yes     | Username or email taken      |
-| 413    | `payload_too_large`   | -       | JSON > 1 MB, upload > limit  |
+| 409    | `attachment_limit`    | -       | Post already has 4 files     |
+| 413    | `file_too_large`      | -       | Upload file over 5 MB        |
+| 413    | `payload_too_large`   | -       | Body over the cap (below)    |
+| 415    | `unsupported_file_type` | -     | Type or extension not allowed|
 | 422    | `validation_error`    | yes     | Body, query, file or cursor  |
 | 429    | `rate_limited`        | -       | Limit hit; `Retry-After` set |
 | 4xx    | `bad_request`         | -       | Any other client error       |
 | 500    | `internal_error`      | -       | Bug; details in server log   |
 
 422 `fields` keys for files: `file` (missing, empty, two files, no
-name or a name over 255 chars, over `MAX_UPLOAD_MB` (default 5 MB),
-blocked type, 5th attachment); for paging: `cursor`. The text says
-which case. The 413 cap is the file limit + 64 KiB (5.06 MB default).
+name or a name over 255 chars); for paging: `cursor`. The text says
+which case. 409/413/415 upload answers have no `fields`, e.g.
+`{"error": {"code": "unsupported_file_type", "message": "This file
+type is not allowed."}}`. The 413 cap is the file limit + 64 KiB (5.06 MB default).
 A JSON body over 1 MB, or an upload body over 5 MB + 64 KB (the file
 plus form overhead), is cut off before parsing with 413. In front of
 the API, nginx also refuses any body over 6 MB with the same 413 JSON.
@@ -161,14 +165,19 @@ edit), `like_count`, `comment_count`, `liked_by_me`, `attachments`
 
 - Upload is `multipart/form-data` with one field `file`, one file per
   request.
-- Allowed (from the bytes, not the name): PNG, JPEG, GIF, WebP
-  (`kind: image`, shown inline); PDF (`kind: file`); and `.txt`, `.md`,
-  `.csv`, `.json` only when the bytes are valid UTF-8 without NUL
-  (`kind: file`, served as `text/plain` download). SVG, zip and
-  everything else -> 422.
-- A 5th file on a post, a file over 5 MB, an empty file, or a name
-  that is blank or over 255 chars -> 422 (`fields.file`). Only the
-  base name is kept (`../a.png` -> `a.png`).
+- Allowed (type from the bytes): PNG `.png`, JPEG `.jpg`/`.jpeg`,
+  GIF `.gif`, WebP `.webp` (`kind: image`, shown inline); PDF `.pdf`
+  (`kind: file`); `.txt` (`text/plain; charset=utf-8`) and `.md`
+  (`text/markdown; charset=utf-8`) only when the bytes are valid
+  UTF-8 without NUL (`kind: file`, download). SVG, zip, csv, json and
+  everything else -> 415 `unsupported_file_type`.
+- The name's last extension must fit that type (any case). A PNG
+  named `x.exe`, `a.jpg`, `a.png.exe` or with no extension -> 415;
+  `a.exe.png` and `A.PNG` are fine.
+- A 5th file on a post -> 409 `attachment_limit`; a file over 5 MB
+  -> 413 `file_too_large`. An empty file, or a name that is blank or
+  over 255 chars -> 422 (`fields.file`). Only the base name is kept
+  (`../a.png` -> `a.png`).
 - `/media/{id}` sends the stored `content_type`,
   `X-Content-Type-Options: nosniff`,
   `Cache-Control: private, max-age=86400`, and
@@ -226,9 +235,10 @@ when `SELECT 1` fails (not the error shape). No auth, no CSRF.
 | Edit someone else's post             | 403 `forbidden`                |
 | Edit a deleted or unknown post       | 404 `not_found`                |
 | Edit without CSRF while logged out   | 403 `csrf_failed` (CSRF first) |
-| 5th attachment                       | 422 `validation_error`, `file` |
-| `.exe` renamed to `.png`             | 422 `validation_error`, `file` |
-| 5.1 MB file                          | 422 `validation_error`, `file` |
+| 5th attachment                       | 409 `attachment_limit`         |
+| `.exe` renamed to `.png`             | 415 `unsupported_file_type`    |
+| PNG renamed to `.exe` or `.jpg`      | 415 `unsupported_file_type`    |
+| 5.1 MB file                          | 413 `file_too_large`           |
 | Upload body over 5 MB + 64 KB        | 413 `payload_too_large`        |
 | JSON body over 1 MB                  | 413 `payload_too_large`        |
 | Cursor of the last page              | 200, `items: []`, cursor null  |
