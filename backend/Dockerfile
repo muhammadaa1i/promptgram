@@ -15,7 +15,7 @@ RUN pip install -r requirements-dev.txt
 COPY . .
 ENV FLASK_APP=wsgi:app
 EXPOSE 8000
-CMD ["flask", "run", "--host=0.0.0.0", "--port=8000", "--reload", \n     "--no-debugger"]
+CMD ["flask", "run", "--host=0.0.0.0", "--port=8000", "--reload", "--no-debugger"]
 
 # Prod runs on Alpine: the venv is built in its own stage, so pip, build
 # caches and everything but the installed packages stay out of the final image.
