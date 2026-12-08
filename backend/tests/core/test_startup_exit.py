@@ -36,3 +36,20 @@ def test_bad_value_exits_1_without_printing_it(name: str, raw: str) -> None:
     assert run.returncode == 1
     assert name in run.stderr
     assert "s3cret" not in run.stderr + run.stdout
+
+
+def test_superscript_digit_exits_1_without_printing_it() -> None:
+    utf8 = {"PYTHONIOENCODING": "utf-8"}
+    env = {**os.environ, **GOOD, **utf8, "PROXY_HOPS": "7²"}
+    run = subprocess.run(
+        [sys.executable, "-c", "import wsgi"],
+        cwd=BACKEND,
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+    )
+    assert run.returncode == 1
+    assert "PROXY_HOPS" in run.stderr
+    assert "7²" not in run.stderr + run.stdout
