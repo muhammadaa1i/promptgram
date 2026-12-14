@@ -11,6 +11,7 @@ import { PostNewPage } from "@/features/posts";
 import { PostPage } from "@/features/posts";
 import { ProfilePage } from "@/features/profile";
 import { RegisterPage } from "@/features/auth";
+import { SearchPage } from "@/features/search";
 
 // The route table of docs/frontend.md, section 1. The API still checks
 // everything; the guards only decide what to show.
@@ -36,6 +37,7 @@ export const routes = [
               { path: "/posts/new", element: <PostNewPage /> },
               { path: "/posts/:id", element: <PostPage /> },
               { path: "/posts/:id/edit", element: <PostEditPage /> },
+              { path: "/search", element: <SearchPage /> },
               { path: "/u/:username", element: <ProfilePage /> },
             ],
           },

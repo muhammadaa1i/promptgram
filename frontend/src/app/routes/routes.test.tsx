@@ -25,6 +25,7 @@ describe("routes", () => {
     ["/posts/new", "New post"],
     ["/posts/7", "Post 7"],
     ["/posts/7/edit", "Edit post"],
+    ["/search", "Search"],
     ["/u/anna_1", "anna_1"],
   ])("%s shows its screen to a member", async (path, title) => {
     useSession();

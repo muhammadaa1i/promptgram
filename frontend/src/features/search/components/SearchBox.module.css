@@ -1,0 +1,12 @@
+.box {
+  display: flex;
+  flex: 1 1 12rem;
+  gap: 0.5rem;
+  max-width: 24rem;
+  min-width: 0;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+}

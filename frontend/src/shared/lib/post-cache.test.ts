@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   feedKey,
   postKey,
+  searchKey,
   userKey,
   userPostsKey,
 } from "@/shared/hooks/query-keys";
@@ -39,6 +40,17 @@ function newClient() {
 }
 
 describe("patchPost", () => {
+  it("patches the search result pages too", () => {
+    const qc = newClient();
+    qc.setQueryData(searchKey("paper"), pages([1, 2]));
+
+    patchPost(qc, 1, { like_count: 9 });
+
+    const found = qc.getQueryData<ReturnType<typeof pages>>(searchKey("paper"));
+    expect(found?.pages[0]?.items[0]).toMatchObject({ like_count: 9 });
+    expect(found?.pages[0]?.items[1]).toEqual(post(2));
+  });
+
   it("patches the post, the feed pages and the user posts pages", () => {
     const qc = newClient();
     qc.setQueryData(postKey(1), post(1));

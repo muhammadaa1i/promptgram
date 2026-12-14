@@ -2,7 +2,7 @@
 //   shared -> nothing; auth, attachments, likes -> shared;
 //   comments -> shared, auth (who am I, for Delete on my own);
 //   posts -> shared, auth, attachments, likes, comments;
-//   profile -> shared, auth, posts;
+//   profile -> shared, auth, posts; search -> shared, posts;
 //   app -> every feature, through its index.ts.
 // A feature is reached only through "@/features/<name>" (its index.ts);
 // tests may import deeper files.
@@ -13,6 +13,7 @@ const FEATURES = [
   "comments",
   "posts",
   "profile",
+  "search",
 ];
 
 const ALLOWED = {
@@ -22,6 +23,7 @@ const ALLOWED = {
   comments: ["auth"],
   posts: ["auth", "attachments", "likes", "comments"],
   profile: ["auth", "posts"],
+  search: ["posts"],
 };
 
 const APP = {

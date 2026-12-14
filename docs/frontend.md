@@ -14,6 +14,7 @@ It talks to the API only (`/api/v1`, see api.md). Rules for all code: no
 | `/posts/new` | members | PostNewPage |
 | `/posts/:id` | members | PostPage (post, likes, comments) |
 | `/posts/:id/edit` | members, author | PostEditPage |
+| `/search?q=` | members | SearchPage |
 | `/u/:username` | members | ProfilePage |
 | anything else | all | NotFoundPage |
 
@@ -33,7 +34,7 @@ shared/     api/ (client.ts, csrf.ts, errors.ts), components/ (ConfirmDialog,
             use-send-guard, use-confirm-flow, use-modal-dialog), lib/ (route
             params, error texts, rate-limit, delete-message, is-one-of,
             cursor-pages, page-items, load-more state, post-cache)
-features/   auth/ attachments/ comments/ likes/ posts/ profile/
+features/   auth/ attachments/ comments/ likes/ posts/ profile/ search/
 test/       MSW server, handlers, render helpers (tests only)
 main.tsx    providers (Query, Router)
 ```
@@ -61,6 +62,7 @@ Allowed edges (checked by `eslint.boundaries.js`, no cycles):
 | comments    | shared, auth                      |
 | posts       | shared, auth, attachments, likes, comments |
 | profile     | shared, auth, posts               |
+| search      | shared, posts                     |
 | app         | shared and every feature          |
 
 Inside a feature imports are relative. Across features they go through the
@@ -112,6 +114,7 @@ a fake instead of a network.
 | `["feed"]` | infinite list of posts, pages of 20 by cursor |
 | `["post", id]` | one post (with like and comment counts, attachments) |
 | `["comments", id]` | comments of a post, oldest first, paged by cursor |
+| `["search", q]` | search results (`GET /posts?q=`): infinite list of posts, pages of 20 by cursor; `q` is trimmed, 2-100 characters, sent only when valid |
 | `["user", username]` | profile (`/users/{username}`) |
 | `["user", username, "posts"]` | its posts (`/users/{username}/posts`) |
 

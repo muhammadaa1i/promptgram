@@ -19,7 +19,9 @@ type Key = readonly unknown[];
 const isFeed = (key: Key) => key[0] === "feed";
 const isUserPosts = (key: Key) =>
   key[0] === "user" && key.length === 3 && key[2] === "posts";
-const isPostList = (key: Key) => isFeed(key) || isUserPosts(key);
+const isSearch = (key: Key) => key[0] === "search";
+const isPostList = (key: Key) =>
+  isFeed(key) || isUserPosts(key) || isSearch(key);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;

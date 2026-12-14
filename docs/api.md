@@ -147,6 +147,8 @@ edit), `like_count`, `comment_count`, `liked_by_me`, `attachments`
   `description` are stored exactly as
   sent (indentation matters). A NUL character in any field -> 422.
 - `GET /posts` is the feed: all members' posts, newest first.
+  `?q=` filters it (title, prompt, model); `q` is trimmed, 2-100
+  characters, no NUL, else 422 `fields.q`. Same page shape and auth.
 - `PATCH`: any subset of the fields, at least one. `title`/`prompt`
   can't be null; `model`/`description` null or `""` clears them, left
   out keeps them. `edited` turns true and `updated_at` moves only when

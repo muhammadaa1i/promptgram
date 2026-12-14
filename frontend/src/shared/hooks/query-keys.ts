@@ -8,3 +8,5 @@ export const userKey = (username: string) =>
 export const userPostsKey = (username: string) =>
   ["user", username.toLowerCase(), "posts"] as const;
 export const commentsKey = (postId: number) => ["comments", postId] as const;
+export const searchRoot = ["search"] as const;
+export const searchKey = (q: string) => ["search", q] as const;
