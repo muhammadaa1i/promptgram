@@ -121,6 +121,11 @@ label {
   border-radius: var(--radius-sm);
 }
 
+/* "Loading…" and other polite status text stay quiet */
+[role="status"] {
+  color: var(--color-text-muted);
+}
+
 /* an alert region with nothing in it stays in the page (screen readers
    need it there) but shows nothing */
 [role="alert"]:empty {
