@@ -14,13 +14,15 @@ export interface PostInput {
 /** Body of PATCH /posts/{id}: any subset, at least one field. */
 export type PostPatch = Partial<PostInput>;
 
-/** The feed: all members' posts, newest first, 20 per page. */
+/** The feed: all members' posts, newest first, 20 per page. With
+ *  `following`, only the posts of the members I follow. */
 export function listPosts(
   cursor?: string,
   signal?: AbortSignal,
+  following = false,
 ): Promise<PostPage> {
   return request("GET", "/posts", postPageSchema, {
-    query: { cursor },
+    query: { cursor, following: following ? "1" : undefined },
     ...(signal ? { signal } : {}),
   });
 }

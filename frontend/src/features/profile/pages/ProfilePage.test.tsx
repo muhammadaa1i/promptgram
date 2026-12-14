@@ -10,11 +10,22 @@ import { errorBody } from "@/test/error-body";
 
 const USERS = "/api/v1/users";
 
-function profile(over: { username?: string; post_count?: number } = {}) {
+function profile(
+  over: {
+    username?: string;
+    post_count?: number;
+    follower_count?: number;
+    following_count?: number;
+    followed_by_me?: boolean;
+  } = {},
+) {
   return {
     username: "anna",
     created_at: "2026-01-02T10:00:00Z",
     post_count: 3,
+    follower_count: 0,
+    following_count: 0,
+    followed_by_me: false,
     ...over,
   };
 }

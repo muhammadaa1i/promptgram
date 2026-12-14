@@ -10,7 +10,7 @@ It talks to the API only (`/api/v1`, see api.md). Rules for all code: no
 | Route | Who | Screen |
 |-------|-----|--------|
 | `/login`, `/register` | visitors only | LoginPage, RegisterPage |
-| `/` | members | FeedPage (newest first) |
+| `/` | members | FeedPage (newest first; `?feed=following` = members I follow) |
 | `/posts/new` | members | PostNewPage |
 | `/posts/:id` | members | PostPage (post, likes, comments) |
 | `/posts/:id/edit` | members, author | PostEditPage |
@@ -33,7 +33,7 @@ shared/     api/ (client.ts, csrf.ts, errors.ts), components/ (ConfirmDialog,
             use-send-guard, use-confirm-flow, use-modal-dialog), lib/ (route
             params, error texts, rate-limit, delete-message, is-one-of,
             cursor-pages, page-items, load-more state, post-cache)
-features/   auth/ attachments/ comments/ likes/ posts/ profile/
+features/   auth/ attachments/ comments/ follows/ likes/ posts/ profile/
 test/       MSW server, handlers, render helpers (tests only)
 main.tsx    providers (Query, Router)
 ```
@@ -58,9 +58,10 @@ Allowed edges (checked by `eslint.boundaries.js`, no cycles):
 | auth        | shared                            |
 | attachments | shared                            |
 | likes       | shared                            |
+| follows     | shared, auth                      |
 | comments    | shared, auth                      |
 | posts       | shared, auth, attachments, likes, comments |
-| profile     | shared, auth, posts               |
+| profile     | shared, auth, posts, follows      |
 | app         | shared and every feature          |
 
 Inside a feature imports are relative. Across features they go through the
@@ -110,6 +111,7 @@ a fake instead of a network.
 |-----|------|
 | `["me"]` | the session (`/auth/me`); 401 = visitor, not an error |
 | `["feed"]` | infinite list of posts, pages of 20 by cursor |
+| `["feed", "following"]` | the same for `GET /posts?following=1` (posts of members I follow); under `["feed"]` so likes and post changes reach it too |
 | `["post", id]` | one post (with like and comment counts, attachments) |
 | `["comments", id]` | comments of a post, oldest first, paged by cursor |
 | `["user", username]` | profile (`/users/{username}`) |
@@ -123,6 +125,7 @@ a fake instead of a network.
 | edit post | set `["post", id]`, invalidate `["feed"]`, author's posts |
 | delete post | remove `["post", id]`, invalidate feed and posts, go `/` |
 | upload or delete attachment | invalidate `["post", id]` |
+| follow, unfollow | optimistic: set `followed_by_me` and `follower_count` (+1, -1, never below 0) in `["user", name]`, then the answer `{following, follower_count}` replaces the guess; mark `["feed", "following"]` stale (no refetch now); rollback on error, 404 refetches the profile |
 | like, unlike | optimistic (section 6): patch the counts in the post page, feed and profile lists (`shared/lib/post-cache.ts`); no refetch |
 | add or delete comment | patch `comment_count` (+1, -1, never below 0) in the post page, feed and profile lists, mark those lists stale (no refetch now), invalidate `["post", id]`; the comment itself is added to or removed from the cached `["comments", id]` pages |
 

@@ -20,6 +20,9 @@ describe("reads", () => {
           username: "anna",
           created_at: "2026-12-06T10:00:00Z",
           post_count: 1,
+          follower_count: 0,
+          following_count: 0,
+          followed_by_me: false,
         }),
       ),
       http.get(`${API}/users/Anna/posts`, () =>

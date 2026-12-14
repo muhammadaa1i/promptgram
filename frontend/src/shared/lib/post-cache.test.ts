@@ -2,6 +2,7 @@ import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import {
   feedKey,
+  followingFeedKey,
   postKey,
   userKey,
   userPostsKey,
@@ -39,6 +40,16 @@ function newClient() {
 }
 
 describe("patchPost", () => {
+  it("patches the following feed pages too", () => {
+    const qc = newClient();
+    qc.setQueryData(followingFeedKey, pages([1, 2]));
+
+    patchPost(qc, 1, { liked_by_me: true });
+
+    const found = qc.getQueryData<ReturnType<typeof pages>>(followingFeedKey);
+    expect(found?.pages[0]?.items[0]).toMatchObject({ liked_by_me: true });
+  });
+
   it("patches the post, the feed pages and the user posts pages", () => {
     const qc = newClient();
     qc.setQueryData(postKey(1), post(1));

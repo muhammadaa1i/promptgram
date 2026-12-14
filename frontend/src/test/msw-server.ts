@@ -23,6 +23,9 @@ export const server = setupServer(
       username: params["username"],
       created_at: "2026-01-02T10:00:00Z",
       post_count: 0,
+      follower_count: 0,
+      following_count: 0,
+      followed_by_me: false,
     }),
   ),
   http.get("/api/v1/users/:username/posts", () =>

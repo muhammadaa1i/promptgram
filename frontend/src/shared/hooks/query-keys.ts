@@ -2,6 +2,7 @@
 // API ignores case, so /u/ANNA and /u/anna share one cache entry.
 export const meKey = ["me"] as const;
 export const feedKey = ["feed"] as const;
+export const followingFeedKey = ["feed", "following"] as const;
 export const postKey = (id: number) => ["post", id] as const;
 export const userKey = (username: string) =>
   ["user", username.toLowerCase()] as const;
