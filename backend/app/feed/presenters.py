@@ -24,6 +24,7 @@ def post_out(view: PostView) -> PostOut:
         like_count=view.like_count,
         comment_count=view.comment_count,
         liked_by_me=view.liked_by_me,
+        bookmarked_by_me=view.bookmarked_by_me,
         attachments=[attachment_out(row) for row in view.attachments],
     )
 

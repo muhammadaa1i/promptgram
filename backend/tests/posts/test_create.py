@@ -16,6 +16,7 @@ POST_KEYS = {
     "like_count",
     "comment_count",
     "liked_by_me",
+    "bookmarked_by_me",
     "attachments",
 }
 
@@ -28,6 +29,7 @@ def test_created_post_has_the_full_shape(alice: Member) -> None:
     assert post["author"] == {"id": alice.id, "username": "alice"}
     assert post["like_count"] == post["comment_count"] == 0
     assert post["liked_by_me"] is False
+    assert post["bookmarked_by_me"] is False
     assert post["attachments"] == []
     assert post["edited"] is False
     assert post["created_at"].endswith("Z")

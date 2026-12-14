@@ -1,5 +1,5 @@
 """One post as the reader sees it: counts from the real like/comment
-rows, liked by me, attachments."""
+rows, liked and bookmarked by me, attachments."""
 
 from dataclasses import dataclass, replace
 
@@ -8,6 +8,7 @@ from sqlalchemy import Select, exists, func, select
 from app.attachments.models import Attachment
 from app.attachments.queries import attachments_by_post
 from app.auth.models import User
+from app.bookmarks.models import Bookmark
 from app.comments.models import Comment
 from app.core.extensions import db
 from app.likes.models import Like
@@ -21,6 +22,7 @@ class PostView:
     like_count: int
     comment_count: int
     liked_by_me: bool
+    bookmarked_by_me: bool
     attachments: tuple[Attachment, ...] = ()
 
 
@@ -31,8 +33,9 @@ def _count(model: type[Like] | type[Comment]) -> object:
 
 def views_query(me: int) -> Select:
     liked = exists().where(Like.post_id == Post.id, Like.user_id == me)
+    saved = exists().where(Bookmark.post_id == Post.id, Bookmark.user_id == me)
     return select(
-        Post, User.username, _count(Like), _count(Comment), liked
+        Post, User.username, _count(Like), _count(Comment), liked, saved
     ).join(User, User.id == Post.author_id)
 
 

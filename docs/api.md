@@ -75,8 +75,8 @@ the API, nginx also refuses any body over 6 MB with the same 413 JSON.
 `id`, `author` (`{"id": 1, "username": "..."}`), `title`, `prompt`,
 `model` (string or null), `description` (string or null), `edited`
 (bool), `created_at`, `updated_at` (= `created_at` until a real
-edit), `like_count`, `comment_count`, `liked_by_me`, `attachments`
-(list, oldest first).
+edit), `like_count`, `comment_count`, `liked_by_me`, `bookmarked_by_me`
+(only the caller's own bookmark), `attachments` (list, oldest first).
 
 **attachment**: `id`, `post_id`, `kind` (`image` | `file`),
 `content_type`, `original_name`, `size_bytes`, `url`
@@ -201,6 +201,22 @@ answer `{following, follower_count}`; following yourself -> 422
 
 Both are idempotent: liking twice or unliking twice changes nothing and
 answers 200 with the current state. Members may like their own posts.
+
+## Bookmarks
+
+| Method + path                 | Who    | Success                     |
+|-------------------------------|--------|-----------------------------|
+| PUT `/posts/{id}/bookmark`    | Member | 200 `{bookmarked: true}`    |
+| DELETE `/posts/{id}/bookmark` | Member | 200 `{bookmarked: false}`   |
+| GET `/me/bookmarks`           | Member | 200 page of post            |
+
+- Both writes are idempotent and answer 200 with the new state. A
+  missing post -> 404. Bookmarking your own post -> 422
+  `validation_error` (`fields.post_id`); removing a bookmark from it
+  answers 200 (nothing to remove).
+- Bookmarks are private: no count, and `/me/bookmarks` lists only the
+  caller's own, newest saved first, keyset pages of 20 (the cursor
+  holds the time saved).
 
 ## Comments
 
