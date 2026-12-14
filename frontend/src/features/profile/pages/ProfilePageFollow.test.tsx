@@ -131,7 +131,7 @@ describe("Follow button", () => {
   it.each([
     [404, "not_found", "This member no longer exists"],
     [422, "validation_error", "You cannot follow yourself"],
-    [500, "internal_error", "Could not save your follow"],
+    [500, "internal_error", "Could not save your change"],
   ])("puts it back on a %s and says why", async (status, code, text) => {
     const user = await openBob();
     server.use(http.put(FOLLOW, failWith(status, code)));
@@ -144,6 +144,17 @@ describe("Follow button", () => {
       "false",
     );
     expect(screen.getByText("2 followers · 5 following")).toBeVisible();
+  });
+
+  it("puts an unfollow back on a 500 and says it neutrally", async () => {
+    const user = await openBob({ followed_by_me: true });
+    server.use(http.delete(FOLLOW, failWith(500, "internal_error")));
+    await user.click(screen.getByRole("button", { name: "Following" }));
+    expect(await screen.findByText("Could not save your change")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Following" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 
   it("tells the wait of a 429", async () => {
@@ -161,7 +172,7 @@ describe("Follow button", () => {
     const user = await openBob({ followed_by_me: true });
     server.use(http.delete(FOLLOW, () => HttpResponse.error()));
     await user.click(screen.getByRole("button", { name: "Following" }));
-    expect(await screen.findByText("Could not save your follow")).toBeVisible();
+    expect(await screen.findByText("Could not save your change")).toBeVisible();
     expect(screen.getByRole("button", { name: "Following" })).toBeVisible();
   });
 
@@ -169,10 +180,10 @@ describe("Follow button", () => {
     const user = await openBob();
     server.use(http.put(FOLLOW, failWith(500, "internal_error")));
     await user.click(screen.getByRole("button", { name: "Follow" }));
-    await screen.findByText("Could not save your follow");
+    await screen.findByText("Could not save your change");
     server.use(http.put(FOLLOW, answer(true, 3)));
     await user.click(screen.getByRole("button", { name: "Follow" }));
     await screen.findByRole("button", { name: "Following" });
-    expect(screen.queryByText("Could not save your follow")).toBeNull();
+    expect(screen.queryByText("Could not save your change")).toBeNull();
   });
 });

@@ -3,7 +3,7 @@ import { GENERIC_MESSAGE, rateLimitedText } from "@/shared/lib/error-messages";
 
 export const FOLLOW_GONE_MESSAGE = "This member no longer exists";
 export const FOLLOW_SELF_MESSAGE = "You cannot follow yourself";
-export const FOLLOW_FAILED_MESSAGE = "Could not save your follow";
+export const FOLLOW_FAILED_MESSAGE = "Could not save your change";
 const WAIT_DEFAULT = 5;
 
 /** The short text under the follow button for a failed follow or
