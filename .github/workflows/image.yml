@@ -126,5 +126,7 @@ jobs:
       contents: read
       packages: read
     uses: ./.github/workflows/deploy.yml
+    # DEPLOY_SSH_KEY is not visible to a called workflow unless it is passed on.
+    secrets: inherit
     with:
       image_tag: ${{ github.sha }}
