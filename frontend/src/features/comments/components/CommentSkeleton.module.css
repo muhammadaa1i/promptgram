@@ -9,18 +9,16 @@
 
 .list {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .item {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .bar {
-  height: 0.75rem;
-  border-radius: 0.25rem;
-  background: color-mix(in srgb, currentColor 15%, transparent);
+  composes: bar from "../../../shared/components/skeleton.module.css";
 }
 
 .meta {
