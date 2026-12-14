@@ -7,6 +7,7 @@ from sqlalchemy import Select, tuple_
 from app.core.cursor import Cursor, encode_cursor
 from app.core.extensions import db
 from app.feed.views import PostView, to_view, views_query, with_attachments
+from app.follows.queries import followed_ids
 from app.posts.models import Post
 
 PAGE_SIZE = 20
@@ -34,12 +35,18 @@ def _page(views: list[PostView]) -> FeedPage:
 
 
 def list_posts(
-    me: int, cursor: Cursor | None, author_id: int | None = None
+    me: int,
+    cursor: Cursor | None,
+    author_id: int | None = None,
+    following: bool = False,
 ) -> FeedPage:
-    """Newest first; one page plus one row to know if more exist."""
+    """Newest first; one page plus one row to know if more exist.
+    following: only authors that `me` follows."""
     query = _after(views_query(me), cursor)
     if author_id is not None:
         query = query.where(Post.author_id == author_id)
+    if following:
+        query = query.where(Post.author_id.in_(followed_ids(me)))
     query = query.order_by(Post.created_at.desc(), Post.id.desc())
     rows = db.session.execute(query.limit(PAGE_SIZE + 1)).all()
     return _page(with_attachments([to_view(tuple(row)) for row in rows]))

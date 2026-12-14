@@ -1,13 +1,14 @@
 # Data model
 
-Seven tables in PostgreSQL 18. Logins need no table (signed cookie,
-see `security.md`). Like and comment counts are never stored: the feed
+Eight tables in PostgreSQL 18. Logins need no table (signed cookie,
+see `security.md`). Like, comment and follow counts are never stored: the feed
 query computes them from the real rows.
 
 ```
 users 1--n posts 1--n attachments (0-4)
 users 1--n likes n--1 posts        (one per member and post)
 users 1--n comments n--1 posts
+users 1--n follows n--1 users       (follower -> followee)
 users 1--n write_events               (rate limits, ADR 0040)
 login_failures (no FK, keyed by IP)   (login throttle, ADR 0041)
 register_attempts (no FK, keyed by IP) (register throttle, ADR 0043)
@@ -86,6 +87,23 @@ and comments in the same transaction.
 - Primary key `(post_id, user_id)`: no double likes.
 - Like = `INSERT ... ON CONFLICT DO NOTHING`; unlike = `DELETE` (zero
   rows is fine). Both stay idempotent under races.
+
+## follows
+
+| Column        | Type        | Rules                                |
+|---------------|-------------|--------------------------------------|
+| `follower_id` | bigint      | FK `users`                           |
+| `followee_id` | bigint      | FK `users`                           |
+| `created_at`  | timestamptz |                                      |
+
+- Primary key `(follower_id, followee_id)`: no double follows; it also
+  serves "who do I follow" and the `following_count`.
+- CHECK `follower_id <> followee_id` (`ck_follows_not_self`).
+- Index `ix_follows_followee_id` for the `follower_count`.
+- Follow = `INSERT ... ON CONFLICT DO NOTHING`; unfollow = `DELETE`.
+  Deleting either user removes the row (cascade).
+- `?following=1` on the feed adds `author_id IN (SELECT followee_id
+  FROM follows WHERE follower_id = :me)`.
 
 ## comments
 

@@ -85,7 +85,8 @@ edit), `like_count`, `comment_count`, `liked_by_me`, `attachments`
 **comment**: `id`, `post_id`, `author` (`{"id": 1, "username": "..."}`),
 `body`, `created_at`, `edited_at` (null until the body really changes).
 
-**profile**: `username`, `created_at`, `post_count`.
+**profile**: `username`, `created_at`, `post_count`, `follower_count`,
+`following_count`, `followed_by_me`.
 
 ## Auth
 
@@ -147,6 +148,9 @@ edit), `like_count`, `comment_count`, `liked_by_me`, `attachments`
   `description` are stored exactly as
   sent (indentation matters). A NUL character in any field -> 422.
 - `GET /posts` is the feed: all members' posts, newest first.
+  `?following=1` keeps only posts by members the caller follows
+  (following nobody -> 200 empty page); `0` or empty = all; any other
+  value -> 422 (`fields.following`). The cursor keeps working with it.
 - `PATCH`: any subset of the fields, at least one. `title`/`prompt`
   can't be null; `model`/`description` null or `""` clears them, left
   out keeps them. `edited` turns true and `updated_at` moves only when
@@ -215,13 +219,23 @@ answers 200 with the current state. Members may like their own posts.
 
 ## Users
 
-| Method + path                 | Who    | Success          |
-|-------------------------------|--------|------------------|
-| GET `/users/{username}`       | Member | 200 profile      |
-| GET `/users/{username}/posts` | Member | 200 page of post |
+| Method + path                     | Who    | Success          |
+|-----------------------------------|--------|------------------|
+| GET `/users/{username}`           | Member | 200 profile      |
+| GET `/users/{username}/posts`     | Member | 200 page of post |
+| PUT `/users/{username}/follow`    | Member | 200 follow state |
+| DELETE `/users/{username}/follow` | Member | 200 follow state |
 
 Lookup ignores case. Posts are newest first, same shape as the feed.
-Unknown username -> 404 on both.
+Unknown username -> 404 on all of them.
+
+- Follow state: `{"following": true, "follower_count": 3}` (the
+  followed member's count). Follow and unfollow are idempotent:
+  following twice or unfollowing someone you don't follow is a 200.
+- Order: CSRF 403, login 401, found 404, then your own name -> 422
+  (`fields.username`).
+- Profile counts come from the real follow rows; `followed_by_me` is
+  false on your own profile.
 
 ## Health
 

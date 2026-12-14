@@ -16,7 +16,7 @@ def test_profile_in_any_case(alice: Member, bob: Member, name: str) -> None:
     res = bob.get(f"{USERS}/{name}")
     assert res.status_code == 200
     body = res.get_json()
-    assert set(body) == {"username", "created_at", "post_count"}
+    assert {"username", "created_at", "post_count"} <= set(body)
     assert (body["username"], body["post_count"]) == ("alice", 3)
     assert body["created_at"].endswith("Z")
 
