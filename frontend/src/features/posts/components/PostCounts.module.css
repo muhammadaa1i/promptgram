@@ -1,8 +1,8 @@
 .counts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
+  gap: var(--space-1) var(--space-3);
   margin: 0;
-  font-size: 0.875rem;
-  opacity: 0.8;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }

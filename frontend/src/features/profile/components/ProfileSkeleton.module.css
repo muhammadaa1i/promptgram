@@ -9,16 +9,15 @@
 
 .list {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .bar {
-  height: 0.75rem;
-  border-radius: 0.25rem;
-  background: color-mix(in srgb, currentColor 15%, transparent);
+  composes: bar from "../../../shared/components/skeleton.module.css";
 }
 
-.title {
+/* two classes: the shared bar sets a height too */
+.bar.title {
   width: 40%;
   height: 1.125rem;
 }
