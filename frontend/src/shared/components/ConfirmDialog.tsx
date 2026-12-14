@@ -44,7 +44,12 @@ export function ConfirmDialog({
         <button type="button" onClick={onCancel} disabled={busy}>
           Cancel
         </button>
-        <button type="button" onClick={onConfirm} disabled={busy}>
+        <button
+          type="button"
+          className={styles.confirm}
+          onClick={onConfirm}
+          disabled={busy}
+        >
           {confirmLabel}
         </button>
       </div>

@@ -1,22 +1,25 @@
 .dialog {
   max-width: min(24rem, calc(100vw - 2rem));
-  padding: 1.25rem;
-  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-  border-radius: 0.5rem;
+  padding: var(--space-6);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
 }
 
 .dialog::backdrop {
-  background: rgb(0 0 0 / 0.4);
+  background: var(--color-backdrop);
 }
 
 .title {
-  margin: 0 0 0.75rem;
-  font-size: 1.125rem;
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
 }
 
 .error {
-  margin: 0 0 0.75rem;
-  color: #b00020;
+  margin: 0 0 var(--space-3);
+  color: var(--color-danger);
 }
 
 .error:empty {
@@ -25,6 +28,18 @@
 
 .buttons {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.5rem;
+  gap: var(--space-2);
+}
+
+.confirm {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.confirm:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
 }

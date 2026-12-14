@@ -1,0 +1,14 @@
+/* One loading bar for every skeleton: a calm pulse (off for people who
+   asked for less motion, see global.css). */
+.bar {
+  height: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-skeleton);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

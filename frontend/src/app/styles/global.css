@@ -1,19 +1,4 @@
-:root {
-  --color-bg: #ffffff;
-  --color-text: #1b1b1f;
-  --color-accent: #4f46e5;
-  --color-danger: #b42318;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #121214;
-    --color-text: #ececf1;
-    --color-accent: #4f46e5;
-    --color-danger: #f97066;
-  }
-}
+@import "./tokens.css";
 
 *,
 *::before,
@@ -25,33 +10,155 @@ body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
 }
 
 main {
-  max-width: 40rem;
-  margin: 4rem auto;
-  padding: 0 1rem;
+  max-width: var(--content-width);
+  margin: var(--space-8) auto var(--space-12);
+  padding: 0 var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-3);
+  line-height: var(--leading-heading);
+  font-weight: var(--weight-bold);
+}
+
+h1 {
+  font-size: var(--text-2xl);
+}
+
+h2 {
+  font-size: var(--text-xl);
+}
+
+h3 {
+  font-size: var(--text-lg);
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+a {
+  color: var(--color-accent-text);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+form + p {
+  margin-top: var(--space-4);
+}
+
+pre,
+code {
+  font-family: var(--font-mono);
+}
+
+label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+/* every plain button is the secondary look; classes below override it,
+   so one place decides how buttons look */
+:where(button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color var(--duration-fast);
+}
+
+:where(button):hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+:where(button)[aria-pressed="true"] {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+:where(button)[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+:where(button):disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* errors the app announces read as errors */
+[role="alert"] {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+  border-left: 3px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+}
+
+/* an alert region with nothing in it stays in the page (screen readers
+   need it there) but shows nothing */
+[role="alert"]:empty {
+  padding: 0;
+  background: none;
+  border: 0;
 }
 
 /* phones and touch screens: buttons, text fields and the links that work
    like buttons are at least 44 px high, so a thumb hits them */
 @media (max-width: 40rem), (pointer: coarse) {
+  main {
+    margin-top: var(--space-6);
+  }
+
   button,
   header a,
   form a {
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
+    min-height: var(--tap-target);
   }
 
   input:not([type="checkbox"], [type="radio"], [type="file"]) {
-    min-height: 2.75rem;
+    min-height: var(--tap-target);
   }
 
   button {
     justify-content: center;
-    padding-inline: 1rem;
+    padding-inline: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

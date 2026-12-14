@@ -9,21 +9,20 @@
 
 .list {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .card {
   display: grid;
-  gap: 0.5rem;
-  padding: 1rem;
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-  border-radius: 0.5rem;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
 }
 
 .bar {
-  height: 0.75rem;
-  border-radius: 0.25rem;
-  background: color-mix(in srgb, currentColor 15%, transparent);
+  composes: bar from "../../../shared/components/skeleton.module.css";
 }
 
 .title {

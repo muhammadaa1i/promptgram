@@ -1,0 +1,84 @@
+/* Design tokens: the only place with raw colors, sizes and shadows.
+   Components use var(--...) only. Text pairs are >= 4.5:1 (AA), borders
+   and focus rings >= 3:1; see src/app/styles/tokens.test.ts. */
+
+:root {
+  color-scheme: light dark;
+
+  /* color: light */
+  --color-bg: #ffffff;
+  --color-surface: #f6f6f8;
+  --color-surface-hover: #eeeef2;
+  --color-text: #1b1b1f;
+  --color-text-muted: #52525b;
+  --color-border: #8a8a96;
+  --color-border-subtle: #e2e2e8;
+  --color-accent: #4338ca;
+  --color-accent-hover: #3730a3;
+  --color-accent-text: #4338ca;
+  --color-on-accent: #ffffff;
+  --color-danger: #b42318;
+  --color-danger-bg: #fef3f2;
+  --color-focus: #4338ca;
+  --color-backdrop: rgb(0 0 0 / 0.4);
+  --color-skeleton: #e2e2e8;
+
+  /* type */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-body: 1.5;
+  --leading-heading: 1.25;
+
+  /* spacing (4 px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* shape and depth */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgb(16 16 24 / 0.08);
+  --shadow-md: 0 8px 24px rgb(16 16 24 / 0.16);
+
+  /* layout and motion */
+  --content-width: 40rem;
+  --tap-target: 2.75rem;
+  --duration-fast: 120ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #121214;
+    --color-surface: #1c1c20;
+    --color-surface-hover: #26262b;
+    --color-text: #ececf1;
+    --color-text-muted: #a1a1aa;
+    --color-border: #70707c;
+    --color-border-subtle: #2e2e35;
+    --color-accent: #4f46e5;
+    --color-accent-hover: #4338ca;
+    --color-accent-text: #a5b4fc;
+    --color-danger: #f97066;
+    --color-danger-bg: #2a1513;
+    --color-focus: #a5b4fc;
+    --color-backdrop: rgb(0 0 0 / 0.6);
+    --color-skeleton: #2e2e35;
+    --shadow-sm: none;
+    --shadow-md: none;
+  }
+}
