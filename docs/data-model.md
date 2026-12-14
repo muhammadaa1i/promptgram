@@ -1,6 +1,6 @@
 # Data model
 
-Eight tables in PostgreSQL 18. Logins need no table (signed cookie,
+Nine tables in PostgreSQL 18. Logins need no table (signed cookie,
 see `security.md`). Like, comment and follow counts are never stored: the feed
 query computes them from the real rows.
 
@@ -9,6 +9,7 @@ users 1--n posts 1--n attachments (0-4)
 users 1--n likes n--1 posts        (one per member and post)
 users 1--n comments n--1 posts
 users 1--n follows n--1 users       (follower -> followee)
+users 1--n bookmarks n--1 posts    (one per member and post, private)
 users 1--n write_events               (rate limits, ADR 0040)
 login_failures (no FK, keyed by IP)   (login throttle, ADR 0041)
 register_attempts (no FK, keyed by IP) (register throttle, ADR 0043)
@@ -17,7 +18,7 @@ register_attempts (no FK, keyed by IP) (register throttle, ADR 0043)
 All ids are `bigint generated always as identity`. All times are
 `timestamptz`, default `now()`, stored in UTC. Every foreign key is
 `ON DELETE CASCADE`, so deleting a post removes its attachments, likes
-and comments in the same transaction.
+comments and bookmarks in the same transaction.
 
 ## users
 
@@ -105,6 +106,19 @@ and comments in the same transaction.
 - `?following=1` on the feed adds `author_id IN (SELECT followee_id
   FROM follows WHERE follower_id = :me)`.
 
+## bookmarks
+
+| Column       | Type        | Rules                                 |
+|--------------|-------------|---------------------------------------|
+| `user_id`    | bigint      | FK `users`                            |
+| `post_id`    | bigint      | FK `posts`; never the member's own    |
+| `created_at` | timestamptz | when it was saved                     |
+
+- Primary key `(user_id, post_id)`: no double bookmarks.
+- Index `(user_id, created_at, post_id)` for the saved list.
+- Same idempotent insert/delete as likes. The own-post rule lives in
+  the use case (a CHECK can't see `posts.author_id`).
+
 ## comments
 
 | Column       | Type          | Rules                                |
@@ -164,7 +178,9 @@ SELECT p.*, u.username,
   (SELECT count(*) FROM likes l WHERE l.post_id = p.id)    AS like_count,
   (SELECT count(*) FROM comments c WHERE c.post_id = p.id) AS comment_count,
   EXISTS (SELECT 1 FROM likes l
-          WHERE l.post_id = p.id AND l.user_id = :me)      AS liked_by_me
+          WHERE l.post_id = p.id AND l.user_id = :me)      AS liked_by_me,
+  EXISTS (SELECT 1 FROM bookmarks b
+          WHERE b.post_id = p.id AND b.user_id = :me) AS bookmarked_by_me
 FROM posts p JOIN users u ON u.id = p.author_id
 WHERE (p.created_at, p.id) < (:cursor_time, :cursor_id)    -- if cursor
 ORDER BY p.created_at DESC, p.id DESC

@@ -20,6 +20,7 @@ class PostOut(BaseModel):
     like_count: int
     comment_count: int
     liked_by_me: bool
+    bookmarked_by_me: bool
     attachments: list[AttachmentOut]
 
 

@@ -105,6 +105,12 @@ and read a feed of only their posts.
 - The "Following" feed shows only posts by members I follow,
   newest first; following nobody shows an empty list.
 
+**US-17 Bookmark a post.** As a member, I save other members'
+prompts to find them later.
+- Saving or unsaving twice changes nothing; my own post -> 422.
+- My saved list shows only my bookmarks, newest saved first.
+- Nobody else sees what I saved or how often a post was saved.
+
 ## Cross-cutting rules
 
 - A visitor who opens a member page goes to /login, then back
