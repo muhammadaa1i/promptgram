@@ -15,6 +15,9 @@ describe("users api", () => {
           username: "anna",
           created_at: "2026-12-06T10:00:00Z",
           post_count: 3,
+          follower_count: 0,
+          following_count: 0,
+          followed_by_me: false,
         }),
       ),
     );
@@ -43,6 +46,9 @@ describe("users api", () => {
           username: "x",
           created_at: "2026-12-06T10:00:00Z",
           post_count: 0,
+          follower_count: 0,
+          following_count: 0,
+          followed_by_me: false,
         });
       }),
     );

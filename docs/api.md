@@ -86,7 +86,10 @@ edit), `like_count`, `comment_count`, `liked_by_me`, `attachments`
 `body`, `created_at`, `edited_at` (null until the body really changes).
 
 **profile**: `username`, `created_at`, `post_count`, `follower_count`,
-`following_count`, `followed_by_me`.
+`following_count`, `followed_by_me`. `PUT`/`DELETE /users/{username}/follow`
+answer `{following, follower_count}`; following yourself -> 422
+`fields.username`. `GET /posts?following=1` is the feed of members I follow
+(any other value -> 422 `fields.following`).
 
 ## Auth
 

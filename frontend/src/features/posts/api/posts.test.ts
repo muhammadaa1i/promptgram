@@ -42,6 +42,20 @@ describe("listPosts", () => {
     expect(cursor).toBe("a b+c");
   });
 
+  it("sends following=1 only for the following feed", async () => {
+    let search = "";
+    server.use(
+      http.get(`${API}/posts`, ({ request }) => {
+        search = new URL(request.url).search;
+        return HttpResponse.json(makePage([]));
+      }),
+    );
+    await listPosts(undefined, undefined, true);
+    expect(search).toBe("?following=1");
+    await listPosts("c1", undefined, false);
+    expect(search).toBe("?cursor=c1");
+  });
+
   it("fails with invalid_response when the shape is wrong", async () => {
     server.use(http.get(`${API}/posts`, () => HttpResponse.json({ items: 1 })));
     await expect(listPosts()).rejects.toMatchObject({
