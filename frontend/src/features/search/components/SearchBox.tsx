@@ -1,3 +1,4 @@
+import { MAX_QUERY } from "../lib/search-query";
 import { useSearchBox } from "../hooks/use-search-box";
 import styles from "./SearchBox.module.css";
 
@@ -12,6 +13,7 @@ export function SearchBox() {
         aria-label="Search posts"
         placeholder="Search posts"
         autoComplete="off"
+        maxLength={MAX_QUERY}
         value={text}
         onChange={(event) => onChange(event.target.value)}
         className={styles.input}

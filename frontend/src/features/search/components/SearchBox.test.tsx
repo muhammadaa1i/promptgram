@@ -28,6 +28,13 @@ describe("SearchBox", () => {
     expect(screen.getByRole("search")).toBeVisible();
   });
 
+  it("takes at most 100 characters", async () => {
+    useSession();
+    renderApp("/posts/5");
+    await userEvent.setup().type(await box(), "a".repeat(120));
+    expect(screen.getByRole("searchbox")).toHaveValue("a".repeat(100));
+  });
+
   it("Enter opens the results with q in the address", async () => {
     useSession();
     const seen = countSearches();
