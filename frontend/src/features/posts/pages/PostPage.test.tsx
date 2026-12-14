@@ -145,6 +145,7 @@ describe("PostPage", () => {
               author: { id: 2, username: "bo" },
               body: "Works well",
               created_at: "2026-12-06T10:00:00Z",
+              edited_at: null,
             },
           ],
           next_cursor: null,

@@ -8,6 +8,9 @@ export const commentSchema = z.object({
   author: z.object({ id: z.number().int(), username: z.string() }),
   body: z.string(),
   created_at: z.string(),
+  // null until the author changes the text
+  // a backend from before comment edits sends no `edited_at`: never edited
+  edited_at: z.string().nullable().default(null),
 });
 
 export const commentPageSchema = z.object({

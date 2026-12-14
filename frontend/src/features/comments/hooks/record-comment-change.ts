@@ -2,7 +2,11 @@ import type { QueryClient } from "@tanstack/react-query";
 import { commentsKey, postKey } from "@/shared/hooks/query-keys";
 import { markPostListsStale, patchPost } from "@/shared/lib/post-cache";
 import type { Comment } from "../api/comment-schema";
-import { appendToLastPage, withoutComment } from "../lib/comment-cache";
+import {
+  appendToLastPage,
+  withReplacedComment,
+  withoutComment,
+} from "../lib/comment-cache";
 import type { CommentPages } from "../lib/comment-cache";
 
 /** Keep the caches true after the server changed the comments of a post:
@@ -47,4 +51,16 @@ export function recordRemoved(
     old ? withoutComment(old, commentId) : old,
   );
   countChanged(queryClient, postId, -1);
+}
+
+/** The server saved a new text: the stored comment replaces the cached one.
+ *  The count does not move, so the posts are left alone. */
+export function recordEdited(
+  queryClient: QueryClient,
+  postId: number,
+  comment: Comment,
+): void {
+  queryClient.setQueryData<CommentPages>(commentsKey(postId), (old) =>
+    old ? withReplacedComment(old, comment) : old,
+  );
 }

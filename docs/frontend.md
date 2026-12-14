@@ -161,7 +161,16 @@ a fake instead of a network.
   "This post no longer exists". Delete (own comments, with a confirm
   dialog): the comment leaves the list and the count goes down; a 404
   means it is already gone and counts as done; 403 or another failure
-  shows the text in the dialog and the list stays as it was.
+  shows the text in the dialog and the list stays as it was. Edit (own
+  comments): the text opens in a box in place with Save and Cancel. Save
+  is off while the text is blank or the same as before (spaces around it
+  do not count); one request at a time. On 200 the stored comment replaces
+  the cached one (no count change) and the line shows "edited <date>"
+  from `edited_at`. 422 shows under the box, 429 turns Save into "Wait N
+  s", network or server errors show above the box; the typed text stays.
+  A 403 or 404 closes the box, shows "You can only edit your own
+  comments." / "This comment no longer exists." over the list and reads the
+  list again.
 - **Copy prompt:** in a secure context use `navigator.clipboard.writeText`.
   On plain HTTP (or if it throws): select the text in a hidden textarea
   and call `document.execCommand("copy")`. If that fails too, select the
@@ -199,7 +208,7 @@ a fake instead of a network.
   `csrf_failed` is retried once (section 3), 403 `forbidden` is the 403
   state (section 7).
 - **Own posts:** edit and delete show only for the author; delete asks to
-  confirm. Comments: delete shows only on your own.
+  confirm. Comments: edit and delete show only on your own.
 - **Media:** an image attachment shows as `<img src="/api/v1/media/{id}">`
   (same cookie; built from the id, not the `url` field), `alt` = the file
   name, lazy loaded. The API sends no width or height, so the image sits in
