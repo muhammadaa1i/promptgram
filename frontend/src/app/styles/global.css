@@ -74,6 +74,35 @@ label {
   font-weight: var(--weight-semibold);
 }
 
+/* the native file picker: a full tap target like the other controls */
+input[type="file"] {
+  box-sizing: border-box;
+  min-height: var(--tap-target);
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font: inherit;
+}
+
+input[type="file"]::file-selector-button {
+  min-height: calc(var(--tap-target) - var(--space-3));
+  margin-inline-end: var(--space-3);
+  padding: 0 var(--space-3);
+  background: var(--color-surface-hover);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+input[type="file"]:disabled {
+  opacity: 0.6;
+}
+
 /* every plain button is the secondary look; classes below override it,
    so one place decides how buttons look */
 :where(button) {

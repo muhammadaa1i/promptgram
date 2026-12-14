@@ -1,13 +1,29 @@
 .card {
-  padding: 1rem;
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-  border-radius: 0.5rem;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--duration-fast);
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: var(--color-border);
 }
 
 .title {
-  margin: 0 0 0.25rem;
-  font-size: 1.125rem;
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
   overflow-wrap: anywhere;
+}
+
+.title a {
+  text-decoration: none;
+}
+
+.title a:hover,
+.title a:focus-visible {
+  text-decoration: underline;
 }
 
 .preview {
@@ -15,7 +31,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   line-clamp: 3;
-  margin: 0.5rem 0;
+  margin: var(--space-2) 0;
   overflow: hidden;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
