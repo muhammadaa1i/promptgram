@@ -1,4 +1,6 @@
-"""Add and delete comments (the caller checks the author)."""
+"""Add, edit and delete comments (the caller checks the author)."""
+
+from sqlalchemy import func
 
 from app.comments.models import Comment
 from app.core.extensions import db
@@ -18,6 +20,17 @@ def add_comment(post_id: int, author_id: int, body: str) -> Comment:
     record_event(author_id, "comment")
     db.session.commit()
     return row
+
+
+def update_comment(row: Comment, body: str) -> None:
+    """edited_at moves, and the edit counts toward the limit, only when
+    the body really changes."""
+    if row.body == body:
+        return
+    row.body = body
+    row.edited_at = func.now()
+    record_event(row.author_id, "comment")
+    db.session.commit()
 
 
 def delete_comment(row: Comment) -> None:

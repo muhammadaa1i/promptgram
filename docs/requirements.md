@@ -90,6 +90,13 @@ every AC has a passing test and the e2e journey passes.
 - Only the comment's author may delete it; others get 403.
 - More than 30 comments in a minute -> 429.
 
+**US-14 Edit a comment.** As a member, I fix my own comment.
+- Same body rules as adding; only the author may edit, others
+  get 403.
+- An edited comment shows that it was edited; saving the same
+  text does not mark it edited.
+- Edits share the 30 comments a minute limit.
+
 ## Cross-cutting rules
 
 - A visitor who opens a member page goes to /login, then back
@@ -103,4 +110,4 @@ every AC has a passing test and the e2e journey passes.
 ## Out of scope (v1.0.0)
 
 Follows, notifications, search, password reset, email
-verification, admin tools, editing comments.
+verification, admin tools.

@@ -12,12 +12,19 @@ class CommentCreate(StrictBody):
     body: CommentBody
 
 
+class CommentEdit(StrictBody):
+    """Same rules as create."""
+
+    body: CommentBody
+
+
 class CommentOut(BaseModel):
     id: int
     post_id: int
     author: AuthorOut
     body: str
     created_at: UtcTime
+    edited_at: UtcTime | None
 
 
 class CommentPageOut(BaseModel):

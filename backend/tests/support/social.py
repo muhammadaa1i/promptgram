@@ -32,3 +32,9 @@ def delete_comment(member: Member, comment_id: int) -> TestResponse:
 
 def new_post(member: Member) -> int:
     return member.create().get_json()["id"]
+
+
+def edit_comment(
+    member: Member, comment_id: int, body: object = "edited"
+) -> TestResponse:
+    return member.send("PATCH", f"{COMMENTS}/{comment_id}", {"body": body})

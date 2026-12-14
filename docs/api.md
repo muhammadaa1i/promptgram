@@ -83,7 +83,7 @@ edit), `like_count`, `comment_count`, `liked_by_me`, `attachments`
 (`/api/v1/media/{id}`), `created_at`.
 
 **comment**: `id`, `post_id`, `author` (`{"id": 1, "username": "..."}`),
-`body`, `created_at`.
+`body`, `created_at`, `edited_at` (null until the body really changes).
 
 **profile**: `username`, `created_at`, `post_count`.
 
@@ -201,12 +201,17 @@ answers 200 with the current state. Members may like their own posts.
 |-----------------------------|--------|--------|---------------------|
 | GET `/posts/{id}/comments`  | Member | -      | 200 page of comment |
 | POST `/posts/{id}/comments` | Member | 30/min | 201 comment         |
+| PATCH `/comments/{id}`      | Author | 30/min | 200 comment         |
 | DELETE `/comments/{id}`     | Author | -      | 204                 |
 
 - `body` 1-1000 chars after trimming, stored trimmed. Listed oldest
   first.
-- Comments cannot be edited. Only the comment's author may delete it;
-  the post's author cannot delete other members' comments.
+- Only the comment's author may edit or delete it; the post's author
+  cannot change other members' comments.
+- PATCH takes `{"body": "..."}` with the same rules as POST. It shares
+  the 30/min comment limit, and only a real change counts toward it.
+  `edited_at` moves only when the trimmed body differs; sending the
+  same text answers 200 with `edited_at` unchanged.
 
 ## Users
 
