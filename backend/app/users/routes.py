@@ -17,7 +17,7 @@ users_bp = Blueprint("users", __name__, url_prefix="/api/v1/users")
 @users_bp.get("/<username>")
 @login_required
 def profile(username: str) -> dict[str, Any]:
-    return profile_out(get_profile(username))
+    return profile_out(get_profile(username, g.user.id))
 
 
 @users_bp.get("/<username>/posts")

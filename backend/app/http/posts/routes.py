@@ -7,7 +7,7 @@ from flask import Blueprint, g
 
 from app.auth.guards import csrf_required, login_required
 from app.core.body import parse_body
-from app.core.paging import cursor_arg
+from app.core.paging import cursor_arg, flag_arg
 from app.core.storage import file_store
 from app.feed.pages import list_posts
 from app.feed.presenters import page_out, post_out
@@ -23,7 +23,8 @@ posts_bp = Blueprint("posts", __name__, url_prefix="/api/v1/posts")
 @posts_bp.get("")
 @login_required
 def feed() -> dict[str, Any]:
-    return page_out(list_posts(g.user.id, cursor_arg()))
+    following = flag_arg("following")
+    return page_out(list_posts(g.user.id, cursor_arg(), following=following))
 
 
 @posts_bp.post("")

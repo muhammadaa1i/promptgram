@@ -97,6 +97,14 @@ every AC has a passing test and the e2e journey passes.
   text does not mark it edited.
 - Edits share the 30 comments a minute limit.
 
+**US-15 Follow a member.** As a member, I follow other members
+and read a feed of only their posts.
+- Follow and unfollow are idempotent; nobody follows themselves.
+- A profile shows its follower and following counts and whether
+  I follow it.
+- The "Following" feed shows only posts by members I follow,
+  newest first; following nobody shows an empty list.
+
 ## Cross-cutting rules
 
 - A visitor who opens a member page goes to /login, then back
@@ -109,5 +117,5 @@ every AC has a passing test and the e2e journey passes.
 
 ## Out of scope (v1.0.0)
 
-Follows, notifications, search, password reset, email
+Notifications, search, password reset, email
 verification, admin tools.

@@ -9,3 +9,6 @@ class ProfileOut(BaseModel):
     username: str
     created_at: UtcTime
     post_count: int
+    follower_count: int
+    following_count: int
+    followed_by_me: bool
