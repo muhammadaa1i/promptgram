@@ -25,7 +25,8 @@
   composes: bar from "../../../shared/components/skeleton.module.css";
 }
 
-.title {
+/* two classes: the shared bar sets a height too */
+.bar.title {
   width: 40%;
   height: 1.125rem;
 }
