@@ -4,6 +4,7 @@ import { AuthorActions } from "./AuthorActions";
 import { CopyButton } from "./CopyButton";
 import { PostCounts } from "./PostCounts";
 import { PostAttachments } from "@/features/attachments";
+import { SaveButton } from "@/features/bookmarks";
 import { CommentSection } from "@/features/comments";
 import { LikeButton } from "@/features/likes";
 import { PostMeta } from "./PostMeta";
@@ -33,6 +34,11 @@ export function PostView({ post, isAuthor }: PostViewProps) {
             id={post.id}
             liked_by_me={post.liked_by_me}
             like_count={post.like_count}
+          />
+          <SaveButton
+            id={post.id}
+            author={post.author.username}
+            bookmarked_by_me={post.bookmarked_by_me}
           />
           <CopyButton text={post.prompt} target={prompt} />
           {isAuthor ? (

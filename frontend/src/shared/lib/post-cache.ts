@@ -10,6 +10,8 @@ export type CountedPost = {
   like_count: number;
   comment_count: number;
   liked_by_me: boolean;
+  /** not every list has it; patched when a post is saved or unsaved */
+  bookmarked_by_me?: boolean;
 };
 
 type Patch = Partial<Omit<CountedPost, "id">>;
@@ -19,7 +21,9 @@ type Key = readonly unknown[];
 const isFeed = (key: Key) => key[0] === "feed";
 const isUserPosts = (key: Key) =>
   key[0] === "user" && key.length === 3 && key[2] === "posts";
-const isPostList = (key: Key) => isFeed(key) || isUserPosts(key);
+const isSaved = (key: Key) => key[0] === "bookmarks";
+const isPostList = (key: Key) =>
+  isFeed(key) || isUserPosts(key) || isSaved(key);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;

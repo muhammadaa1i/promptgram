@@ -4,6 +4,7 @@ import {
   feedKey,
   followingFeedKey,
   postKey,
+  savedKey,
   userKey,
   userPostsKey,
 } from "@/shared/hooks/query-keys";
@@ -48,6 +49,21 @@ describe("patchPost", () => {
 
     const found = qc.getQueryData<ReturnType<typeof pages>>(followingFeedKey);
     expect(found?.pages[0]?.items[0]).toMatchObject({ liked_by_me: true });
+  });
+
+  it("patches the saved list and the bookmark flag", () => {
+    const qc = newClient();
+    qc.setQueryData(postKey(1), post(1, { bookmarked_by_me: false }));
+    qc.setQueryData(savedKey, pages([1, 2]));
+
+    patchPost(qc, 1, { bookmarked_by_me: true });
+
+    expect(qc.getQueryData(postKey(1))).toMatchObject({
+      bookmarked_by_me: true,
+    });
+    const saved = qc.getQueryData<ReturnType<typeof pages>>(savedKey);
+    expect(saved?.pages[0]?.items[0]).toMatchObject({ bookmarked_by_me: true });
+    expect(saved?.pages[0]?.items[1]).toEqual(post(2));
   });
 
   it("patches the post, the feed pages and the user posts pages", () => {

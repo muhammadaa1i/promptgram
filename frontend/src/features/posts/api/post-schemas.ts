@@ -21,6 +21,7 @@ export const postSchema = z.object({
   like_count: z.number().int(),
   comment_count: z.number().int(),
   liked_by_me: z.boolean(),
+  bookmarked_by_me: z.boolean(),
   attachments: z.array(attachmentSchema),
 });
 

@@ -16,6 +16,7 @@ export function makePost(over: Partial<Post> = {}): Post {
     like_count: 0,
     comment_count: 0,
     liked_by_me: false,
+    bookmarked_by_me: false,
     attachments: [],
     ...over,
   };
