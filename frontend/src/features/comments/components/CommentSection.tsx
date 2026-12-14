@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ApiError } from "@/shared/api/errors";
 import { MorePages } from "@/shared/components/MorePages";
 import { pageItems } from "@/shared/lib/page-items";
@@ -15,6 +16,8 @@ export function CommentSection({ postId }: { postId: number }) {
   const gone =
     comments.error instanceof ApiError && comments.error.status === 404;
   const items = pageItems(comments.data);
+  // why an edit did not go through (403 / 404); the list is read again
+  const [notice, setNotice] = useState<string | null>(null);
   return (
     <section aria-labelledby="comments-heading">
       <h2 id="comments-heading" className={styles.heading}>
@@ -31,7 +34,14 @@ export function CommentSection({ postId }: { postId: number }) {
       {comments.data && items.length === 0 && !comments.hasNextPage ? (
         <CommentsEmpty />
       ) : null}
-      {items.length > 0 ? <CommentList comments={items} /> : null}
+      {notice ? (
+        <p role="alert" className={styles.notice}>
+          {notice}
+        </p>
+      ) : null}
+      {items.length > 0 ? (
+        <CommentList comments={items} onStale={setNotice} />
+      ) : null}
       <MorePages query={comments} what="comments" />
     </section>
   );

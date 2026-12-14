@@ -21,6 +21,7 @@ function stored(id: number, author: string, body: string) {
     author: { id: 2, username: author },
     body,
     created_at: "2026-12-06T10:00:00Z",
+    edited_at: null,
   };
 }
 

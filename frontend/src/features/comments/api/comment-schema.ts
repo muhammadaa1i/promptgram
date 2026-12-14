@@ -8,6 +8,8 @@ export const commentSchema = z.object({
   author: z.object({ id: z.number().int(), username: z.string() }),
   body: z.string(),
   created_at: z.string(),
+  // null until the author changes the text
+  edited_at: z.string().nullable(),
 });
 
 export const commentPageSchema = z.object({

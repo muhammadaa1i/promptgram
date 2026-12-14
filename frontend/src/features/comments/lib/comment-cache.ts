@@ -29,3 +29,20 @@ export function withoutComment(data: CommentPages, id: number): CommentPages {
     })),
   };
 }
+
+/** The list with the comment swapped for its new version (same `id`), on
+ *  whichever page it sits. The order and the pages stay as they were. */
+export function withReplacedComment(
+  data: CommentPages,
+  comment: Comment,
+): CommentPages {
+  return {
+    ...data,
+    pages: data.pages.map((page) => ({
+      ...page,
+      items: page.items.map((item) =>
+        item.id === comment.id ? comment : item,
+      ),
+    })),
+  };
+}

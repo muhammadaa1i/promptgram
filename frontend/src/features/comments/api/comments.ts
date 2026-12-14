@@ -21,6 +21,14 @@ export function addComment(postId: number, body: string): Promise<Comment> {
   });
 }
 
+/** Change the text of a comment; the answer is the stored one (trimmed,
+ *  with `edited_at` set). Only the author may. */
+export function updateComment(id: number, body: string): Promise<Comment> {
+  return request("PATCH", `/comments/${id}`, commentSchema, {
+    body: { body },
+  });
+}
+
 /** Only the author may delete a comment. */
 export function deleteComment(id: number): Promise<void> {
   return requestVoid("DELETE", `/comments/${id}`);

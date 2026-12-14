@@ -21,3 +21,8 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
