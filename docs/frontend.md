@@ -12,9 +12,9 @@ It talks to the API only (`/api/v1`, see api.md). Rules for all code: no
 | `/login`, `/register` | visitors only | LoginPage, RegisterPage |
 | `/` | members | FeedPage (newest first; `?feed=following` = members I follow) |
 | `/posts/new` | members | PostNewPage |
-| `/posts/:id` | members | PostPage (post, likes, comments) |
+| `/posts/:id` | members | PostPage (post, likes, save, comments) |
 | `/posts/:id/edit` | members, author | PostEditPage |
-| `/u/:username` | members | ProfilePage |
+| `/u/:username` | members | ProfilePage (own profile: Posts and Saved tabs) |
 | anything else | all | NotFoundPage |
 
 An id or username that cannot exist (bad shape) renders NotFoundPage at once,
@@ -33,7 +33,7 @@ shared/     api/ (client.ts, csrf.ts, errors.ts), components/ (ConfirmDialog,
             use-send-guard, use-confirm-flow, use-modal-dialog), lib/ (route
             params, error texts, rate-limit, delete-message, is-one-of,
             cursor-pages, page-items, load-more state, post-cache)
-features/   auth/ attachments/ comments/ follows/ likes/ posts/ profile/
+features/   auth/ attachments/ bookmarks/ comments/ follows/ likes/ posts/ profile/
 test/       MSW server, handlers, render helpers (tests only)
 main.tsx    providers (Query, Router)
 ```
@@ -59,8 +59,9 @@ Allowed edges (checked by `eslint.boundaries.js`, no cycles):
 | attachments | shared                            |
 | likes       | shared                            |
 | follows     | shared, auth                      |
+| bookmarks   | shared, auth                      |
 | comments    | shared, auth                      |
-| posts       | shared, auth, attachments, likes, comments |
+| posts       | shared, auth, attachments, likes, bookmarks, comments |
 | profile     | shared, auth, posts, follows      |
 | app         | shared and every feature          |
 
@@ -116,6 +117,7 @@ a fake instead of a network.
 | `["comments", id]` | comments of a post, oldest first, paged by cursor |
 | `["user", username]` | profile (`/users/{username}`) |
 | `["user", username, "posts"]` | its posts (`/users/{username}/posts`) |
+| `["bookmarks"]` | my saved posts (`/me/bookmarks`), infinite list by cursor; read only when the Saved tab opens |
 
 | Mutation | Effect |
 |----------|--------|
@@ -127,6 +129,7 @@ a fake instead of a network.
 | upload or delete attachment | invalidate `["post", id]` |
 | follow, unfollow | optimistic: set `followed_by_me` and `follower_count` (+1, -1, never below 0) in `["user", name]`, then the answer `{following, follower_count}` replaces the guess; mark `["feed", "following"]` stale (no refetch now); rollback on error, 404 refetches the profile |
 | like, unlike | optimistic (section 6): patch the counts in the post page, feed and profile lists (`shared/lib/post-cache.ts`); no refetch |
+| save, unsave | optimistic like a like: patch `bookmarked_by_me` in the post page, feed, profile and saved lists; mark `["bookmarks"]` stale (no refetch now) |
 | add or delete comment | patch `comment_count` (+1, -1, never below 0) in the post page, feed and profile lists, mark those lists stale (no refetch now), invalidate `["post", id]`; the comment itself is added to or removed from the cached `["comments", id]` pages |
 
 ## 5. Guards
@@ -153,6 +156,18 @@ a fake instead of a network.
   next click. A 404 says "This post no longer exists" and marks the post
   stale. One request in flight per button (a second click is ignored).
   The button is on the post page only; cards show the count.
+- **Save:** a "Save" / "Saved" toggle on the post page, next to Like,
+  shown to a member on another member's post only (not on my own post,
+  not to a visitor). Same steps as Like (PUT saves, DELETE unsaves,
+  optimistic, one request in flight); on failure `bookmarked_by_me` goes
+  back and a short text shows under the button: 401 "Log in to save
+  posts", 403 "You cannot save this post", 404 "This post no longer
+  exists" (post marked stale), 429 "Too many saves. Try again in N s.",
+  network or 5xx "Could not save the post", 422 the generic text.
+- **Saved tab:** on my own profile (`/u/<me>`) a Posts / Saved tab pair.
+  Saved lists `GET /me/bookmarks` like the feed (post cards, Load more,
+  skeleton, "Try again" on error, "Nothing saved yet" when empty). It is
+  read only when opened. Other members' profiles show posts only.
 - **Comments:** 20 per page, oldest first, "Load more" like the feed.
   Add: text trimmed, 1-1000 characters, nothing is sent when it is blank,
   too long or has a NUL; one request at a time. On 201 the box empties and

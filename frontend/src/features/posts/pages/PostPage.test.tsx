@@ -132,6 +132,33 @@ describe("PostPage", () => {
     );
   });
 
+  it("lets a member save another member's post", async () => {
+    useSession();
+    allowWrites();
+    servePost(makePost({ author: { id: 2, username: "bo" } }));
+    server.use(
+      http.put(`${POST}/bookmark`, () =>
+        HttpResponse.json({ bookmarked: true }),
+      ),
+    );
+    renderApp("/posts/1");
+    const user = userEvent.setup();
+    await loaded();
+    await user.click(await body().findByRole("button", { name: "Save" }));
+    expect(
+      await body().findByRole("button", { name: "Saved" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("offers no Save button on my own post", async () => {
+    useSession();
+    servePost(makePost({ author: { id: 1, username: "anna" } }));
+    renderApp("/posts/1");
+    await loaded();
+    await body().findByRole("button", { name: "Like" });
+    expect(body().queryByRole("button", { name: "Save" })).toBeNull();
+  });
+
   it("lists the comments of the post under it", async () => {
     useSession();
     servePost(makePost({ comment_count: 1 }));

@@ -78,6 +78,7 @@ the API, nginx also refuses any body over 6 MB with the same 413 JSON.
 edit), `like_count`, `comment_count`, `liked_by_me`, `bookmarked_by_me`
 (only the caller's own bookmark), `attachments` (list, oldest first).
 
+
 **attachment**: `id`, `post_id`, `kind` (`image` | `file`),
 `content_type`, `original_name`, `size_bytes`, `url`
 (`/api/v1/media/{id}`), `created_at`.
@@ -217,6 +218,16 @@ answers 200 with the current state. Members may like their own posts.
 - Bookmarks are private: no count, and `/me/bookmarks` lists only the
   caller's own, newest saved first, keyset pages of 20 (the cursor
   holds the time saved).
+| Method + path                | Who    | Success                  |
+|------------------------------|--------|--------------------------|
+| PUT `/posts/{id}/bookmark`    | Member | 200 `{bookmarked: true}`  |
+| DELETE `/posts/{id}/bookmark` | Member | 200 `{bookmarked: false}` |
+| GET `/me/bookmarks`          | Member | 200 page of post         |
+
+Frontend contract (assumed until the backend documents it): both writes are
+idempotent and answer 200 with the current state. The list is the caller's
+own saved posts, newest saved first, same page shape as the feed
+(`items`, `next_cursor`). Unknown post -> 404.
 
 ## Comments
 

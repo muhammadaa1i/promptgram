@@ -7,6 +7,12 @@ describe("post schemas", () => {
     expect(postSchema.parse(makePost())).toEqual(makePost());
   });
 
+  it("reads a missing bookmarked_by_me (an older backend) as not saved", () => {
+    const older: Record<string, unknown> = { ...makePost() };
+    delete older["bookmarked_by_me"];
+    expect(postSchema.parse(older).bookmarked_by_me).toBe(false);
+  });
+
   it("parses a post with a description, an edit and an attachment", () => {
     const post = makePost({
       description: "temp 0.2",

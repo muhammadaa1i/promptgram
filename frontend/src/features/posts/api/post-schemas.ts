@@ -21,6 +21,8 @@ export const postSchema = z.object({
   like_count: z.number().int(),
   comment_count: z.number().int(),
   liked_by_me: z.boolean(),
+  // a backend from before bookmarks sends no flag: not saved
+  bookmarked_by_me: z.boolean().default(false),
   attachments: z.array(attachmentSchema),
 });
 

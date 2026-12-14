@@ -1,12 +1,12 @@
 import type { Profile } from "../api/profile-schema";
 import { ProfileHeader } from "./ProfileHeader";
-import { ProfilePosts } from "./ProfilePosts";
+import { ProfileTabs } from "./ProfileTabs";
 
 export function ProfileView({ profile }: { profile: Profile }) {
   return (
     <main>
       <ProfileHeader profile={profile} />
-      <ProfilePosts username={profile.username} />
+      <ProfileTabs username={profile.username} />
     </main>
   );
 }
