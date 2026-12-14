@@ -1,4 +1,4 @@
-"""A comment on a post. Comments cannot be edited."""
+"""A comment on a post. Only its author may edit or delete it."""
 
 from datetime import datetime
 
@@ -31,3 +31,5 @@ class Comment(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    # Null until the body really changes (same text is not an edit).
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

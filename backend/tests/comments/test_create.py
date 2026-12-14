@@ -13,7 +13,14 @@ def test_comment_is_201_with_the_comment(alice: Member, bob: Member) -> None:
     res = comment(bob, post_id, "  nice prompt  ")
     assert res.status_code == 201
     body = res.get_json()
-    assert set(body) == {"id", "post_id", "author", "body", "created_at"}
+    assert set(body) == {
+        "id",
+        "post_id",
+        "author",
+        "body",
+        "created_at",
+        "edited_at",
+    }
     assert body["post_id"] == post_id
     assert body["author"] == {"id": bob.id, "username": "bob"}
     assert body["body"] == "nice prompt"

@@ -96,6 +96,7 @@ and comments in the same transaction.
 | `author_id`  | bigint        | FK `users`                           |
 | `body`       | varchar(1000) | 1-1000 chars                         |
 | `created_at` | timestamptz   |                                      |
+| `edited_at`  | timestamptz   | null until the body really changes   |
 
 - Index `(post_id, created_at, id)` for the list.
 

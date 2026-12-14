@@ -6,7 +6,12 @@ from app.core.extensions import db
 from app.core.limits.write_event import WriteEvent
 from tests.support.factories import count_events, make_event, make_user
 from tests.support.posts import Member, assert_error, assert_field
-from tests.support.social import comment, delete_comment, new_post
+from tests.support.social import (
+    comment,
+    delete_comment,
+    edit_comment,
+    new_post,
+)
 
 KIND = "comment"
 
@@ -99,3 +104,25 @@ def test_a_429_records_no_event(alice: Member) -> None:
     for _ in range(3):
         assert_error(comment(alice, post_id), 429, "rate_limited")
     assert count_events(alice.id, KIND) == 30
+
+
+@pytest.mark.usefixtures("ctx")
+def test_edit_is_429_when_the_limit_is_full(alice: Member) -> None:
+    comment_id = comment(alice, new_post(alice)).get_json()["id"]
+    _fill(alice.id, seconds_ago=1, count=29)
+    assert_error(edit_comment(alice, comment_id), 429, "rate_limited")
+
+
+@pytest.mark.usefixtures("ctx")
+def test_edit_limit_comes_before_404_and_body(alice: Member) -> None:
+    _fill(alice.id, seconds_ago=1)
+    assert_error(edit_comment(alice, 999999, ""), 429, "rate_limited")
+
+
+@pytest.mark.usefixtures("ctx")
+def test_only_a_real_edit_records_an_event(alice: Member) -> None:
+    comment_id = comment(alice, new_post(alice), "same").get_json()["id"]
+    assert edit_comment(alice, comment_id, "same").status_code == 200
+    assert count_events(alice.id, KIND) == 1
+    assert edit_comment(alice, comment_id, "new").status_code == 200
+    assert count_events(alice.id, KIND) == 2

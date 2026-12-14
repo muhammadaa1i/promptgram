@@ -12,5 +12,5 @@ def load_own_comment(comment_id: int, user_id: int) -> Comment:
     if row is None:
         raise NotFoundError("Comment not found")
     if row.author_id != user_id:
-        raise ForbiddenError("Only the author may delete this comment")
+        raise ForbiddenError("Only the author may change this comment")
     return row

@@ -15,6 +15,7 @@ def comment_out(view: CommentView) -> CommentOut:
         author=AuthorOut(id=row.author_id, username=view.username),
         body=row.body,
         created_at=row.created_at,
+        edited_at=row.edited_at,
     )
 
 
