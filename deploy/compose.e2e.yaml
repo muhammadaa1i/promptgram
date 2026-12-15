@@ -2,7 +2,7 @@
 name: promptgram-e2e
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: promptgram
       POSTGRES_PASSWORD: e2e
