@@ -16,7 +16,7 @@ COPY . .
 RUN npm run build
 
 # Unprivileged nginx: runs as uid 101 and listens on 8080 (no root needed).
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS prod
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS prod
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
