@@ -17,7 +17,7 @@ x-hardened: &hardened
   security_opt: ["no-new-privileges:true"]
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     restart: unless-stopped
     logging: *logging
     environment:
