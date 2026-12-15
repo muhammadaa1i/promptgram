@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Targets: `dev` (flask reload, test tools) and `prod` (gunicorn).
-FROM python:3.12-slim AS base
+FROM python:3.15-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -19,7 +19,7 @@ CMD ["flask", "run", "--host=0.0.0.0", "--port=8000", "--reload", "--no-debugger
 
 # Prod runs on Alpine: the venv is built in its own stage, so pip, build
 # caches and everything but the installed packages stay out of the final image.
-FROM python:3.12-alpine AS venv
+FROM python:3.13-alpine AS venv
 ENV PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 COPY requirements.txt .
@@ -28,7 +28,7 @@ RUN python -m venv /opt/venv \
  && /opt/venv/bin/pip uninstall -y pip \
  && find /opt/venv -name __pycache__ -type d -prune -exec rm -rf {} +
 
-FROM python:3.12-alpine AS prod
+FROM python:3.13-alpine AS prod
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH=/opt/venv/bin:$PATH
